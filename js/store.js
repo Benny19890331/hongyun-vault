@@ -86,9 +86,15 @@ var Store = (function () {
 
   function settings() { return docs.settings || null; }
 
+  /* 從試用模式換成正式同步時，清掉這支手機上的試用資料 */
+  async function wipe() {
+    docs = {}; meta = { dirty: [] };
+    await tx('docs', 'readwrite', function (s) { s.clear(); });
+    await tx('meta', 'readwrite', function (s) { s.clear(); });
+  }
   function exportAll() { return JSON.stringify({ exportedAt: new Date().toISOString(), docs: raw() }, null, 1); }
 
   return { init: init, put: put, putMany: putMany, remove: remove, restore: restore, get: get, all: all, raw: raw,
-    merge: merge, acked: acked, dirtyDocs: dirtyDocs, settings: settings, exportAll: exportAll, uid: uid,
+    merge: merge, acked: acked, wipe: wipe, dirtyDocs: dirtyDocs, settings: settings, exportAll: exportAll, uid: uid,
     meta: function (k) { return meta[k]; }, setMeta: setMeta, onChange: function (f) { listeners.push(f); } };
 })();

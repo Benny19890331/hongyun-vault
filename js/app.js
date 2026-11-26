@@ -948,6 +948,7 @@ function petGate() {
 async function boot() {
   await Store.init();
   $('#meBtn').querySelector('#avH').src = AV.h; $('#meBtn').querySelector('#avW').src = AV.w;
+  if (Sync.online() && Store.meta('token') === 'local') await Store.wipe();   // 試用資料不上傳
   if (!Store.meta('token')) await loginGate();
   me = Store.meta('me') || 'h';
   Sync.onState(syncDot); syncDot(Sync.state());
