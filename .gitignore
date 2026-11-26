@@ -1,0 +1,13 @@
+# 草稿和原始素材（不上網站）
+prototype/
+demo/
+tools/tmp/
+assets/art/
+assets/sprites/_*
+prompts/
+.claude/
+# 私人資料：舊帳、交接清單（有信箱）
+js/seed.js
+apps-script/Seed.gs
+明天要做的事.md
+*.local.*

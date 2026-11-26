@@ -1,0 +1,998 @@
+/* 苰韻小金庫：主程式（畫面、記一筆、明細、待買、結算、基金、設定、寵物狀態） */
+(function () {
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const CFG = window.HY_CONFIG || {};
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt = n => Math.round(Math.abs(n)).toLocaleString('en-US');
+const money = n => (n < 0 ? '−$' : '$') + fmt(n);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const today = () => Money.localDay(Date.now());
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const WD = '日一二三四五六';
+const shortDate = d => { const x = new Date(d + 'T00:00:00'); return (x.getMonth() + 1) + '/' + x.getDate() + '（' + WD[x.getDay()] + '）'; };
+const ymOf = d => String(d).slice(0, 7);
+const ymAdd = (m, k) => { const [y, mo] = m.split('-').map(Number); const x = new Date(y, mo - 1 + k, 1); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2); };
+const ymLabel = m => { const [y, mo] = m.split('-'); return y + ' 年 ' + (+mo) + ' 月'; };
+const AV = { h: 'assets/husband-square.jpg', w: 'assets/wife-square.jpg' };
+const coinIcon = () => '<svg viewBox="0 0 24 24"><use href="#i-coin"/></svg>';
+const heartIcon = () => '<svg viewBox="0 0 24 24"><use href="#i-heart"/></svg>';
+const okIcon = () => '<svg viewBox="0 0 24 24" fill="none" stroke="#9FE0AE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+/* ───────── 分類 ───────── */
+const C = (id, n, bg, fg, ic) => ({ id, n, bg, fg, ic });
+const CATS = [
+  C('food', '餐飲', '#FFE8D6', '#E8834F', '<path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M9 8.5c0-1.6 1.4-1.6 1.4-3.2M13.6 8.5c0-1.6 1.4-1.6 1.4-3.2"/>'),
+  C('daily', '日用品', '#E3F1FB', '#4F8FC9', '<path d="M7 9h10l-1.2 11H8.2z"/><path d="M9.5 9V7a2.5 2.5 0 0 1 5 0v2"/>'),
+  C('transport', '交通', '#E8F5E6', '#4E9D5B', '<rect x="5" y="4" width="14" height="13" rx="3"/><path d="M5 11h14M8.5 20v-3M15.5 20v-3"/><circle cx="8.5" cy="14" r=".6"/><circle cx="15.5" cy="14" r=".6"/>'),
+  C('rent', '房租押金', '#FFF1D6', '#D3901F', '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>'),
+  C('furniture', '家具', '#EEE8FA', '#8467C4', '<path d="M5.5 11V8.5A2.5 2.5 0 0 1 8 6h8a2.5 2.5 0 0 1 2.5 2.5V11"/><path d="M3.5 12.5a2 2 0 0 1 4 0V14h9v-1.5a2 2 0 0 1 4 0V18h-17z"/>'),
+  C('appliance', '家電', '#E6EEF7', '#5A7CA8', '<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 10h12M9 6v1.6M9 13v2.4"/>'),
+  C('moving', '搬家裝修', '#F6ECE2', '#A8784A', '<path d="M4 8l8-4 8 4v9l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v9"/>'),
+  C('utility', '水電瓦斯', '#FFF7CC', '#C9A100', '<path d="M13 3L6 13.5h5L10 21l7-10.5h-5z"/>'),
+  C('fun', '娛樂', '#FDE6EE', '#D4587D', '<path d="M7.5 9h9a4 4 0 0 1 4 4v.5a2.8 2.8 0 0 1-5 1.7L14 14h-4l-1.5 1.2a2.8 2.8 0 0 1-5-1.7V13a4 4 0 0 1 4-4z"/><path d="M8 11v3M6.5 12.5h3"/>'),
+  C('family', '孝親', '#FFE9EE', '#E0607F', '<path d="M12 19.5s-7-4.3-7-9.4a3.9 3.9 0 0 1 7-2.3 3.9 3.9 0 0 1 7 2.3c0 5.1-7 9.4-7 9.4z"/>'),
+  C('medical', '醫療', '#E4F4F2', '#3E9C90', '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>'),
+  C('gift', '紅包禮金', '#FDE3DE', '#D2493A', '<rect x="6" y="3.5" width="12" height="17" rx="2"/><path d="M6 8.5c2.5 2.2 9.5 2.2 12 0"/><circle cx="12" cy="11.5" r="1.8"/>'),
+  C('fee', '手續費', '#EFEDE8', '#7D7466', '<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 10h17M7 14.5h3"/>'),
+  C('other', '其他', '#F0EBE5', '#8E7A6B', '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>')
+];
+const SRCS = [
+  C('薪水', '薪水', '#E6F3E6', '#4E9D5B', '<rect x="3.5" y="6.5" width="17" height="11" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/>'),
+  C('獎金', '獎金', '#FFF3D6', '#D3901F', '<path d="M12 3.5l2.5 5.2 5.6.7-4.1 3.9 1 5.6L12 16.2l-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/>'),
+  C('紅包禮金', '紅包禮金', '#FDE3DE', '#D2493A', '<rect x="6" y="3.5" width="12" height="17" rx="2"/><path d="M6 8.5c2.5 2.2 9.5 2.2 12 0"/><circle cx="12" cy="11.5" r="1.8"/>'),
+  C('其他', '其他', '#F0EBE5', '#8E7A6B', '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>')
+];
+const CAT = {}; CATS.forEach(c => CAT[c.id] = c);
+const TYPE_IC = {
+  income: C('income', '存款', '#E6F3E6', '#3F9A5B', '<path d="M5 11.5a7 6 0 0 1 13.2-2.4H20v4.4l-2 .8-1.2 3.7h-2.3l-.4-1.4h-4.2l-.4 1.4H7.2L6 14.6a6.6 6.6 0 0 1-1-3.1z"/><path d="M10 7.2h4"/>'),
+  refund: C('refund', '退款', '#E5F0FB', '#4F7FB8', '<path d="M9 7L4.5 11.5 9 16"/><path d="M4.5 11.5H15a4.5 4.5 0 0 1 0 9h-2"/>'),
+  repay: C('repay', '還錢', '#FFF1D6', '#C27B1E', '<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>'),
+  cash: C('cash', '領現金', '#E8F5E6', '#4E9D5B', '<rect x="3" y="6.5" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.5"/>'),
+  adjust: C('adjust', '對帳校正', '#F1EAFB', '#8467C4', '<path d="M12 4v16M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0zM19 8l-2.5 6a3 3 0 0 0 5 0z"/>')
+};
+const PETS = [['abyssinian', '阿比西尼亞貓'], ['cat', '橘貓'], ['munchkin-cream', '曼赤肯'], ['munchkin-graywhite', '曼赤肯'], ['munchkin-calico', '曼赤肯'],
+  ['shiba', '柴犬'], ['bordercollie', '邊境牧羊犬'], ['hamster', '倉鼠'], ['djungarian', '三線鼠'], ['cockatiel', '玄鳳鸚鵡'], ['budgie', '虎皮鸚鵡']];
+const PETLABEL = {}; PETS.forEach(p => PETLABEL[p[0]] = p[1]);
+
+/* ───────── 狀態 ───────── */
+let me = 'h', S = null, MAN = null;
+const other = () => me === 'h' ? 'w' : 'h';
+const recs = () => Store.all('rec', true);
+const live = () => Store.all('rec');
+function N(p) {
+  if (!p) return '';
+  if (p === 'h') return (S && S.names && S.names.h) || '苰栯';
+  if (p === 'w') return (S && S.names && S.names.w) || '韻雯';
+  if (p === 'fund') return '基金';
+  if (p === 'other') return '其他人';
+  if (p === 'shared') return '共同';
+  if (String(p).indexOf('o:') === 0) return p.slice(2);
+  return p;
+}
+const avatar = (p, cls) => (p === 'h' || p === 'w') ? `<img src="${AV[p]}" alt="${esc(N(p))}"${cls ? ` class="${cls}"` : ''}>` : `<span class="av${cls ? ' ' + cls : ''}">${esc(N(p).slice(0, 1))}</span>`;
+const ownerLabel = o => o === 'shared' ? '共同開銷' : N(o) + '的';
+
+/* ───────── toast（可以復原） ───────── */
+let toastT;
+window.toast = function (html, opt) {
+  opt = opt || {};
+  const t = $('#toast');
+  t.innerHTML = html + (opt.undo ? '<button class="undo">復原</button>' : '');
+  if (opt.undo) t.querySelector('.undo').onclick = () => { t.classList.remove('show'); opt.undo(); };
+  t.classList.add('show'); clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), opt.ms || (opt.undo ? 5000 : 2400));
+};
+const toast = window.toast;
+
+/* ───────── 對話框 ───────── */
+let modalRes = null;
+function dialog(html) {
+  return new Promise(res => {
+    if (modalRes) modalRes({ v: null, vals: {} });
+    modalRes = res;
+    $('#mbox').innerHTML = html; $('#modal').classList.add('on');
+    const f = $('#mbox').querySelector('input:not([type=checkbox]),select');
+    if (f && f.dataset.focus !== 'no') setTimeout(() => { try { f.focus(); if (f.select) f.select(); } catch (e) { } }, 60);
+  });
+}
+function closeModal(v) {
+  const vals = {};
+  $$('#mbox [name]').forEach(i => vals[i.name] = i.type === 'checkbox' ? i.checked : i.value);
+  $('#modal').classList.remove('on');
+  const r = modalRes; modalRes = null; if (r) r({ v, vals });
+}
+$('#mbox').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) closeModal(b.dataset.v); });
+$('#mbox').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { const p = $('#mbox .primary'); if (p) closeModal(p.dataset.v); } });
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(null); });
+const btns = (...b) => `<div class="btns">${b.map(([l, v, c]) => `<button data-v="${v}" class="${c || ''}">${l}</button>`).join('')}</div>`;
+async function confirmBox(title, body, yes, danger) {
+  const r = await dialog(`<h3>${title}</h3>${body ? `<p>${body}</p>` : ''}${btns(['取消', ''], [yes || '確定', 'ok', danger ? 'danger' : 'primary'])}`);
+  return r.v === 'ok';
+}
+const toInt = s => { const n = Math.round(+String(s || '').replace(/[^\d.-]/g, '')); return isFinite(n) ? n : 0; };
+
+/* ───────── 底部面板（記一筆、通用面板）：彈簧、往下拉關閉 ───────── */
+const calcS = new Spring(0, { damping: .86, response: .36 });
+const panelS = new Spring(0, { damping: .86, response: .36 });
+const project = (v, d = .998) => (v / 1000) * d / (1 - d);
+function dragClose(head, sheet, spring, close) {
+  let drag = null;
+  head.addEventListener('pointerdown', e => {
+    if (e.target.closest('button,input')) return;
+    head.setPointerCapture(e.pointerId);
+    drag = { y0: e.clientY, h: sheet.offsetHeight, hist: [[e.clientY, performance.now()]] }; spring.vel = 0;
+  });
+  head.addEventListener('pointermove', e => {
+    if (!drag) return; const dy = e.clientY - drag.y0, over = dy < 0 ? -Math.sqrt(-dy) * 2 : dy;
+    spring.snap(1 - over / drag.h); drag.hist.push([e.clientY, performance.now()]); if (drag.hist.length > 5) drag.hist.shift();
+  });
+  const end = () => {
+    if (!drag) return; const h = drag.hist, a = h[0], b = h[h.length - 1], dt = (b[1] - a[1]) / 1000 || 1, v = (b[0] - a[0]) / dt;
+    const dy = (1 - spring.v) * drag.h, endY = dy + project(v), vel = -v / drag.h, H = drag.h; drag = null;
+    if (endY > H * .35) close(vel); else spring.to(1, vel);
+  };
+  head.addEventListener('pointerup', end); head.addEventListener('pointercancel', end);
+}
+function sheetLoop() {
+  let last = performance.now();
+  const f = now => {
+    const dt = Math.min((now - last) / 1000, 1 / 30); last = now;
+    calcS.step(dt); panelS.step(dt);
+    const cs = $('#calcSheet'), ps = $('#panel');
+    cs.style.transform = `translateY(${((1 - calcS.v) * (cs.offsetHeight + 30)).toFixed(1)}px)`;
+    ps.style.transform = `translateY(${((1 - panelS.v) * (ps.offsetHeight + 30)).toFixed(1)}px)`;
+    const k = clamp(Math.max(calcS.v, panelS.v), 0, 1), sc = $('#scrim');
+    sc.style.opacity = (k * .32).toFixed(3); sc.style.pointerEvents = (calcS.t > 0 || panelS.t > 0) ? 'auto' : 'none';
+    requestAnimationFrame(f);
+  };
+  requestAnimationFrame(f);
+}
+$('#scrim').addEventListener('click', () => { if (calcS.t > 0) closeCalc(); else if (panelS.t > 0) closePanel(); });
+
+/* ───────── 記一筆 ───────── */
+let F = null;
+function blankForm(type) {
+  return { id: null, type: type || 'expense', cat: null, expr: '', payer: type === 'income' ? me : 'fund', owner: 'shared', date: today(), note: '', noteOpen: false,
+    big: false, refundOf: null, forMonth: ymOf(today()), settleOn: true, wishId: null, prev: null };
+}
+const isOp = c => '+−×÷'.includes(c);
+function evaluate(s) {
+  const t = s.match(/\d+|[+−×÷]/g) || []; if (t.length && isOp(t[t.length - 1])) t.pop(); if (!t.length) return 0;
+  const arr = []; let cur = +t[0];
+  for (let i = 1; i < t.length; i += 2) { const op = t[i], n = +t[i + 1]; if (op === '×') cur *= n; else if (op === '÷') cur = n ? cur / n : cur; else { arr.push(cur, op); cur = n; } }
+  arr.push(cur); let r = arr[0]; for (let j = 1; j < arr.length; j += 2) r = arr[j] === '+' ? r + arr[j + 1] : r - arr[j + 1];
+  return Math.round(r);
+}
+function buildKeys() {
+  const K = [['7'], ['8'], ['9'], ['÷', 'op'], ['4'], ['5'], ['6'], ['×', 'op'], ['1'], ['2'], ['3'], ['−', 'op'], ['C', 'fn'], ['0'], ['⌫', 'fn'], ['+', 'op']];
+  $('#keys').innerHTML = K.map(([k, c]) => `<button class="k ${c || ''}" data-k="${k}">${k === '⌫' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 5h10a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 19 19H9l-6-7z"/><path d="M11.5 9.5l5 5M16.5 9.5l-5 5"/></svg>' : k === 'C' ? '清除' : k}</button>`).join('');
+}
+function key(k) {
+  if (/\d/.test(k)) { const m = F.expr.match(/(\d+)$/); if (m && m[1] === '0') F.expr = F.expr.slice(0, -1); if ((F.expr.match(/(\d+)$/) || ['', ''])[1].length < 9) F.expr += k; }
+  else if (k === 'C') F.expr = '';
+  else if (k === '⌫') F.expr = F.expr.slice(0, -1);
+  else { if (!F.expr) return; if (isOp(F.expr.slice(-1))) F.expr = F.expr.slice(0, -1); F.expr += k; }
+  refreshAmt();
+}
+function refreshAmt() {
+  const v = evaluate(F.expr);
+  $('#amt').textContent = fmt(v);
+  $('#expr').textContent = /[+−×÷]/.test(F.expr) ? F.expr.replace(/([+−×÷])/g, ' $1 ').replace(/\d+/g, d => fmt(+d)) : '';
+  const sb = $('#saveBtn');
+  if (F.type !== 'refund' && !F.cat) { sb.disabled = true; sb.textContent = F.type === 'income' ? '先選來源' : '先選分類'; }
+  else if (v <= 0) { sb.disabled = true; sb.textContent = '輸入金額'; }
+  else if (F.type === 'refund' && F.refundOf && v > (+(Store.get(F.refundOf) || {}).amount || 0)) { sb.disabled = true; sb.textContent = '退款不能比原本多'; }
+  else { sb.disabled = false; sb.textContent = `存檔 · $${fmt(v)}`; }
+  renderDepHint();
+}
+function payerCycle() {
+  if (F.type === 'income') return ['h', 'w', 'other'];
+  const others = [...new Set(live().map(r => r.payer).concat(live().map(r => r.to)).filter(p => p && String(p).indexOf('o:') === 0))];
+  return ['fund', me, other()].concat(others).concat(['+']);
+}
+function chip(id, k, label, pic) {
+  return `<button class="pchip" data-chip="${id}">${pic || ''}<span class="k">${k}</span>${esc(label)}</button>`;
+}
+const dotPic = (c, svg) => `<span class="dot" style="--c:${c}"><svg viewBox="0 0 24 24">${svg}</svg></span>`;
+const payerPic = p => p === 'fund' ? dotPic('#F4B948', '<use href="#i-coin"/>') : (p === 'h' || p === 'w') ? `<img src="${AV[p]}" alt="">` : dotPic('#F1E6DA', '<circle cx="12" cy="9" r="3.5" fill="none" stroke="#8E7A6B" stroke-width="2.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0" fill="none" stroke="#8E7A6B" stroke-width="2.2"/>');
+const calIc = '<svg viewBox="0 0 24 24" fill="none" stroke="#8E7A6B" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>';
+const penIc = '<svg viewBox="0 0 24 24" fill="none" stroke="#8E7A6B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1-4L16 5l3 3L9 18z"/></svg>';
+function renderCalc() {
+  const t = F.type;
+  $$('#typeSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('#typeSeg').style.visibility = (F.id || t === 'refund') ? 'hidden' : '';
+  $('#calcTitle').textContent = t === 'refund' ? '記退款' : F.id ? '修改' : '記一筆';
+  const list = t === 'income' ? SRCS : CATS;
+  $('#cats').style.display = t === 'refund' ? 'none' : '';
+  $('#cats').style.gridTemplateColumns = t === 'income' ? 'repeat(4,minmax(0,1fr))' : '';
+  $('#cats').innerHTML = list.map(c => `<button class="cat${F.cat === c.id ? ' sel' : ''}" data-c="${esc(c.id)}"><span class="ic" style="--bg:${c.bg};--fg:${c.fg}"><svg viewBox="0 0 24 24">${c.ic}</svg></span>${c.n}</button>`).join('');
+  let ch = '';
+  const dl = F.date === today() ? '今天' : shortDate(F.date);
+  if (t === 'expense') {
+    ch += chip('payer', '誰付的', N(F.payer), payerPic(F.payer));
+    ch += chip('owner', '誰的開銷', F.owner === 'shared' ? '共同' : N(F.owner) + '個人', F.owner === 'shared' ? dotPic('#FFF0CF', '<g fill="none" stroke="#8E7A6B" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="9.5" r="3"/><circle cx="16" cy="9.5" r="3"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0M13 14.5a5.5 5.5 0 0 1 7.5 5"/></g>') : payerPic(F.owner));
+    if (F.owner === 'shared') ch += `<button class="pchip${F.big ? ' on' : ''}" data-chip="big"><span class="k">一次性大筆</span>${F.big ? '是' : '否'}</button>`;
+  } else if (t === 'income') {
+    ch += chip('payer', '誰存的', N(F.payer), payerPic(F.payer));
+    if (F.payer !== 'other') ch += chip('month', '算哪個月', (+F.forMonth.slice(5)) + ' 月', '');
+  } else {
+    ch += chip('payer', '退到哪', N(F.payer), payerPic(F.payer));
+  }
+  ch += chip('date', '日期', dl, `<span class="dot" style="--c:#fff">${calIc}</span>`);
+  ch += `<button class="pchip icon${F.noteOpen || F.note ? ' on' : ''}" data-chip="note" aria-label="備註">${penIc}</button>`;
+  $('#chips').innerHTML = ch;
+  $('#noteBox').classList.toggle('on', !!(F.noteOpen || F.note));
+  $('#noteIn').value = F.note;
+  // 常用（新增支出時才顯示）
+  let q = '';
+  if (!F.id && t === 'expense') {
+    const mine = live().filter(r => r.type === 'expense' && r.by === me && !r.seed).sort((a, b) => b.createdAt - a.createdAt);
+    if (mine.length) q += `<button class="qchip" data-q="last">複製上一筆</button>`;
+    quickList().forEach((x, i) => q += `<button class="qchip" data-q="${i}">${esc(x.label)}</button>`);
+  }
+  $('#quick').innerHTML = q; $('#quick').style.display = q ? '' : 'none';
+  // 修改時：誰記的
+  const meta = $('#recMeta');
+  if (F.id) {
+    const o = Store.get(F.id);
+    meta.textContent = `${N(o.by)} ${shortDate(Money.localDay(o.createdAt))}記的` + (o.updatedBy && o.updatedBy !== o.by && o.version > 1 ? `・${N(o.updatedBy)}改過` : '');
+    meta.classList.add('on');
+  } else if (t === 'refund') {
+    const o = Store.get(F.refundOf);
+    meta.textContent = o ? `原本：${(CAT[o.cat] || {}).n || ''} ${o.note || ''} $${fmt(o.amount)}（${shortDate(o.date)}）` : '';
+    meta.classList.toggle('on', !!o);
+  } else meta.classList.remove('on');
+  $('#delBtn').classList.toggle('on', !!F.id);
+  $('#moreBtn').classList.toggle('on', t === 'expense');
+  refreshAmt();
+}
+function quickList() {
+  const since = Date.now() - 60 * 864e5, cnt = {};
+  live().forEach(r => {
+    if (r.type !== 'expense' || r.by !== me || r.seed || r.createdAt < since || r.group) return;
+    const k = [r.cat, r.note || '', r.amount, r.payer, r.owner].join('|');
+    cnt[k] = cnt[k] || { n: 0, r }; cnt[k].n++;
+  });
+  return Object.values(cnt).filter(x => x.n >= 2).sort((a, b) => b.n - a.n).slice(0, 3)
+    .map(x => ({ r: x.r, label: (x.r.note || CAT[x.r.cat].n) + ' $' + fmt(x.r.amount) }));
+}
+function renderDepHint() {
+  const h = $('#depHint');
+  if (F.type !== 'income' || F.payer === 'other') { h.classList.remove('on'); return; }
+  const L = Money.ledger(recs().filter(r => r.id !== F.id)), debt = Math.max(0, L.debts[F.payer] || 0);
+  const dep = Money.deposit(recs().filter(r => r.id !== F.id), S, F.payer, F.forMonth, L.debts);
+  let s = '';
+  if (debt > 0) s += `基金還欠${esc(N(F.payer))} <b>$${fmt(debt)}</b>。<label><input type="checkbox" id="settleCk"${F.settleOn ? ' checked' : ''}>這次順便抵掉，算進存款目標</label>`;
+  if (dep.target > 0) {
+    const v = evaluate(F.expr), now = dep.done + v + (debt > 0 && F.settleOn ? debt : 0);
+    s += `<div style="margin-top:4px">${(+F.forMonth.slice(5))} 月目標 $${fmt(dep.target)}，` + (dep.done >= dep.target ? '已經達標了，多存的也很棒！' : now >= dep.target ? '這筆存好就達標了！' : `存完這筆還差 $${fmt(dep.target - now)}`) + '</div>';
+  }
+  h.innerHTML = s; h.classList.toggle('on', !!s);
+  const ck = $('#settleCk'); if (ck) ck.onchange = () => { F.settleOn = ck.checked; renderDepHint(); };
+}
+
+function openCalc(form) {
+  if (Room.isZoomed()) Room.exitZoom();
+  if (panelS.t > 0) closePanel();
+  F = form || blankForm();
+  if (!form) {
+    try {
+      const d = JSON.parse(localStorage.getItem('hy_draft') || 'null');
+      if (d && Date.now() - d.at < 6 * 3600e3) { F = Object.assign(blankForm(), d.f); setTimeout(() => toast(penIcW() + '接著上次還沒記完的'), 300); }
+    } catch (e) { }
+  }
+  renderCalc(); calcS.to(1);
+}
+const penIcW = () => '<svg viewBox="0 0 24 24" fill="none" stroke="#FFE3A3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1-4L16 5l3 3L9 18z"/></svg>';
+function closeCalc(vel, saved) {
+  if (F && !saved && !F.id && F.type !== 'refund' && (F.expr || F.note)) localStorage.setItem('hy_draft', JSON.stringify({ at: Date.now(), f: Object.assign({}, F, { wishId: null }) }));
+  else localStorage.removeItem('hy_draft');
+  calcS.to(0, vel); $('#noteIn').blur();
+}
+function editRec(r) {
+  if (r.type === 'expense' || r.type === 'income' || r.type === 'refund') {
+    openCalc(Object.assign(blankForm(r.type), {
+      id: r.id, type: r.type, cat: r.type === 'income' ? (r.src || '其他') : r.cat, expr: String(r.amount), payer: r.type === 'refund' ? r.to : r.payer,
+      owner: r.owner || 'shared', date: r.date, note: r.note || '', big: !!r.big, refundOf: r.refundOf || null,
+      forMonth: r.forMonth || ymOf(r.date), settleOn: !!r.settle, prev: Object.assign({}, r)
+    }));
+    localStorage.removeItem('hy_draft');
+  } else otherRecDialog(r);
+}
+async function otherRecDialog(r) {
+  const ic = TYPE_IC[r.type];
+  const title = r.type === 'repay' ? (r.dir === 'out' ? `基金還${N(r.who)}` : `${N(r.who)}還基金`) : r.type === 'cash' ? `領現金給${N(r.who)}` : '對帳校正';
+  const x = await dialog(`<h3>${title}</h3><p>${shortDate(r.date)}・$${fmt(r.amount)}${r.note ? '<br>' + esc(r.note) : ''}</p><p>${N(r.by)}記的</p>${btns(['關閉', ''], ['刪除', 'del', 'danger'])}`);
+  if (x.v === 'del') { Store.remove(r.id); toast(okIcon() + `刪掉了：${ic.n} $${fmt(r.amount)}`, { undo: () => Store.restore(r.id) }); }
+}
+
+$('#typeSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || F.id) return;
+  const keep = F.expr; F = blankForm(b.dataset.t); F.expr = keep; renderCalc();
+});
+$('#cats').addEventListener('click', e => { const b = e.target.closest('.cat'); if (!b) return; F.cat = b.dataset.c; $$('#cats .cat').forEach(c => c.classList.toggle('sel', c === b)); refreshAmt(); });
+$('#keys').addEventListener('click', e => { const b = e.target.closest('.k'); if (b) key(b.dataset.k); });
+$('#noteIn').addEventListener('input', e => { F.note = e.target.value; });
+$('#calcClose').addEventListener('click', () => closeCalc());
+$('#quick').addEventListener('click', e => {
+  const b = e.target.closest('.qchip'); if (!b) return;
+  let r;
+  if (b.dataset.q === 'last') r = live().filter(x => x.type === 'expense' && x.by === me && !x.seed).sort((a, b) => b.createdAt - a.createdAt)[0];
+  else r = quickList()[+b.dataset.q].r;
+  if (!r) return;
+  Object.assign(F, { cat: r.cat, expr: String(r.amount), payer: r.payer, owner: r.owner, note: r.note || '', big: !!r.big });
+  renderCalc();
+});
+$('#chips').addEventListener('click', async e => {
+  const b = e.target.closest('.pchip'); if (!b) return;
+  const c = b.dataset.chip;
+  if (c === 'payer') {
+    const cyc = F.type === 'refund' ? ['fund', 'h', 'w'].concat(String(F.payer).indexOf('o:') === 0 ? [F.payer] : []) : payerCycle();
+    let i = cyc.indexOf(F.payer), nx = cyc[(i + 1) % cyc.length];
+    if (nx === '+') {
+      const x = await dialog(`<h3>其他人付的</h3><p>例如爸媽先幫忙付，基金之後要還他們。</p><input name="nm" placeholder="名字，例如 爸媽" maxlength="10">${btns(['取消', ''], ['好', 'ok', 'primary'])}`);
+      const nm = (x.vals.nm || '').trim().replace(/^o:/, '');
+      nx = x.v === 'ok' && nm ? 'o:' + nm : 'fund';
+    }
+    F.payer = nx;
+  } else if (c === 'owner') {
+    const cyc = ['shared', me, other()]; F.owner = cyc[(cyc.indexOf(F.owner) + 1) % 3]; if (F.owner !== 'shared') F.big = false;
+  } else if (c === 'big') F.big = !F.big;
+  else if (c === 'month') { const m0 = ymOf(F.date), m1 = ymAdd(m0, -1); F.forMonth = F.forMonth === m0 ? m1 : m0; }
+  else if (c === 'note') { F.noteOpen = !F.noteOpen; if (F.noteOpen) setTimeout(() => $('#noteIn').focus(), 30); }
+  else if (c === 'date') {
+    const x = await dialog(`<h3>哪一天？</h3><input type="date" name="d" value="${F.date}" max="${today()}" data-focus="no">${btns(['取消', ''], ['今天', 'today'], ['好', 'ok', 'primary'])}`);
+    if (x.v === 'today') F.date = today(); else if (x.v === 'ok' && /^\d{4}-\d\d-\d\d$/.test(x.vals.d)) F.date = x.vals.d;
+    if (F.type === 'income') F.forMonth = ymOf(F.date);
+  }
+  renderCalc();
+});
+$('#delBtn').addEventListener('click', async () => {
+  const o = Store.get(F.id); if (!o) return;
+  const kids = o.type === 'expense' ? live().filter(r => r.type === 'refund' && r.refundOf === o.id) : [];
+  if (!await confirmBox('刪除這筆？', `${shortDate(o.date)} $${fmt(o.amount)} ${esc(o.note || '')}` + (kids.length ? `<br>連同它的 ${kids.length} 筆退款也會一起刪除。` : '') + '<br>刪除後 5 秒內可以復原。', '刪除', true)) return;
+  Store.remove(o.id); kids.forEach(k => Store.remove(k.id));
+  closeCalc(0, true);
+  toast(okIcon() + '刪掉了', { undo: () => { Store.restore(o.id); kids.forEach(k => Store.restore(k.id)); } });
+});
+$('#moreBtn').addEventListener('click', async () => {
+  const opts = F.id ? [['記一筆退款', 'refund'], ['複製成新的一筆', 'copy']] : [['拆成好幾筆（同一張發票）', 'split']];
+  const x = await dialog(`<h3>更多</h3>${opts.map(([l, v]) => `<button class="btn" data-v="${v}">${l}</button>`).join('')}${btns(['關閉', ''])}`);
+  if (x.v === 'refund') {
+    const o = Store.get(F.id);
+    openCalc(Object.assign(blankForm('refund'), { type: 'refund', refundOf: o.id, payer: o.payer, note: '' }));
+    localStorage.removeItem('hy_draft');
+  } else if (x.v === 'copy') {
+    const keep = Object.assign({}, F); F = Object.assign(blankForm(), { cat: keep.cat, expr: keep.expr, payer: keep.payer, owner: keep.owner, note: keep.note, big: keep.big }); renderCalc();
+  } else if (x.v === 'split') splitDialog();
+});
+async function splitDialog() {
+  const total = evaluate(F.expr);
+  if (!F.cat || total <= 0) { toast('先選分類、輸入總金額，再拆'); return; }
+  let rows = [{ amt: total, cat: F.cat, owner: F.owner }, { amt: 0, cat: F.cat, owner: F.owner === 'shared' ? me : 'shared' }];
+  const ownerOpts = ['shared', 'h', 'w'];
+  for (; ;) {
+    const html = `<h3>拆帳・總共 $${fmt(total)}</h3><p>同一張發票裡，有共同也有個人的東西時用。</p>` +
+      rows.map((r, i) => `<div class="splitrow"><input name="a${i}" inputmode="numeric" value="${r.amt || ''}" placeholder="金額"><select name="c${i}">${CATS.map(c => `<option value="${c.id}"${c.id === r.cat ? ' selected' : ''}>${c.n}</option>`).join('')}</select><select name="o${i}">${ownerOpts.map(o => `<option value="${o}"${o === r.owner ? ' selected' : ''}>${o === 'shared' ? '共同' : N(o)}</option>`).join('')}</select><button data-v="x${i}" aria-label="移除">✕</button></div>`).join('') +
+      `<button class="btn" data-v="add">＋ 再加一行</button>` + btns(['取消', ''], ['拆好了', 'ok', 'primary']);
+    const x = await dialog(html);
+    rows = rows.map((r, i) => ({ amt: toInt(x.vals['a' + i]), cat: x.vals['c' + i] || r.cat, owner: x.vals['o' + i] || r.owner }));
+    if (!x.v) return;
+    if (x.v === 'add') { const used = rows.reduce((s, r) => s + r.amt, 0); rows.push({ amt: Math.max(0, total - used), cat: F.cat, owner: 'shared' }); continue; }
+    if (x.v[0] === 'x') { rows.splice(+x.v.slice(1), 1); if (rows.length < 1) return; continue; }
+    rows = rows.filter(r => r.amt > 0);
+    const sum = rows.reduce((s, r) => s + r.amt, 0);
+    if (sum !== total) { toast(`加起來是 $${fmt(sum)}，跟總金額 $${fmt(total)} 不一樣`); continue; }
+    if (rows.length < 2) { toast('至少要拆成兩筆'); continue; }
+    const g = Store.uid(), before = Money.coins(recs()).total;
+    const made = rows.map(r => Store.put({ kind: 'rec', type: 'expense', amount: r.amt, cat: r.cat, owner: r.owner, payer: F.payer, big: r.owner === 'shared' && F.big, date: F.date, note: F.note.trim(), group: g }));
+    afterSave(`拆成 ${made.length} 筆 $${fmt(total)}`, before, () => made.forEach(d => Store.remove(d.id)));
+    return;
+  }
+}
+$('#saveBtn').addEventListener('click', save);
+async function save() {
+  const amt = evaluate(F.expr); if (amt <= 0) return;
+  let f;
+  const note = (F.note || '').trim();
+  if (F.type === 'expense') f = { kind: 'rec', type: 'expense', amount: amt, cat: F.cat, payer: F.payer, owner: F.owner, big: F.owner === 'shared' && !!F.big, date: F.date, note };
+  else if (F.type === 'income') {
+    const L = Money.ledger(recs().filter(r => r.id !== F.id)), debt = F.payer === 'other' ? 0 : Math.max(0, L.debts[F.payer] || 0);
+    f = { kind: 'rec', type: 'income', amount: amt, payer: F.payer, src: F.cat, settle: debt > 0 && F.settleOn ? debt : 0, forMonth: F.payer === 'other' ? '' : F.forMonth, date: F.date, note };
+  } else f = { kind: 'rec', type: 'refund', amount: amt, refundOf: F.refundOf, to: F.payer, date: F.date, note };
+  // 重複提醒
+  if (!F.id) {
+    const dup = live().find(r => r.type === f.type && +r.amount === amt && r.date === f.date && (r.cat || r.src) === (f.cat || f.src) && (r.note || '') === note);
+    if (dup && !await confirmBox('好像記過了？', `${N(dup.by)} ${shortDate(dup.date)} 已經記了一筆一樣的 $${fmt(amt)}${note ? '（' + esc(note) + '）' : ''}。還要再記一次嗎？`, '再記一次')) return;
+  }
+  // 改了對方記的帳、而且牽涉到某人的個人開銷 → 請對方確認
+  let proposal = false;
+  if (F.id && F.type === 'expense') {
+    const o = Store.get(F.id);
+    if (o.by !== me && o.owner !== f.owner && (o.owner === o.by || f.owner === o.by)) { f.ownerProposal = f.owner; f.proposedBy = me; f.owner = o.owner; f.big = o.big; proposal = true; }
+  }
+  const before = Money.coins(recs()).total;
+  let d, undo;
+  if (F.id) {
+    const prev = F.prev; d = Store.put(Object.assign({ id: F.id }, f));
+    undo = () => { const p = Object.assign({}, prev); delete p.version; delete p.updatedAt; delete p.updatedBy; Store.put(p); };
+  } else {
+    d = Store.put(f); const wid = F.wishId;
+    if (wid) Store.put({ id: wid, done: true, doneRec: d.id, claim: '', doneAt: Date.now() });
+    undo = () => { Store.remove(d.id); if (wid) Store.put({ id: wid, done: false, doneRec: '' }); };
+  }
+  const label = F.type === 'income' ? '存款' : F.type === 'refund' ? '退款' : CAT[F.cat].n;
+  afterSave((F.id ? '改好了！' : '記好了！') + `${label} $${fmt(amt)}` + (proposal ? `，已請${N(Store.get(F.id).by)}確認歸屬` : ''), before, undo);
+}
+function afterSave(msg, before, undo) {
+  localStorage.removeItem('hy_draft');
+  const r = $('#saveBtn').getBoundingClientRect();
+  closeCalc(0, true);
+  const gained = Money.coins(recs()).total - before;
+  if (gained > 0) flyCoins(r.left + r.width / 2, r.top + r.height / 2, Math.min(5, Math.ceil(gained / 4)), () => { Room.pulseCoin(); });
+  setTimeout(() => Room.celebrate(), 260);
+  setTimeout(() => toast(coinIcon() + esc(msg) + (gained > 0 ? `　金幣 +${gained}` : ''), { undo }), 180);
+}
+function flyCoins(x0, y0, n, done) {
+  const ph = $('#phone').getBoundingClientRect(), t = $('#coinChip svg').getBoundingClientRect();
+  const sx = x0 - ph.left, sy = y0 - ph.top, ex = t.left + t.width / 2 - ph.left, ey = t.top + t.height / 2 - ph.top;
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement('div'); el.className = 'coinfly'; el.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26"><use href="#i-coin"/></svg>';
+    $('#phone').appendChild(el);
+    const ox = Math.random() * 60 - 30, cx = (sx + ex) / 2 + ox + 40, cy = Math.min(sy, ey) - (80 + Math.random() * 60), start = performance.now() + i * 90, dur = RM ? 300 : 720;
+    const step = now => {
+      let k = (now - start) / dur; if (k < 0) { el.style.transform = `translate(${sx}px,${sy}px) scale(0)`; return requestAnimationFrame(step); }
+      k = Math.min(1, k); const e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, u = 1 - e;
+      const x = u * u * sx + 2 * u * e * cx + e * e * ex, y = u * u * sy + 2 * u * e * cy + e * e * ey, sc = k < .15 ? k / .15 : 1 - .35 * e;
+      el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(3)}) rotate(${(k * 540).toFixed(0)}deg)`;
+      if (k < 1) requestAnimationFrame(step); else { el.remove(); if (i === n - 1) done(); }
+    };
+    requestAnimationFrame(step);
+  }
+}
+
+/* ───────── 通用面板 ───────── */
+let panelKind = '';
+function openPanel(kind) {
+  if (Room.isZoomed()) Room.exitZoom();
+  panelKind = kind; renderPanel(); $('#panelBody').scrollTop = 0; panelS.to(1);
+}
+function closePanel(vel) { panelS.to(0, vel); panelKind = ''; }
+$('#panelClose').addEventListener('click', () => closePanel());
+function renderPanel() {
+  if (!panelKind) return;
+  const fnc = { settle: panelSettle, fund: panelFund, settings: panelSettings, budget: panelBudget }[panelKind];
+  if (fnc) fnc();
+}
+
+/* 結算 */
+function panelSettle() {
+  $('#panelTitle').textContent = '結算';
+  const L = Money.ledger(recs()), ks = Object.keys(L.debts);
+  let h = '<div class="group"><h3>基金和大家之間</h3>';
+  if (!ks.length) h += '<p class="note2" style="padding-top:8px">都結清了，沒有人先墊錢。</p>';
+  ks.sort((a, b) => (a === me ? -1 : 0) - (b === me ? -1 : 0)).forEach(p => {
+    const v = L.debts[p];
+    h += `<div class="dbt">${avatar(p)}<div class="tx">${v > 0 ? `基金欠 ${esc(N(p))}` : `${esc(N(p))} 先欠基金`}<br><b class="num">$${fmt(v)}</b></div><button class="pill" data-pay="${esc(p)}">${v > 0 ? '已還' : '已收到'}</button></div>`;
+  });
+  h += '</div><p class="note2">基金欠你們的錢，也可以在存款時直接抵掉，不用另外轉帳。</p>';
+  h += `<div class="group"><h3>領現金</h3><p class="note2" style="padding-top:6px">從郵局領錢出來用，先記在那個人身上，之後拿收據記支出、或把沒用完的存回去。</p><button class="btn" data-cash="1">＋ 記一筆領現金</button></div>`;
+  const hist = live().filter(r => r.type === 'repay' || r.type === 'cash').sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt).slice(0, 8);
+  if (hist.length) h += `<div class="group"><h3>最近</h3>${hist.map(r => `<button class="btn" data-rec="${r.id}">${shortDate(r.date)}　${r.type === 'cash' ? '領現金給' + esc(N(r.who)) : r.dir === 'out' ? '基金還' + esc(N(r.who)) : esc(N(r.who)) + '還基金'}<span style="float:right" class="num">$${fmt(r.amount)}</span></button>`).join('')}</div>`;
+  $('#panelBody').innerHTML = h;
+}
+async function payDialog(p) {
+  const L = Money.ledger(recs()), v = L.debts[p] || 0; if (!v) return;
+  const out = v > 0;
+  const x = await dialog(`<h3>${out ? `基金還 ${esc(N(p))}` : `${esc(N(p))} 還基金`}</h3><p>${out ? '從郵局轉給' + esc(N(p)) : esc(N(p)) + '把錢存回郵局'}，金額可以只還一部分。</p><input name="a" inputmode="numeric" value="${Math.abs(v)}"><input type="date" name="d" value="${today()}" data-focus="no">${btns(['取消', ''], ['確認已還款', 'ok', 'primary'])}`);
+  if (x.v !== 'ok') return;
+  const a = toInt(x.vals.a); if (a <= 0) return;
+  if (a > Math.abs(v) && !await confirmBox('比欠的還多', `欠 $${fmt(Math.abs(v))}，你填了 $${fmt(a)}。確定嗎？`)) return;
+  const d = Store.put({ kind: 'rec', type: 'repay', amount: a, who: p, dir: out ? 'out' : 'in', date: x.vals.d || today(), note: '' });
+  toast(okIcon() + `記好了：${out ? '基金還' + N(p) : N(p) + '還基金'} $${fmt(a)}`, { undo: () => Store.remove(d.id) });
+}
+async function cashDialog() {
+  const x = await dialog(`<h3>領現金</h3><p>從郵局領出來、交給誰保管？</p><input name="a" inputmode="numeric" placeholder="金額"><select name="w" data-focus="no"><option value="${me}">${esc(N(me))}</option><option value="${other()}">${esc(N(other()))}</option></select><input type="date" name="d" value="${today()}" data-focus="no">${btns(['取消', ''], ['記下來', 'ok', 'primary'])}`);
+  if (x.v !== 'ok') return; const a = toInt(x.vals.a); if (a <= 0) return;
+  const d = Store.put({ kind: 'rec', type: 'cash', amount: a, who: x.vals.w, date: x.vals.d || today(), note: '' });
+  toast(okIcon() + `記好了：領現金 $${fmt(a)}`, { undo: () => Store.remove(d.id) });
+}
+$('#panelBody').addEventListener('click', async e => {
+  const t = e.target.closest('[data-pay],[data-cash],[data-rec],[data-act2],.toggle');
+  if (!t) return;
+  if (t.dataset.pay) payDialog(t.dataset.pay);
+  else if (t.dataset.cash) cashDialog();
+  else if (t.dataset.rec) { const r = Store.get(t.dataset.rec); if (r) { closePanel(); editRec(r); } }
+  else if (t.dataset.act2) settingsAction(t.dataset.act2, t);
+  else if (t.classList.contains('toggle')) settingsAction(t.dataset.tg, t);
+});
+
+/* 基金 */
+function panelFund() {
+  $('#panelTitle').textContent = '基金';
+  const R = recs(), L = Money.ledger(R), rw = Money.runway(R, today(), L.usable), m = ymOf(today()), big = Money.dailyShared(R, m).big;
+  let h = `<div class="group"><h3>現在</h3><div class="field"><span>基金可以用<small>郵局應有，扣掉基金欠大家的</small></span><b class="num" style="font-size:20px">${money(L.usable)}</b></div>
+    <div class="field"><span>郵局應有</span><b class="num">${money(L.bank)}</b></div>
+    <div class="field"><span>基金欠大家<small>${Object.keys(L.debts).filter(k => L.debts[k] > 0).map(k => esc(N(k)) + ' $' + fmt(L.debts[k])).join('、') || '沒有'}</small></span><b class="num">${money(L.owed)}</b></div>`;
+  if (rw) h += `<p class="note2" style="padding-top:8px">照近 ${rw.basedOn} 個月的日常共同開銷（平均每月 $${fmt(rw.avg)}），基金還夠用約 <b>${rw.months >= 10 ? Math.round(rw.months) : rw.months.toFixed(1)}</b> 個月。一次性大筆不算在平均裡。</p>`;
+  else h += `<p class="note2" style="padding-top:8px">用滿一個月後，這裡會告訴你們基金還夠用幾個月。</p>`;
+  if (big) h += `<p class="note2">這個月的一次性大筆：$${fmt(big)}</p>`;
+  h += `</div><div class="group"><h3>對帳</h3><p class="note2" style="padding-top:6px">看一下郵局存摺或網銀的餘額，填進來。如果跟 App 不一樣，可以記一筆校正。</p>
+    <div class="field"><span>郵局存摺現在是</span><input type="number" inputmode="numeric" id="bankIn" placeholder="${L.bank}"></div><button class="btn" data-act2="reconcile">開始對帳</button></div>`;
+  const deps = ['h', 'w'].map(p => [p, Money.deposit(R, S, p, m, L.debts)]).filter(x => x[1].target);
+  if (deps.length) h += '<div class="group"><h3>這個月的存款</h3>' + deps.map(([p, dp]) => `<div class="dbt">${avatar(p)}<div class="tx">${esc(N(p))}　已存 <b class="num" style="font-size:15px">$${fmt(dp.done)}</b> / $${fmt(dp.target)}</div>${dp.reached ? '<span class="pill ghost">達標</span>' : ''}</div>`).join('') + '</div>';
+  $('#panelBody').innerHTML = h;
+}
+async function reconcile() {
+  const L = Money.ledger(recs()), v = $('#bankIn').value.trim();
+  if (v === '') { toast('先填存摺上的金額'); return; }
+  const bank = toInt(v), diff = bank - L.bank;
+  if (diff === 0) { Store.put({ id: 'settings', lastReconcile: ymOf(today()) }); toast(okIcon() + '對得上，太棒了！'); renderPanel(); return; }
+  const x = await dialog(`<h3>差了 $${fmt(diff)}</h3><p>存摺 $${fmt(bank)}，App 算的是 $${fmt(L.bank)}（${diff > 0 ? '存摺比較多' : '存摺比較少'}）。</p><p>可能有一筆忘了記，例如利息、手續費、或某筆支出。找不到的話，可以記一筆校正，讓 App 跟存摺一樣。</p>${btns(['我再找找', ''], ['記一筆校正', 'ok', 'primary'])}`);
+  if (x.v !== 'ok') return;
+  const d = Store.put({ kind: 'rec', type: 'adjust', amount: diff, bank, date: today(), note: diff > 0 ? '對帳：存摺比較多' : '對帳：存摺比較少' });
+  Store.put({ id: 'settings', lastReconcile: ymOf(today()) });
+  toast(okIcon() + '校正好了，跟存摺一樣了', { undo: () => Store.remove(d.id) });
+}
+
+/* 本月預算 */
+function panelBudget() {
+  $('#panelTitle').textContent = '本月預算';
+  const m = ymOf(today()), B = Money.budget(recs(), S, today());
+  let h = `<div class="group"><h3>${ymLabel(m)}</h3>
+    <div class="field"><span>預算<small>只算日常共同開銷，一次性大筆另外算</small></span><input type="number" inputmode="numeric" id="budIn" value="${B.budget || ''}" placeholder="例如 40000"></div>
+    <div class="field"><span>已用</span><b class="num">$${fmt(B.used)}（${B.pct}%）</b></div>
+    <div class="field"><span>${B.left >= 0 ? '本月可用' : '已超出'}</span><b class="num">$${fmt(B.left)}</b></div>
+    <div class="field"><span>每天可用<small>這個月還有 ${B.daysLeft} 天</small></span><b class="num">$${fmt(B.perDay)}</b></div>
+    <div class="field"><span>一次性大筆</span><b class="num">$${fmt(B.big)}</b></div></div>
+    <p class="note2">這裡改的是「這個月」的預算。之後每個月的預設，在設定裡改。</p>`;
+  const byCat = {};
+  live().forEach(r => { if (r.type === 'expense' && r.owner === 'shared' && !r.big && ymOf(r.date) === m) byCat[r.cat] = (byCat[r.cat] || 0) + +r.amount; });
+  const ks = Object.keys(byCat).sort((a, b) => byCat[b] - byCat[a]);
+  if (ks.length) h += `<div class="group"><h3>花在哪裡</h3>${ks.map(k => `<div class="field"><span>${(CAT[k] || CAT.other).n}</span><b class="num">$${fmt(byCat[k])}</b></div>`).join('')}</div>`;
+  $('#panelBody').innerHTML = h;
+  $('#budIn').onchange = e => { const v = toInt(e.target.value); const bs = Object.assign({}, S.budgets || {}); bs[m] = v; Store.put({ id: 'settings', budgets: bs }); toast(okIcon() + '這個月的預算改好了'); };
+}
+
+/* 設定 */
+function panelSettings() {
+  $('#panelTitle').textContent = '設定';
+  const local = !Sync.online();
+  const vac = !!(S.vacation && S.vacation.on), mail = !(S.mail && S.mail[me] === false);
+  let h = `<div class="group"><h3>我們</h3>
+    <div class="field">${avatar('h')}<span>名字</span><input type="text" data-set="names.h" value="${esc(N('h'))}" maxlength="8"></div>
+    <div class="field">${avatar('w')}<span>名字</span><input type="text" data-set="names.w" value="${esc(N('w'))}" maxlength="8"></div></div>
+  <div class="group"><h3>錢</h3>
+    <div class="field"><span>每月預算<small>日常共同開銷，之後每個月的預設</small></span><input type="number" inputmode="numeric" data-set="budget" value="${S.budget || ''}"></div>
+    <div class="field"><span>${esc(N('h'))} 每月存<small>存款目標</small></span><input type="number" inputmode="numeric" data-set="targets.h" value="${(S.targets || {}).h || ''}"></div>
+    <div class="field"><span>${esc(N('w'))} 每月存<small>存款目標</small></span><input type="number" inputmode="numeric" data-set="targets.w" value="${(S.targets || {}).w || ''}"></div>
+    <div class="field"><span>每月 15 號提醒信<small>還沒存到目標時寄 Gmail 給${esc(N(me))}</small></span><button class="toggle${mail ? ' on' : ''}" data-tg="mail" aria-label="提醒信"></button></div></div>
+  <div class="group"><h3>寵物</h3>
+    <div class="field"><span>名字</span><input type="text" data-set="pet.name" value="${esc((S.pet || {}).name || '')}" maxlength="8"></div>
+    <div class="field"><span>休假模式<small>出國、回娘家時打開，寵物的狀態先暫停（最多 14 天）</small></span><button class="toggle${vac ? ' on' : ''}" data-tg="vacation" aria-label="休假模式"></button></div></div>
+  <div class="group"><h3>資料</h3>
+    <button class="btn" data-act2="sync">同步狀態</button>
+    ${local ? '' : '<button class="btn" data-act2="devices">登入的手機（可以登出其他手機）</button>'}
+    <button class="btn" data-act2="export">匯出備份（JSON 檔）</button>
+    ${local ? `<button class="btn" data-act2="switch">切換成 ${esc(N(other()))}（試用模式）</button>` : ''}
+    <button class="btn warn" data-act2="logout">登出這支手機</button></div>
+  <p class="note2">苰韻小金庫 ${CFG.VERSION || ''}${local ? '・試用模式：資料只存在這支手機' : ''}</p>`;
+  $('#panelBody').innerHTML = h;
+  $$('#panelBody [data-set]').forEach(inp => inp.onchange = () => {
+    const path = inp.dataset.set.split('.'), v = inp.type === 'number' ? toInt(inp.value) : inp.value.trim();
+    if (inp.type !== 'number' && !v) { inp.value = path[0] === 'pet' ? S.pet.name : N(path[1]); return; }
+    const patch = {};
+    if (path.length === 1) patch[path[0]] = v;
+    else { patch[path[0]] = Object.assign({}, S[path[0]] || {}); patch[path[0]][path[1]] = v; }
+    Store.put(Object.assign({ id: 'settings' }, patch));
+    if (path[0] === 'pet') Room.setPet(S.pet.species, v);
+    toast(okIcon() + '改好了');
+  });
+}
+async function settingsAction(a, el) {
+  if (a === 'reconcile') return reconcile();
+  if (a === 'mail') {
+    const on = !el.classList.contains('on'); const m = Object.assign({}, S.mail || {}); m[me] = on;
+    Store.put({ id: 'settings', mail: m }); el.classList.toggle('on', on);
+    if (Sync.online()) Sync.prefs({ mail: on }).catch(() => { });
+    return;
+  }
+  if (a === 'vacation') {
+    const on = !el.classList.contains('on');
+    Store.put({ id: 'settings', vacation: on ? { on: true, since: today(), stats: petStats(true) } : { on: false } });
+    el.classList.toggle('on', on); toast(on ? heartIcon() + `${S.pet.name}會乖乖等你們回來` : heartIcon() + `歡迎回來！${S.pet.name}好想你們`);
+    return;
+  }
+  if (a === 'export') {
+    const blob = new Blob([Store.exportAll()], { type: 'application/json' }), u = URL.createObjectURL(blob), l = document.createElement('a');
+    l.href = u; l.download = '小金庫備份-' + today() + '.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 3000);
+    return;
+  }
+  if (a === 'sync') return syncDialog();
+  if (a === 'switch') { await Sync.loginLocal(other()); location.reload(); return; }
+  if (a === 'logout') {
+    const n = Store.dirtyDocs().length;
+    if (!await confirmBox('登出這支手機？', n && Sync.online() ? `還有 ${n} 筆還沒同步上去，登出後會留在這支手機，下次登入再傳。` : '資料還會留在這支手機。', '登出', true)) return;
+    await Sync.logout(); location.reload(); return;
+  }
+  if (a === 'devices') {
+    let j; try { j = await Sync.devices(); } catch (e) { toast('現在連不上，等一下再試'); return; }
+    const list = (j.devices || []);
+    const x = await dialog(`<h3>登入的手機</h3>${list.map(d => `<div class="dbt">${avatar(d.person)}<div class="tx">${esc(d.device || '手機')}${d.current ? '（這支）' : ''}<br><small>${d.last ? '最後同步 ' + new Date(d.last).toLocaleString('zh-TW') : ''}</small></div>${d.current ? '' : `<button class="pill ghost" data-v="r:${esc(d.id)}">登出</button>`}</div>`).join('') || '<p>只有這支</p>'}${btns(['關閉', ''])}`);
+    if (x.v && x.v.indexOf('r:') === 0) { try { await Sync.revoke(x.v.slice(2)); toast(okIcon() + '那支手機已登出'); } catch (e) { toast('現在連不上，等一下再試'); } }
+  }
+}
+async function syncDialog() {
+  const local = !Sync.online(), n = Store.dirtyDocs().length, ls = Store.meta('lastSync');
+  const st = { ok: '都同步好了', busy: '同步中…', pending: '有資料等著上傳', err: '剛剛連不上，會自動再試', offline: '沒有網路，有網路時會自動同步', auth: '要重新登入', idle: '' }[Sync.state()] || '';
+  const x = await dialog(`<h3>${local ? '試用模式' : '同步'}</h3>${local ? '<p>資料只存在這支手機。設定好 Google 後端後，兩支手機就會自動同步。</p>' : `<p>${st}</p><p>還沒上傳：${n} 筆<br>上次同步：${ls ? new Date(ls).toLocaleString('zh-TW') : '還沒有'}</p>`}${btns(['關閉', ''], ...(local ? [] : [['現在同步', 'ok', 'primary']]))}`);
+  if (x.v === 'ok') Sync.run();
+  if (Sync.state() === 'auth') { await Sync.logout(); location.reload(); }
+}
+
+/* ───────── 首頁 ───────── */
+function renderTop() {
+  const B = Money.budget(recs(), S, today()), chipEl = $('#budgetChip');
+  chipEl.classList.remove('warn', 'over'); $('#budSub').classList.remove('warn', 'over');
+  if (!B.budget) { chipEl.querySelector('.lbl').textContent = '本月預算'; $('#budLeft').textContent = '還沒設定'; $('#budSub').textContent = ''; }
+  else if (B.left >= 0) {
+    chipEl.querySelector('.lbl').textContent = `本月可用・每天 $${fmt(B.perDay)}`; $('#budLeft').textContent = '$' + fmt(B.left);
+    $('#budSub').textContent = `已用 ${B.pct}%`;
+    if (B.pct >= 80) { chipEl.classList.add('warn'); $('#budSub').classList.add('warn'); }
+  } else {
+    chipEl.querySelector('.lbl').textContent = '本月預算'; $('#budLeft').textContent = '已超出 $' + fmt(-B.left);
+    $('#budSub').textContent = `已用 ${B.pct}%`; chipEl.classList.add('over'); $('#budSub').classList.add('over');
+  }
+  setCoins(Money.coins(recs()).total);
+  $('#avH').classList.toggle('me', me === 'h'); $('#avW').classList.toggle('me', me === 'w');
+}
+let coinShown = null;
+function setCoins(v) {
+  if (coinShown === null) { coinShown = v; $('#coinNum').textContent = fmt(v); return; }
+  const from = coinShown, t0 = performance.now(); coinShown = v; if (from === v) return;
+  const run = now => { const k = Math.min(1, (now - t0) / 600); $('#coinNum').textContent = fmt(Math.round(lerp(from, v, 1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(run); };
+  setTimeout(() => requestAnimationFrame(run), 700);
+}
+function renderCards() {
+  const R = recs(), L = Money.ledger(R), rw = Money.runway(R, today(), L.usable), td = today(), day = +td.slice(8), m = ymOf(td);
+  let h = `<button class="card fund" data-card="fund"><h3>基金可用</h3><b class="num">${money(L.usable)}</b><small>郵局應有 $${fmt(L.bank)}${rw ? `<br>還夠用約 ${rw.months >= 10 ? Math.round(rw.months) : rw.months.toFixed(1)} 個月` : ''}</small></button>`;
+  const ks = Object.keys(L.debts).sort((a, b) => Math.abs(L.debts[b]) - Math.abs(L.debts[a]));
+  h += `<button class="card settle" data-card="settle"><h3>結算</h3>` + (ks.length ? ks.slice(0, 3).map(p => `<div class="row2">${p === 'h' || p === 'w' ? `<img src="${AV[p]}" alt="">` : ''}<span>${L.debts[p] > 0 ? '基金欠' + esc(N(p)) : esc(N(p)) + '欠基金'}</span><b class="num${L.debts[p] < 0 ? ' neg' : ''}">$${fmt(L.debts[p])}</b></div>`).join('') : '<small>都結清了</small>') + `</button>`;
+  const wide = [];
+  // 待確認的歸屬
+  live().filter(r => r.ownerProposal && r.proposedBy !== me && r.by === me).slice(0, 1).forEach(r =>
+    wide.push(`<button class="card wide soft" data-prop="${r.id}"><div class="tx"><b>${esc(N(r.proposedBy))}</b>覺得「${esc(r.note || (CAT[r.cat] || CAT.other).n)}」$${fmt(r.amount)} 應該算<b>${r.ownerProposal === 'shared' ? '共同開銷' : esc(N(r.ownerProposal)) + '個人'}</b></div><span class="go">看看</span></button>`));
+  // 15 號後的存款提醒
+  if (day >= 15 && !(S.vacation && S.vacation.on)) {
+    const dp = Money.deposit(R, S, me, m, L.debts);
+    if (dp.target && !dp.reached && dp.need > 0) wide.push(`<button class="card wide" data-card="deposit"><div class="tx">這個月還要存 <b>$${fmt(dp.need)}</b> 就達標${dp.debt > 0 ? `<br><small>基金欠你的 $${fmt(dp.debt)} 存款時可以直接抵掉</small>` : ''}</div><span class="go">記存款</span></button>`);
+  }
+  // 月初對帳
+  if (day <= 7 && S.lastReconcile !== m && S.start && S.start.slice(0, 7) !== m) wide.push(`<button class="card wide" data-card="fund"><div class="tx"><b>月初對帳</b><br><small>看一下郵局存摺，跟 App 對一下</small></div><span class="go">對帳</span></button>`);
+  if (S.vacation && S.vacation.on) wide.push(`<button class="card wide soft" data-card="settings"><div class="tx">休假模式中，${esc(S.pet.name)}的狀態先暫停</div><span class="go">結束休假</span></button>`);
+  h += wide.slice(0, 2).join('');
+  $('#cards').innerHTML = h;
+}
+$('#cards').addEventListener('click', async e => {
+  const c = e.target.closest('[data-card],[data-prop]'); if (!c) return;
+  if (c.dataset.prop) return proposalDialog(Store.get(c.dataset.prop));
+  const k = c.dataset.card;
+  if (k === 'deposit') openCalc(Object.assign(blankForm('income'), { cat: '薪水' }));
+  else openPanel(k);
+});
+async function proposalDialog(r) {
+  if (!r) return;
+  const x = await dialog(`<h3>這筆算誰的？</h3><p>${shortDate(r.date)}　${esc(r.note || (CAT[r.cat] || CAT.other).n)}　$${fmt(r.amount)}</p><p>你記成「${ownerLabel(r.owner)}」，${esc(N(r.proposedBy))}覺得應該是「${r.ownerProposal === 'shared' ? '共同開銷' : esc(N(r.ownerProposal)) + '個人的'}」。</p>${btns(['維持原本', 'no'], ['同意', 'ok', 'primary'])}`);
+  if (x.v === 'ok') Store.put({ id: r.id, owner: r.ownerProposal, big: r.ownerProposal === 'shared' ? r.big : false, ownerProposal: null, proposedBy: null });
+  else if (x.v === 'no') Store.put({ id: r.id, ownerProposal: null, proposedBy: null });
+}
+$('#budgetChip').addEventListener('click', () => openPanel('budget'));
+$('#settingsBtn').addEventListener('click', () => openPanel('settings'));
+$('#meBtn').addEventListener('click', syncDialog);
+$('#plusBtn').addEventListener('click', () => openCalc());
+
+/* ───────── 寵物狀態與解鎖 ───────── */
+function petStats(raw) {
+  if (!raw && S.vacation && S.vacation.on && S.vacation.stats) return S.vacation.stats;
+  const R = recs(), td = today(), d0 = new Date(td + 'T00:00:00');
+  const since = d0.getTime() - 2 * 864e5, seen = {};
+  let ev = 0;
+  live().forEach(r => { if ((r.type === 'expense' || r.type === 'income' || r.type === 'refund') && !r.seed && r.createdAt >= since) { const k = r.group || r.id; if (!seen[k]) { seen[k] = 1; ev++; } } });
+  const full = clamp(25 + ev * 12, 0, 100);
+  const B = Money.budget(R, S, td), last = new Date(d0.getFullYear(), d0.getMonth() + 1, 0).getDate(), elapsed = d0.getDate() / last * 100;
+  let mood = B.budget ? clamp(Math.round(100 - Math.max(0, B.pct - elapsed) * 1.5), 15, 100) : 80;
+  if (B.budget && B.pct > 100) mood = Math.min(mood, 35);
+  const m = ymOf(td), L = Money.ledger(R);
+  let tg = 0, dn = 0;
+  ['h', 'w'].forEach(p => { const dp = Money.deposit(R, S, p, m, L.debts); tg += dp.target; dn += Math.min(dp.done, dp.target); });
+  const prog = tg ? dn / tg : 1;
+  const hp = Math.round(d0.getDate() < 15 ? 60 + 40 * prog : 30 + 70 * prog);
+  return { full, mood, hp };
+}
+function renderPet() {
+  if (!S || !S.pet) return;
+  const R = recs(), td = today(), act = Money.activity(R, td), st = petStats();
+  ['full', 'mood', 'hp'].forEach(k => { $('#bar-' + k).style.setProperty('--v', st[k] / 100); $('#v-' + k).textContent = st[k]; });
+  const coins = Money.coins(R).total, lv = 1 + Math.floor(Math.sqrt(coins / 100));
+  const days = Math.max(1, Math.round((new Date(td) - new Date(S.pet.born || td)) / 864e5) + 1);
+  $('#petName').textContent = S.pet.name; $('#petLv').textContent = 'Lv.' + lv;
+  $('#petSub').innerHTML = `${esc(PETLABEL[S.pet.species] || '')}・陪你們第 ${days} 天<span class="feed">今天 ${esc(N('h'))} 記 ${act.today.h} 次・${esc(N('w'))} ${act.today.w} 次${act.streak > 1 ? `・連續 ${act.streak} 天` : ''}</span>`;
+  $('#intNum').textContent = act.totalDays * 5 + Math.min(50, Math.floor(coins / 20));
+  const tot = act.today.h + act.today.w, nm = S.pet.name, L = {};
+  if (tot < 3) L.pet = `今天兩人再記 ${3 - tot} 次，就能摸摸${nm}`;
+  if (tot < 8) L.hug = `今天兩人再記 ${8 - tot} 次，就能抱抱${nm}`;
+  if (!act.today.h || !act.today.w) L.play = `等${N(!act.today.h ? 'h' : 'w')}今天也記一筆，就能一起玩`;
+  if (act.streak < 3) L.walk = `再連續記帳 ${3 - act.streak} 天，就能帶${nm}出門散步`;
+  // 洗澡打扮：近 7 天日常共同開銷沒有超過每日預算 ×7
+  const bud = (S.budgets && S.budgets[ymOf(td)]) || S.budget || 0, d0 = new Date(td + 'T00:00:00');
+  const perDay = bud / new Date(d0.getFullYear(), d0.getMonth() + 1, 0).getDate();
+  const from = Money.localDay(d0.getTime() - 6 * 864e5);
+  let wk = 0; live().forEach(r => { if (r.type === 'expense' && r.owner === 'shared' && !r.big && r.date >= from && r.date <= td) wk += +r.amount; });
+  if (!bud || wk > perDay * 7 || act.totalDays < 1) L.dress = bud ? `這 7 天沒超支，就能幫${nm}洗澡打扮` : '設定每月預算後，7 天沒超支就能洗澡打扮';
+  Room.setLocks(L);
+  Room.setLow(!(S.vacation && S.vacation.on) && (st.full < 40 || st.mood < 40 || st.hp < 40));
+}
+
+/* ───────── 明細 ───────── */
+let LM = ymOf(today()), LF = 'all', LQ = '';
+const FILTERS = [['all', '全部'], ['shared', '共同'], ['mine', '我的個人'], ['fund', '基金付的'], ['adv', '有人墊'], ['big', '一次性大筆'], ['income', '存款'], ['move', '還錢・領現金']];
+function renderList() {
+  $('#mTitle').textContent = ymLabel(LM);
+  $('#filters').innerHTML = FILTERS.map(([k, n]) => `<button class="fchip${LF === k ? ' on' : ''}" data-f="${k}">${n}</button>`).join('');
+  const all = live(), byId = {}; all.forEach(r => byId[r.id] = r);
+  const inM = all.filter(r => ymOf(r.date) === LM);
+  const hidden = r => (r.type === 'expense' && r.owner === other()) || (r.type === 'refund' && byId[r.refundOf] && byId[r.refundOf].owner === other());
+  // 摘要
+  let shared = 0, dep = 0, mine = 0, priv = 0;
+  inM.forEach(r => {
+    const o = r.type === 'refund' ? byId[r.refundOf] : r, sgn = r.type === 'refund' ? -1 : 1;
+    if ((r.type === 'expense' || r.type === 'refund') && o) { if (o.owner === 'shared') shared += sgn * r.amount; else if (o.owner === me) mine += sgn * r.amount; else if (o.owner === other()) priv += sgn * r.amount; }
+    if (r.type === 'income') dep += +r.amount;
+  });
+  $('#mSum').innerHTML = `<div><span>共同支出</span><b class="num">$${fmt(shared)}</b></div><div><span>存進基金</span><b class="num">$${fmt(dep)}</b></div><div><span>我的個人</span><b class="num">$${fmt(mine)}</b></div>`;
+  $('#mPrivate').innerHTML = priv ? `<div class="private">${avatar(other())}${esc(N(other()))}的個人開銷<b class="num">$${fmt(priv)}</b></div>` : '';
+  const q = LQ.trim().toLowerCase();
+  const list = inM.filter(r => !hidden(r)).filter(r => {
+    const o = r.type === 'refund' ? byId[r.refundOf] || {} : r;
+    switch (LF) {
+      case 'shared': if (!((r.type === 'expense' || r.type === 'refund') && o.owner === 'shared')) return false; break;
+      case 'mine': if (!((r.type === 'expense' || r.type === 'refund') && o.owner === me)) return false; break;
+      case 'fund': if (!(r.type === 'expense' && r.payer === 'fund')) return false; break;
+      case 'adv': if (!(r.type === 'expense' && r.payer !== 'fund' && r.owner === 'shared')) return false; break;
+      case 'big': if (!(r.type === 'expense' && r.big)) return false; break;
+      case 'income': if (r.type !== 'income') return false; break;
+      case 'move': if (!(r.type === 'repay' || r.type === 'cash' || r.type === 'adjust')) return false; break;
+    }
+    if (!q) return true;
+    const hay = [r.note, r.amount, (CAT[r.cat] || {}).n, r.src, N(r.payer), N(r.by), r.ownerProposal ? '待確認' : ''].join(' ').toLowerCase();
+    return hay.indexOf(q) >= 0;
+  }).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+  if (!list.length) { $('#mList').innerHTML = `<div class="empty">${q || LF !== 'all' ? '找不到符合的紀錄' : '這個月還沒有紀錄<br>按下面的＋記第一筆吧'}</div>`; return; }
+  const days = {}; list.forEach(r => (days[r.date] = days[r.date] || []).push(r));
+  $('#mList').innerHTML = Object.keys(days).map(d => {
+    const dsum = days[d].reduce((s, r) => s + (r.type === 'expense' && r.owner === 'shared' ? +r.amount : 0), 0);
+    return `<div class="day"><h4><span>${shortDate(d)}</span><span>${dsum ? '共同 $' + fmt(dsum) : ''}</span></h4><div class="rows">${days[d].map(r => recRow(r, byId)).join('')}</div></div>`;
+  }).join('') + '<div style="height:20px"></div>';
+}
+function recRow(r, byId) {
+  let ic, title, sub = '', amt = '$' + fmt(r.amount), cls = '';
+  if (r.type === 'expense') {
+    ic = CAT[r.cat] || CAT.other; title = r.note || ic.n;
+    sub = `${N(r.payer)}付・${r.owner === 'shared' ? '共同' : N(r.owner) + '個人'}`;
+    if (r.payer !== 'fund' && r.owner === 'shared') sub += '<span class="tag2 adv">墊付</span>';
+    if (r.payer === 'fund' && r.owner !== 'shared') sub += '<span class="tag2 loan">基金先付</span>';
+    if (r.big) sub += '<span class="tag2 big">大筆</span>';
+    if (r.group) sub += '<span class="tag2 mine">拆帳</span>';
+    if (r.ownerProposal) sub += '<span class="tag2 loan">待確認</span>';
+    const rf = live().filter(x => x.type === 'refund' && x.refundOf === r.id).reduce((s, x) => s + +x.amount, 0);
+    if (rf) sub += `<span class="tag2 adv">退 $${fmt(rf)}</span>`;
+  } else if (r.type === 'income') {
+    ic = TYPE_IC.income; title = (r.payer === 'other' ? (r.note || r.src || '存款') : `${N(r.payer)}存款`); amt = '+$' + fmt(r.amount); cls = 'in';
+    sub = [r.src, r.payer !== 'other' && r.note ? r.note : '', r.settle ? `抵掉欠款 $${fmt(r.settle)}` : '', r.forMonth && r.forMonth !== ymOf(r.date) ? `算 ${+r.forMonth.slice(5)} 月` : ''].filter(Boolean).join('・');
+  } else if (r.type === 'refund') {
+    const o = byId[r.refundOf]; ic = TYPE_IC.refund; title = '退款' + (o ? '：' + (o.note || (CAT[o.cat] || CAT.other).n) : ''); amt = '+$' + fmt(r.amount); cls = 'in';
+    sub = `退到${N(r.to)}${r.note ? '・' + r.note : ''}`;
+  } else if (r.type === 'repay') { ic = TYPE_IC.repay; title = r.dir === 'out' ? `基金還${N(r.who)}` : `${N(r.who)}還基金`; sub = r.note || ''; cls = 'muted'; }
+  else if (r.type === 'cash') { ic = TYPE_IC.cash; title = `領現金給${N(r.who)}`; sub = r.note || ''; cls = 'muted'; }
+  else { ic = TYPE_IC.adjust; title = '對帳校正'; amt = (r.amount < 0 ? '−$' : '+$') + fmt(r.amount); sub = r.note || ''; cls = 'muted'; }
+  const who = r.by === 'h' || r.by === 'w' ? `<img src="${AV[r.by]}" alt="">` : '';
+  return `<button class="rec" data-id="${r.id}"><span class="ic" style="--bg:${ic.bg};--fg:${ic.fg}"><svg viewBox="0 0 24 24">${ic.ic}</svg>${who}</span><span class="t"><b>${esc(title)}</b><small>${sub.replace(/^([^<]*)/, m => esc(m))}</small></span><span class="a num ${cls}">${amt}</span></button>`;
+}
+$('#mPrev').addEventListener('click', () => { LM = ymAdd(LM, -1); renderList(); });
+$('#mNext').addEventListener('click', () => { LM = ymAdd(LM, 1); renderList(); });
+$('#filters').addEventListener('click', e => { const b = e.target.closest('.fchip'); if (b) { LF = b.dataset.f; renderList(); } });
+$('#q').addEventListener('input', e => { LQ = e.target.value; renderList(); });
+$('#mList').addEventListener('click', e => { const b = e.target.closest('.rec'); if (b) { const r = Store.get(b.dataset.id); if (r) editRec(r); } });
+
+/* ───────── 待買清單 ───────── */
+function renderWish() {
+  const ws = Store.all('wish');
+  const open = ws.filter(w => !w.done).sort((a, b) => a.createdAt - b.createdAt);
+  const done = ws.filter(w => w.done && Date.now() - (w.doneAt || w.updatedAt) < 30 * 864e5).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
+  const row = w => {
+    const cl = w.claim ? (w.claim === me ? '<button class="claim mine" data-claim="' + w.id + '">我去買</button>' : `<span class="claim">${esc(N(w.claim))}去買</span>`) : `<button class="claim" data-claim="${w.id}" style="background:#F3EBDD;color:var(--ink2)">我去買</button>`;
+    return `<div class="wish${w.done ? ' done' : ''}"><button class="chk" data-done="${w.id}" aria-label="買到了"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+      <button class="nm" data-edit="${w.id}" style="text-align:left">${esc(w.name)}<small>${(CAT[w.cat] || CAT.other).n}・${esc(N(w.by))}加的</small></button>${w.qty > 1 ? `<span class="qty">×${w.qty}</span>` : ''}${w.done ? '' : cl}</div>`;
+  };
+  $('#wishList').innerHTML = (open.map(row).join('') || '<div class="empty" style="padding:24px">都買齊了！</div>') + (done.length ? done.map(row).join('') : '');
+}
+function addWish() {
+  const v = $('#wishIn').value.trim(); if (!v) return;
+  const m = v.match(/^(.*?)\s*[x×*＊]\s*(\d+)$/), name = (m ? m[1] : v).trim(), qty = m ? +m[2] : 1;
+  const guess = /椅|桌|櫃|床|架子|沙發|燈/.test(name) ? 'furniture' : /爐|機|冰箱|電視|吹風|鍋/.test(name) ? 'appliance' : 'daily';
+  Store.put({ kind: 'wish', name, qty, cat: guess, claim: '', done: false });
+  $('#wishIn').value = ''; toast(okIcon() + `加進待買：${name}`);
+}
+$('#wishAdd').addEventListener('click', addWish);
+$('#wishIn').addEventListener('keydown', e => { if (e.key === 'Enter') addWish(); });
+$('#wishList').addEventListener('click', async e => {
+  const c = e.target.closest('[data-claim],[data-done],[data-edit]'); if (!c) return;
+  if (c.dataset.claim) { const w = Store.get(c.dataset.claim); Store.put({ id: w.id, claim: w.claim === me ? '' : me }); if (w.claim !== me) toast(okIcon() + `${N(other())}會看到你要去買${w.name}`); return; }
+  if (c.dataset.done) {
+    const w = Store.get(c.dataset.done);
+    if (w.done) { Store.put({ id: w.id, done: false }); return; }
+    openCalc(Object.assign(blankForm('expense'), { cat: w.cat || 'daily', note: w.name + (w.qty > 1 ? ' ×' + w.qty : ''), payer: 'fund', wishId: w.id, noteOpen: true }));
+    localStorage.removeItem('hy_draft');
+    return;
+  }
+  if (c.dataset.edit) {
+    const w = Store.get(c.dataset.edit);
+    const x = await dialog(`<h3>待買</h3><input name="n" value="${esc(w.name)}" maxlength="40"><div class="row"><input name="q" type="number" inputmode="numeric" value="${w.qty || 1}" min="1" data-focus="no" style="flex:1"><select name="c" data-focus="no" style="flex:2">${CATS.map(k => `<option value="${k.id}"${k.id === w.cat ? ' selected' : ''}>${k.n}</option>`).join('')}</select></div>${btns(['刪除', 'del', 'danger'], ['取消', ''], ['好', 'ok', 'primary'])}`);
+    if (x.v === 'ok') Store.put({ id: w.id, name: (x.vals.n || w.name).trim() || w.name, qty: Math.max(1, toInt(x.vals.q) || 1), cat: x.vals.c });
+    else if (x.v === 'del') { Store.remove(w.id); toast(okIcon() + '刪掉了', { undo: () => Store.restore(w.id) }); }
+  }
+});
+
+/* ───────── 切換頁面 ───────── */
+let VIEW = 'room';
+function setView(v) {
+  VIEW = v;
+  $$('#nav .nb').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  $('#listView').classList.toggle('on', v === 'list'); $('#wishView').classList.toggle('on', v === 'wish');
+  if (v !== 'room' && Room.isZoomed()) Room.exitZoom();
+  if (v === 'list') renderList(); if (v === 'wish') renderWish();
+}
+$('#nav').addEventListener('click', e => {
+  const b = e.target.closest('.nb'); if (!b) return;
+  if (b.dataset.soon) { toast(b.dataset.soon); return; }
+  setView(b.dataset.view);
+});
+
+/* ───────── 全部重畫 ───────── */
+let rq = 0;
+function renderAll() {
+  if (rq) return;
+  rq = requestAnimationFrame(() => {
+    rq = 0; S = Store.settings() || S;
+    if (!S || !S.pet) return;
+    renderTop(); renderCards(); renderPet();
+    if (VIEW === 'list') renderList(); if (VIEW === 'wish') renderWish();
+    if (panelS.t > 0 && panelKind !== 'settings') renderPanel();
+    if (calcS.t > 0 && F) renderDepHint();
+  });
+}
+function syncDot(s) { $('#syncDot').className = 'sync ' + (Sync.online() ? s : 'idle'); }
+
+/* ───────── 開機：登入 → 建立家庭 → 選寵物 ───────── */
+const gate = html => { $('#gate').innerHTML = html; $('#gate').classList.add('on'); };
+$('#phone').addEventListener('scroll', () => { $('#phone').scrollTop = 0; });
+const couplePics = () => `<div class="couple2"><img src="${AV.h}" alt=""><img src="${AV.w}" alt=""></div>`;
+function loginGate(err) {
+  return new Promise(res => {
+    if (!Sync.online()) {
+      gate(`${couplePics()}<h1>苰韻小金庫</h1><p>試用模式：資料只存在這支手機。<br>你是哪一位？</p><button class="big" data-p="h">我是苰栯</button><button class="big ghost" data-p="w">我是韻雯</button>`);
+      $('#gate').onclick = async e => { const b = e.target.closest('[data-p]'); if (!b) return; await Sync.loginLocal(b.dataset.p); res(); };
+      return;
+    }
+    gate(`${couplePics()}<h1>苰韻小金庫</h1><p>用你的 Google 帳號登入，兩支手機會自動同步。</p><div id="gbtn" style="margin-top:16px;min-height:44px"></div>${err ? `<p class="err">${esc(err)}</p>` : ''}<p style="font-size:12px;margin-top:14px">只有我們兩個的帳號可以登入。</p>`);
+    const go = () => {
+      google.accounts.id.initialize({
+        client_id: CFG.CLIENT_ID, auto_select: true, callback: async r => {
+          $('#gbtn').innerHTML = '<p>登入中…</p>';
+          try { await Sync.loginWithGoogle(r.credential); res(); }
+          catch (e) { loginGate(e.message === 'not allowed' ? '這個帳號沒有在名單裡，請換我們兩個的 Google 帳號' : '登入失敗，請再試一次').then(res); }
+        }
+      });
+      google.accounts.id.renderButton($('#gbtn'), { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'zh-TW', width: 280 });
+    };
+    if (window.google && google.accounts) go();
+    else { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = go; s.onerror = () => { $('#gbtn').innerHTML = '<p class="err">連不上 Google，檢查網路後重新打開</p>'; }; document.head.appendChild(s); }
+  });
+}
+function setupGate() {
+  return new Promise(res => {
+    // 舊帳：上線時由後端放好（不放在公開網站上）；本機試用時有 js/seed.js 才放
+    const have = Store.all('rec').length > 0, local = typeof SEED !== 'undefined' && !have;
+    const L = Money.ledger(have ? recs() : local ? SEED.recs : []);
+    const intro = have || local ? `已經放好到 11/25 為止的舊帳和待買清單：郵局應有 <b>$${fmt(L.bank)}</b>，基金可用 <b>$${fmt(L.usable)}</b>。` : '從零開始記帳。';
+    gate(`${couplePics()}<h1>建立我們的小金庫</h1><p>${intro}</p>
+      <div class="group" style="width:100%;max-width:340px;text-align:left">
+      <div class="field"><span>每月預算<small>日常共同開銷</small></span><input type="number" inputmode="numeric" id="g-bud" value="40000"></div>
+      <div class="field"><span>苰栯每月存</span><input type="number" inputmode="numeric" id="g-th" value="10000"></div>
+      <div class="field"><span>韻雯每月存</span><input type="number" inputmode="numeric" id="g-tw" value="10000"></div></div>
+      <p style="font-size:12.5px">之後都可以在設定裡改。</p><button class="big" id="g-go">建立</button>`);
+    $('#g-go').onclick = () => {
+      if (Store.settings()) return res();
+      Store.put({ id: 'settings', kind: 'setting', names: { h: '苰栯', w: '韻雯' }, budget: toInt($('#g-bud').value), budgets: {},
+        targets: { h: toInt($('#g-th').value), w: toInt($('#g-tw').value) }, pet: null, vacation: { on: false }, mail: {}, lastReconcile: '', start: today() });
+      if (local) Store.putMany(SEED.recs.map(r => Object.assign({}, r)).concat(SEED.wishes.map(w => Object.assign({}, w))));
+      res();
+    };
+  });
+}
+function petGate() {
+  return new Promise(res => {
+    let pick = 'abyssinian';
+    const img = sp => { const e = MAN[sp + '/sit-open'] || MAN[sp + '/sit-front']; return e ? 'assets/sprites/' + e.a : ''; };
+    gate(`<h1>選一隻一起住的寵物</h1><p>兩個人一起決定喔！牠會跟著你們記帳慢慢長大。</p>
+      <div class="petgrid">${PETS.map(([sp, n]) => `<button class="petopt${sp === pick ? ' on' : ''}" data-sp="${sp}"><img src="${img(sp)}" alt="">${n}</button>`).join('')}</div>
+      <input class="nm" id="g-nm" placeholder="幫牠取個名字" maxlength="8" value="阿比"><button class="big" id="g-pet">就是牠了</button>`);
+    const defName = { abyssinian: '阿比', cat: '小橘', shiba: '柴柴', bordercollie: '邊邊', hamster: '倉倉', djungarian: '三線', cockatiel: '玄玄', budgie: '虎皮' };
+    let typed = false;
+    $('#g-nm').oninput = () => { typed = true; };
+    $('#gate').onclick = e => {
+      const b = e.target.closest('.petopt'); if (!b) return;
+      pick = b.dataset.sp; $$('.petopt').forEach(x => x.classList.toggle('on', x === b));
+      if (!typed) $('#g-nm').value = defName[pick] || '曼曼';
+    };
+    $('#g-pet').onclick = () => {
+      const nm = $('#g-nm').value.trim() || '寶貝';
+      Store.put({ id: 'settings', pet: { species: pick, name: nm, born: today() } });
+      res();
+    };
+  });
+}
+
+async function boot() {
+  await Store.init();
+  $('#meBtn').querySelector('#avH').src = AV.h; $('#meBtn').querySelector('#avW').src = AV.w;
+  if (!Store.meta('token')) await loginGate();
+  me = Store.meta('me') || 'h';
+  Sync.onState(syncDot); syncDot(Sync.state());
+  if (Sync.online()) {
+    gate(`${couplePics()}<h1>苰韻小金庫</h1><p>同步資料中…</p>`);
+    await Promise.race([Sync.run(), new Promise(r => setTimeout(r, 8000))]);
+    if (!Store.meta('token')) { await loginGate('要重新登入'); me = Store.meta('me') || 'h'; await Sync.run(); }
+  }
+  MAN = await (await fetch('assets/sprites/manifest.json')).json();
+  if (!Store.settings()) await setupGate();
+  S = Store.settings();
+  if (!S.pet) { await petGate(); S = Store.settings(); }
+  $('#gate').classList.remove('on'); $('#gate').onclick = null;
+  buildKeys(); sheetLoop();
+  dragClose($('#calcHead'), $('#calcSheet'), calcS, v => closeCalc(v));
+  dragClose($('#panelHead'), $('#panel'), panelS, v => closePanel(v));
+  await Room.init(S.pet.species, S.pet.name);
+  Room.onAct(() => { });
+  Store.onChange(renderAll);
+  renderAll();
+  Sync.start();
+  setInterval(() => { if (!document.hidden) renderAll(); }, 60000);
+  // 休假模式最多 14 天
+  if (S.vacation && S.vacation.on && S.vacation.since && (new Date(today()) - new Date(S.vacation.since)) / 864e5 > 14) Store.put({ id: 'settings', vacation: { on: false } });
+  registerSW();
+}
+
+/* ───────── 新版本提示 ───────── */
+function registerSW() {
+  if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const show = w => {
+      $('#bannerTx').textContent = '有新版本了'; $('#banner').classList.add('on');
+      $('#bannerBtn').onclick = () => { w.postMessage('skip'); $('#banner').classList.remove('on'); };
+    };
+    if (reg.waiting && navigator.serviceWorker.controller) show(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing;
+      w && w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) show(w); });
+    });
+    setInterval(() => reg.update().catch(() => { }), 3600e3);
+  }).catch(() => { });
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded) return; reloaded = true; location.reload(); });
+}
+
+boot().catch(e => { console.error(e); gate(`<h1>出了點問題</h1><p class="err">${esc(e.message)}</p><button class="big" onclick="location.reload()">重新打開</button>`); });
+})();

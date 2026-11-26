@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF3E4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="小金庫">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" href="assets/icon-192.png">
+<title>苰韻小金庫</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="phone" id="phone">
+
+  <header class="top" id="top">
+    <button class="couple" id="meBtn" aria-label="同步狀態"><img id="avH" src="assets/husband.png" alt="苰栯"><img id="avW" src="assets/wife.png" alt="韻雯"><i class="sync" id="syncDot"></i></button>
+    <button class="chip budget" id="budgetChip"><span class="lbl">本月可用</span><span class="row"><b class="num" id="budLeft">$0</b><span class="sub num" id="budSub"></span></span></button>
+    <div class="chip coins" id="coinChip"><svg viewBox="0 0 24 24"><use href="#i-coin"/></svg><span class="num" id="coinNum">0</span></div>
+    <button class="iconbtn" id="settingsBtn" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="#8E7A6B" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/></svg></button>
+  </header>
+
+  <main class="stage" id="stage">
+    <button class="back" id="backBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>回房間</button>
+    <button class="timepill" id="timePill"><svg viewBox="0 0 24 24" id="timeIcon"></svg><span id="timeLbl">自動</span></button>
+    <svg id="room" viewBox="0 68 390 384" preserveAspectRatio="xMidYMid meet" role="img" aria-label="寵物的房間"><g id="world"></g></svg>
+  </main>
+
+  <section class="cards" id="cards"></section>
+
+  <section class="view" id="listView" aria-label="明細">
+    <div class="vhead">
+      <div class="mbar">
+        <button class="rbtn" id="mPrev" aria-label="上個月"><svg viewBox="0 0 24 24" fill="none" stroke="#8E7A6B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <h2 id="mTitle"></h2>
+        <button class="rbtn" id="mNext" aria-label="下個月"><svg viewBox="0 0 24 24" fill="none" stroke="#8E7A6B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="search"><input id="q" type="search" placeholder="搜尋備註、金額，例如 書櫃 或 850" enterkeyhint="search"></div>
+      <div class="filters" id="filters"></div>
+    </div>
+    <div class="sum" id="mSum"></div>
+    <div id="mPrivate"></div>
+    <div id="mList"></div>
+  </section>
+
+  <section class="view" id="wishView" aria-label="待買清單">
+    <div class="vhead"><div class="mbar"><h2>待買清單</h2></div></div>
+    <div class="wadd"><input id="wishIn" placeholder="要買什麼？例如 衣架" enterkeyhint="done" maxlength="40"><button id="wishAdd">加入</button></div>
+    <div class="day"><div class="rows" id="wishList"></div></div>
+    <p class="note2" style="margin-top:8px">按「我去買」讓對方知道你要買了；買到後點左邊的圓圈，會直接打開記一筆。</p>
+  </section>
+
+  <nav id="nav">
+    <button class="nb on" data-view="room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8.5a1 1 0 0 1-1 1h-4.5V15h-5v5.5H5a1 1 0 0 1-1-1z" fill="currentColor" fill-opacity=".14"/></svg>房間</button>
+    <button class="nb" data-view="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>明細</button>
+    <button class="plus" id="plusBtn" aria-label="記一筆"><svg viewBox="0 0 24 24" fill="none" stroke="#4A3B33" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="nb" data-view="wish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.4 11.2a2 2 0 0 1-2 1.8H8.4a2 2 0 0 1-2-1.8z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg>待買</button>
+    <button class="nb" data-soon="統計第二階段就會有"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg>統計</button>
+  </nav>
+
+  <div class="sheet petsheet" id="petSheet">
+    <div class="grab"></div>
+    <div class="pethead">
+      <div>
+        <div class="petname"><span id="petName"></span> <span class="tag" id="petLv"></span></div>
+        <div class="petsub" id="petSub"></div>
+      </div>
+      <div class="intimacy"><svg viewBox="0 0 24 24"><use href="#i-heart"/></svg>親密度 <b class="num" id="intNum">0</b></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>飽足</span><div class="bar"><i id="bar-full" style="--v:.6;--c:#F4B948"></i></div><em class="num" id="v-full">60</em></div>
+      <div class="stat"><span>心情</span><div class="bar"><i id="bar-mood" style="--v:.7;--c:#EE8FA8"></i></div><em class="num" id="v-mood">70</em></div>
+      <div class="stat"><span>健康</span><div class="bar"><i id="bar-hp" style="--v:.8;--c:#7DBB86"></i></div><em class="num" id="v-hp">80</em></div>
+    </div>
+    <div class="acts" id="acts"></div>
+  </div>
+
+  <div class="scrim" id="scrim"></div>
+
+  <!-- 記一筆 -->
+  <div class="sheet calc" id="calcSheet">
+    <div class="calchead" id="calcHead">
+      <div class="grab"></div>
+      <div class="seg" id="typeSeg"><button class="on" data-t="expense">支出</button><button data-t="income">存款</button></div>
+      <h2 id="calcTitle">記一筆</h2>
+      <button class="x" id="calcClose" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="#8E7A6B" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="quick" id="quick"></div>
+    <div class="cats" id="cats"></div>
+    <div class="chips" id="chips"></div>
+    <input type="date" class="datein" id="dateIn">
+    <div class="inline" id="noteBox"><input id="noteIn" maxlength="60" placeholder="寫點什麼，例如：IKEA 書櫃" enterkeyhint="done"></div>
+    <div class="hint" id="depHint"></div>
+    <div class="display">
+      <div class="expr num" id="expr"></div>
+      <div class="amt num"><span class="cur">$</span><span id="amt">0</span></div>
+    </div>
+    <div class="keys" id="keys"></div>
+    <div class="meta" id="recMeta"></div>
+    <div class="calcfoot">
+      <button class="side del" id="delBtn">刪除</button>
+      <button class="side" id="moreBtn">更多</button>
+      <button class="save" id="saveBtn" disabled>先選分類</button>
+    </div>
+  </div>
+
+  <!-- 結算、基金、設定共用的面板 -->
+  <div class="sheet panel" id="panel">
+    <div class="calchead" id="panelHead">
+      <div class="grab"></div>
+      <h2 id="panelTitle"></h2>
+      <button class="x" id="panelClose" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="#8E7A6B" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="pbody" id="panelBody"></div>
+  </div>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
+
+  <div class="gate" id="gate"></div>
+
+  <div class="banner" id="banner"><span id="bannerTx"></span><button id="bannerBtn">更新</button></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-coin" viewBox="0 0 24 24">
+    <circle cx="12" cy="12.6" r="9.6" fill="#D38F22"/><circle cx="12" cy="11.4" r="9.6" fill="#F7C04F"/>
+    <circle cx="12" cy="11.4" r="6.6" fill="none" stroke="#E2A132" stroke-width="1.4"/>
+    <path d="M12 15.2s-3.6-2.2-3.6-4.8a2 2 0 0 1 3.6-1.2 2 2 0 0 1 3.6 1.2c0 2.6-3.6 4.8-3.6 4.8z" fill="#FFF1C9"/>
+    <path d="M6.4 7.6a7 7 0 0 1 4-3" stroke="#FFF6DD" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+  </symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-8-4.8-8-10.6A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 8 2.6c0 5.8-8 10.6-8 10.6z" fill="#EE7F9C"/><path d="M7.2 9.2a2.2 2.2 0 0 1 2-1.6" stroke="#FFD3DE" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+</svg>
+
+<script src="config.js"></script>
+<script src="js/money.js"></script>
+<script src="js/seed.js"></script>
+<script src="js/store.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/room.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
