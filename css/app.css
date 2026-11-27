@@ -184,3 +184,9 @@
 .settle .row2{font-size:12px;gap:5px}
 .settle .row2 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .settle .row2 b{font-size:14px;flex:none}
+
+/* 備註欄：一直顯示 */
+.inline.note{position:relative}
+.inline.note svg{position:absolute;left:12px;top:50%;width:16px;height:16px;transform:translateY(-50%);pointer-events:none}
+.inline.note input{padding-left:36px}
+.inline.note input::placeholder{color:#B9A796}

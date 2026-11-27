@@ -198,6 +198,14 @@ function chip(id, k, label, pic) {
 const dotPic = (c, svg) => `<span class="dot" style="--c:${c}"><svg viewBox="0 0 24 24">${svg}</svg></span>`;
 const payerPic = p => p === 'fund' ? dotPic('#F4B948', '<use href="#i-coin"/>') : (p === 'h' || p === 'w') ? `<img src="${AV[p]}" alt="">` : dotPic('#F1E6DA', '<circle cx="12" cy="9" r="3.5" fill="none" stroke="#8E7A6B" stroke-width="2.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0" fill="none" stroke="#8E7A6B" stroke-width="2.2"/>');
 const calIc = '<svg viewBox="0 0 24 24" fill="none" stroke="#8E7A6B" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>';
+const NOTE_PH = {
+  food: '吃什麼？例如：午餐 牛肉麵', daily: '買了什麼？例如：衛生紙、洗衣精', transport: '去哪裡？例如：高鐵回高雄',
+  rent: '例如：12 月房租', furniture: '買了什麼？例如：IKEA 書櫃', appliance: '買了什麼？例如：洗衣機',
+  moving: '例如：搬家公司、油漆', utility: '例如：11 月電費', fun: '做什麼？例如：看電影', family: '例如：給爸媽的紅包',
+  medical: '例如：感冒看診', gift: '給誰？例如：同事結婚紅包', fee: '例如：跨行轉帳手續費', other: '這筆是什麼？'
+};
+const notePh = () => F.type === 'income' ? '備註（可不填），例如：11 月薪水' : F.type === 'refund' ? '為什麼退？例如：尺寸不合退貨'
+  : (NOTE_PH[F.cat] || '這筆是什麼？') + '（可不填）';
 const penIc = '<svg viewBox="0 0 24 24" fill="none" stroke="#8E7A6B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1-4L16 5l3 3L9 18z"/></svg>';
 function renderCalc() {
   const t = F.type;
@@ -221,10 +229,9 @@ function renderCalc() {
     ch += chip('payer', '退到哪', N(F.payer), payerPic(F.payer));
   }
   ch += chip('date', '日期', dl, `<span class="dot" style="--c:#fff">${calIc}</span>`);
-  ch += `<button class="pchip icon${F.noteOpen || F.note ? ' on' : ''}" data-chip="note" aria-label="備註">${penIc}</button>`;
   $('#chips').innerHTML = ch;
-  $('#noteBox').classList.toggle('on', !!(F.noteOpen || F.note));
-  $('#noteIn').value = F.note;
+  $('#noteIn').placeholder = notePh();
+  if ($('#noteIn').value !== F.note) $('#noteIn').value = F.note;
   // 常用（新增支出時才顯示）
   let q = '';
   if (!F.id && t === 'expense') {
@@ -312,7 +319,7 @@ $('#typeSeg').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || F.id) return;
   const keep = F.expr; F = blankForm(b.dataset.t); F.expr = keep; renderCalc();
 });
-$('#cats').addEventListener('click', e => { const b = e.target.closest('.cat'); if (!b) return; F.cat = b.dataset.c; $$('#cats .cat').forEach(c => c.classList.toggle('sel', c === b)); refreshAmt(); });
+$('#cats').addEventListener('click', e => { const b = e.target.closest('.cat'); if (!b) return; F.cat = b.dataset.c; $$('#cats .cat').forEach(c => c.classList.toggle('sel', c === b)); $('#noteIn').placeholder = notePh(); refreshAmt(); });
 $('#keys').addEventListener('click', e => { const b = e.target.closest('.k'); if (b) key(b.dataset.k); });
 $('#noteIn').addEventListener('input', e => { F.note = e.target.value; });
 $('#calcClose').addEventListener('click', () => closeCalc());
@@ -341,7 +348,6 @@ $('#chips').addEventListener('click', async e => {
     const cyc = ['shared', me, other()]; F.owner = cyc[(cyc.indexOf(F.owner) + 1) % 3]; if (F.owner !== 'shared') F.big = false;
   } else if (c === 'big') F.big = !F.big;
   else if (c === 'month') { const m0 = ymOf(F.date), m1 = ymAdd(m0, -1); F.forMonth = F.forMonth === m0 ? m1 : m0; }
-  else if (c === 'note') { F.noteOpen = !F.noteOpen; if (F.noteOpen) setTimeout(() => $('#noteIn').focus(), 30); }
   else if (c === 'date') {
     const x = await dialog(`<h3>哪一天？</h3><input type="date" name="d" value="${F.date}" max="${today()}" data-focus="no">${btns(['取消', ''], ['今天', 'today'], ['好', 'ok', 'primary'])}`);
     if (x.v === 'today') F.date = today(); else if (x.v === 'ok' && /^\d{4}-\d\d-\d\d$/.test(x.vals.d)) F.date = x.vals.d;
@@ -780,7 +786,7 @@ function recRow(r, byId) {
   let ic, title, sub = '', amt = '$' + fmt(r.amount), cls = '';
   if (r.type === 'expense') {
     ic = CAT[r.cat] || CAT.other; title = r.note || ic.n;
-    sub = `${N(r.payer)}付・${r.owner === 'shared' ? '共同' : N(r.owner) + '個人'}`;
+    sub = `${r.note && !r.priv ? ic.n + '・' : ''}${N(r.payer)}付・${r.owner === 'shared' ? '共同' : N(r.owner) + '個人'}`;
     if (r.payer !== 'fund' && r.owner === 'shared') sub += '<span class="tag2 adv">墊付</span>';
     if (r.payer === 'fund' && r.owner !== 'shared') sub += '<span class="tag2 loan">基金先付</span>';
     if (r.big) sub += '<span class="tag2 big">大筆</span>';
