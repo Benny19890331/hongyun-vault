@@ -3,6 +3,7 @@
  * 指令碼屬性（專案設定 → 指令碼屬性，不要寫在程式裡）：
  *   CLIENT_ID  Google 登入的用戶端 ID
  *   EMAILS     可以登入的信箱 → 誰，例如 {"a@gmail.com":"h","b@gmail.com":"w"}
+ *   SHEET_ID   試算表的 ID（網址 /d/ 後面那一串）；程式是從試算表裡打開的話可以不填
  *   MAIL_TO    提醒信寄給誰，例如 {"h":"a@gmail.com","w":"b@gmail.com"}
  * 第一次：執行 setup() 一次（建立工作表、每天 9 點檢查、每月備份）。
  *
@@ -63,8 +64,12 @@ function auth(token) {
 }
 
 /* ───── 同步 ───── */
+function book() {
+  var id = props().getProperty('SHEET_ID');
+  return id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActive();
+}
 function sheet() {
-  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(SHEET);
+  var ss = book(), sh = ss.getSheetByName(SHEET);
   if (!sh) { sh = ss.insertSheet(SHEET); sh.appendRow(['id', 'kind', 'version', 'serverAt', 'json']); sh.setFrozenRows(1); }
   return sh;
 }
@@ -179,7 +184,7 @@ function dailyCheck() {
 
 /* 每月備份：複製整份試算表到「小金庫備份」資料夾 */
 function monthlyBackup() {
-  var ss = SpreadsheetApp.getActive(), name = '小金庫備份';
+  var ss = book(), name = '小金庫備份';
   var it = DriveApp.getFoldersByName(name), folder = it.hasNext() ? it.next() : DriveApp.createFolder(name);
   DriveApp.getFileById(ss.getId()).makeCopy('小金庫 ' + Utilities.formatDate(new Date(), tz(), 'yyyy-MM-dd'), folder);
 }
