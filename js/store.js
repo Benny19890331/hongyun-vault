@@ -5,7 +5,7 @@
 var Store = (function () {
   'use strict';
   var DB = 'hongyun', db = null, docs = {}, meta = {}, listeners = [];
-  var mem = !('indexedDB' in window);
+  var mem = !('indexedDB' in window) || !!window.HY_MEM;   // HY_MEM：測試頁用，只存在記憶體
 
   function open() {
     return new Promise(function (res) {

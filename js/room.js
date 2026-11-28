@@ -1,4 +1,4 @@
-/* 房間與寵物：從試玩版拆出來，素材改用 assets/sprites 的正式圖 */
+/* 房間與寵物：正式素材、可以佈置的家具、壁紙地板、節日裝飾、好幾隻寵物、穿戴 */
 (function(){
 'use strict';
 const $ = s => document.querySelector(s);
@@ -21,230 +21,232 @@ class Spring {
     if(Math.abs(this.v-this.t)<1e-4 && Math.abs(this.vel)<1e-3){ this.v=this.t; this.vel=0; }
   }
 }
-const project = (v, d=.998) => (v/1000)*d/(1-d);   // momentum projection
 
 /* ───────── isometric helpers ───────── */
-const TW=30, TH=15, CX=195, TOP=250, N=6, WH=165;
+const TW=30, TH=15, CX=195, TOP=250, N=6;
 const iso = (x,y,z=0) => [CX+(x-y)*TW, TOP+(x+y)*TH - z];
 const P = pts => pts.map(p => p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
-const OL = 'stroke="#8C6A55" stroke-opacity=".3" stroke-width="1.1" stroke-linejoin="round"';
-const poly = (pts, fill, ex=OL) => `<polygon points="${P(pts)}" fill="${fill}" ${ex}/>`;
-const line = (a,b,stroke,w=1,ex='') => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" ${ex}/>`;
-function box(x,y,w,d,h,z,c){
-  return poly([iso(x,y+d,z),iso(x+w,y+d,z),iso(x+w,y+d,z+h),iso(x,y+d,z+h)], c[1])
-       + poly([iso(x+w,y,z),iso(x+w,y+d,z),iso(x+w,y+d,z+h),iso(x+w,y,z+h)], c[2])
-       + poly([iso(x,y,z+h),iso(x+w,y,z+h),iso(x+w,y+d,z+h),iso(x,y+d,z+h)], c[0]);
-}
-const wallR = (x,z) => `matrix(1,.5,0,1,${iso(x,0,z)[0]},${iso(x,0,z)[1]})`; // draw flat art onto the right wall
+const onR=(t,z)=>[CX+t*TW, TOP+t*TH-z], onL=(t,z)=>[CX-t*TW, TOP+t*TH-z];
+const RX=360/1178, RY=180/610, R0=[195-620*RX, 250-612*RY];
+const rp=(px,py)=>[R0[0]+px*RX, R0[1]+py*RY];               // 空房間圖的像素 → 房間座標
+const G = () => window.Game;
 
-/* ───────── the room ───────── */
-let seed=11; const prand=()=>((seed=(seed*16807)%2147483647)/2147483647);
-const wallL = (y,z) => `matrix(1,-.5,0,1,${iso(0,y,z)[0]},${iso(0,y,z)[1]})`; // flat art onto the left wall
-const cshadow=(x,y,w,d,o=.18)=>`<polygon points="${P([iso(x-.06,y-.06),iso(x+w+.14,y-.06),iso(x+w+.14,y+d+.14),iso(x-.06,y+d+.14)])}" fill="#5A3B24" opacity="${o}" filter="url(#blur3)"/>`;
-const hl=(a,b,o=.55,w=1.1)=>line(a,b,'#FFFFFF',w,`opacity="${o}"`);
-const ART={"sofa": [480, 401], "bookshelf": [309, 419], "cattree": [251, 449], "lamp": [197, 417], "sidetable": [225, 412], "monstera": [354, 413], "rug": [536, 314], "catbed": [349, 280], "clock": [294, 322], "frame": [301, 373], "bunting": [382, 217], "bowl": [287, 203], "yarn": [338, 255], "flowers": [286, 293]}; // 房間素材的寬高（像素）
+/* ───────── 房間外框（固定的部分） ───────── */
+function patDefs(){
+  const I=G().ITEMS; let s='';
+  const body=(it)=>{ const c=it.c;
+    switch(it.pat){
+      case 'dots': return `<rect width="16" height="16" fill="${c}" opacity=".35"/><circle cx="4" cy="4" r="1.8" fill="${c}"/><circle cx="12" cy="12" r="1.8" fill="${c}"/>`;
+      case 'stripe': return `<rect width="16" height="16" fill="${c}" opacity=".3"/><rect width="6" height="16" fill="${c}" opacity=".85"/>`;
+      case 'flower': return `<rect width="16" height="16" fill="${c}" opacity=".28"/><g fill="${c}"><circle cx="8" cy="5.5" r="1.7"/><circle cx="10.5" cy="8" r="1.7"/><circle cx="8" cy="10.5" r="1.7"/><circle cx="5.5" cy="8" r="1.7"/></g><circle cx="8" cy="8" r="1.2" fill="#FFF1C9"/>`;
+      case 'solid': return `<rect width="16" height="16" fill="${c}"/>`;
+      case 'check': return `<rect width="16" height="16" fill="${c}" opacity=".45"/><rect width="8" height="8" fill="${c}"/><rect x="8" y="8" width="8" height="8" fill="${c}"/>`;
+      case 'herring': return `<rect width="16" height="16" fill="${c}" opacity=".55"/><path d="M0 4l8 4 8-4M0 12l8 4 8-4" stroke="#fff" stroke-opacity=".45" stroke-width="1.2" fill="none"/>`;
+      case 'tile': return `<rect width="16" height="16" fill="${c}"/><path d="M0 .5h16M.5 0v16" stroke="#fff" stroke-width="1.2" opacity=".8"/>`;
+    } return '';
+  };
+  Object.keys(I).forEach(k=>{ const it=I[k]; if(it.t!=='wallp'&&it.t!=='floorp') return;
+    [['I',''],['L','matrix(1,-.5,0,1,0,0)'],['R','matrix(1,.5,0,1,0,0)'],['F','matrix(1,.5,-1,.5,0,0)']].forEach(([v,tf])=>{
+      s+=`<pattern id="pat-${k}-${v}" width="16" height="16" patternUnits="userSpaceOnUse"${tf?` patternTransform="${tf}"`:''}>${body(it)}</pattern>`; }); });
+  return s;
+}
 function buildRoom(){
-  const E=-.25, SL=-12;
   let s = `<defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="skyTop" offset="0" stop-color="#9ED4F2"/><stop id="skyBot" offset="1" stop-color="#E6F5FC"/></linearGradient>
     <radialGradient id="glowG"><stop offset="0" stop-color="#FFD98A" stop-opacity=".8"/><stop offset=".5" stop-color="#FFC970" stop-opacity=".3"/><stop offset="1" stop-color="#FFC970" stop-opacity="0"/></radialGradient>
     <radialGradient id="halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE3B0" stop-opacity=".75"/><stop offset=".6" stop-color="#FCE7C6" stop-opacity=".35"/><stop offset="1" stop-color="#FBF3E4" stop-opacity="0"/></radialGradient>
-    <linearGradient id="wallLG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCF1E0"/><stop offset="1" stop-color="#F4E2C8"/></linearGradient>
-    <linearGradient id="wallRG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4E4CB"/><stop offset="1" stop-color="#EAD4B4"/></linearGradient>
-    <radialGradient id="floorLight" gradientUnits="userSpaceOnUse" cx="${iso(1.6,3.2)[0]}" cy="${iso(1.6,3.2)[1]}" r="190"><stop offset="0" stop-color="#FFF6E2" stop-opacity=".55"/><stop offset="1" stop-color="#FFF6E2" stop-opacity="0"/></radialGradient>
-    <radialGradient id="floorVig" gradientUnits="userSpaceOnUse" cx="${iso(3,3)[0]}" cy="${iso(3,3)[1]-20}" r="210"><stop offset=".55" stop-color="#7A5233" stop-opacity="0"/><stop offset="1" stop-color="#7A5233" stop-opacity=".2"/></radialGradient>
-    <linearGradient id="beamG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFBEA" stop-opacity=".75"/><stop offset="1" stop-color="#FFFBEA" stop-opacity="0"/></linearGradient>
-    <linearGradient id="shadeG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF4D8"/><stop offset="1" stop-color="#F3D59A"/></linearGradient>
-    <linearGradient id="glassG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity=".1"/><stop offset=".68" stop-color="#fff" stop-opacity=".35"/><stop offset=".72" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <radialGradient id="fur" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#FFC888"/><stop offset=".55" stop-color="#F6A85B"/><stop offset="1" stop-color="#E38A3D"/></radialGradient>
-    <radialGradient id="bulbG"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".95"/><stop offset="1" stop-color="#FFD36B" stop-opacity="0"/></radialGradient>
-    <pattern id="wpL" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="matrix(1,-.5,0,1,0,0)"><circle cx="4.5" cy="4.5" r="1.4" fill="#EBCBA4"/><path d="M13.5 10.5v6M10.5 13.5h6" stroke="#EFC2C4" stroke-width="1.1" stroke-linecap="round"/><circle cx="13.5" cy="13.5" r="1" fill="#F4D7D8"/></pattern>
-    <pattern id="wpR" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="matrix(1,.5,0,1,0,0)"><circle cx="4.5" cy="4.5" r="1.4" fill="#E2C098"/><path d="M13.5 10.5v6M10.5 13.5h6" stroke="#E7B8B8" stroke-width="1.1" stroke-linecap="round"/><circle cx="13.5" cy="13.5" r="1" fill="#EDCACA"/></pattern>
-    <pattern id="grain" width="128" height="128" patternUnits="userSpaceOnUse"><image href="assets/grain.png" width="128" height="128"/></pattern>
     <filter id="soft" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="7"/></filter>
-    <filter id="blur3" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3"/></filter>
-    <clipPath id="winClip"><polygon points="${P([iso(0,2.3,78),iso(0,3.9,78),iso(0,3.9,140),iso(0,2.3,140)])}"/></clipPath>
+    ${patDefs()}
   </defs>`;
-  const sil=[iso(E,N,WH),iso(E,E,WH),iso(N,E,WH),iso(N,E,SL),iso(N,N,SL),iso(E,N,SL)];
-
-  // backdrop glow + twinkles
   s += `<ellipse cx="195" cy="262" rx="235" ry="210" fill="url(#halo)"/>
     <g id="twinkles" fill="#F4C25E">${[[38,120,1],[352,112,.8],[22,262,.7],[370,236,1],[60,400,.8],[336,412,.7]].map(([x,y,k],i)=>`<path data-i="${i}" transform="translate(${x} ${y}) scale(${k})" d="M0 -6 Q1 -1 6 0 Q1 1 0 6 Q-1 1 -6 0 Q-1 -1 0 -6Z"/>`).join('')}</g>`;
   s += `<ellipse cx="195" cy="446" rx="176" ry="15" fill="#8C6A55" opacity=".22" filter="url(#soft)"/>`;
-
-  // ── 正式素材的房間：空房間圖對齊地板格線（量過四個地板角：後角 620,612、左 31,945、右 1209,945、前 620,1222）
-  const RX=360/1178, RY=180/610, R0=[195-620*RX, 250-612*RY];
-  const rp=(px,py)=>[R0[0]+px*RX, R0[1]+py*RY];               // 空房間圖的像素 → 房間座標
   s += `<image href="assets/room/room.png" x="${R0[0].toFixed(1)}" y="${R0[1].toFixed(1)}" width="${(1244*RX).toFixed(1)}" height="${(1240*RY).toFixed(1)}" preserveAspectRatio="none"/>`;
-  // 舊房間的零件現在用不到，留空殼讓日夜與時鐘的程式照常運作
-  s += `<g style="display:none"><g id="sun"></g><g id="moon"></g><polygon id="beam" points="0,0"/><g id="lightsGlow"></g><polygon id="shadeHot" points="0,0"/><path id="steam" d="M0 0"/><ellipse id="flame"/></g>`;
-
-  const F=.19;                                                  // 家具圖 1px = 0.19 房間單位
-  const img=(k,x,y,sc,ex='')=>{ const [w,h]=ART[k]; return `<image href="assets/room/${k}.png" x="${(x-w*sc/2).toFixed(1)}" y="${(y-h*sc).toFixed(1)}" width="${(w*sc).toFixed(1)}" height="${(h*sc).toFixed(1)}" ${ex}/>`; };
-  const imgC=(k,x,y,sc)=>{ const [w,h]=ART[k]; return `<image href="assets/room/${k}.png" x="${(x-w*sc/2).toFixed(1)}" y="${(y-h*sc/2).toFixed(1)}" width="${(w*sc).toFixed(1)}" height="${(h*sc).toFixed(1)}"/>`; };
-  const onR=(x,z)=>[CX+x*TW, TOP+x*TH-z];                       // 右牆上的點
-
-  // 牆上：情侶畫像（放進相框裡）、三角旗、時鐘（指針跟真實時間走）
-  { const [fx,fy]=onR(1.55,118), sc=F*.82;
-    s += imgC('frame',fx,fy,sc);
-    s += `<g transform="translate(${fx+.5} ${fy+4.5}) matrix(1,.5,0,1,0,0)"><image href="assets/couple.jpg" x="-13" y="-15" width="26" height="30" preserveAspectRatio="xMidYMid slice"/></g>`; }
-  { const [bx,by]=onR(2.75,158); s += imgC('bunting',bx,by,F*.95); }
-  { const [cx,cy]=onR(4.35,132); s += imgC('clock',cx,cy,F*.62);
-    s += `<g style="display:none"><line id="hourH"/><line id="minH"/></g>`; }
-
-  // 地上平放的：地毯、貓窩、碗、毛線球
-  { const [x,y]=iso(3.3,3.3); s += imgC('rug',x,y+6,F*.95); }
-  { const [x,y]=iso(BED[0],BED[1]); s += img('catbed',x,y+12,F*.62); }
-  { const [x,y]=iso(4.85,1.95); s += img('bowl',x,y+5,F*.42); }
-  { const [x,y]=iso(2.35,4.95); s += img('yarn',x,y+5,F*.4); }
-
-  // 會擋住寵物的家具：依前後排序，寵物走到哪就插在哪
-  const FURN=[ // [圖, 中心 x, 中心 y, 前角 x, 前角 y, 縮放]
-    ['lamp',     .55, .55,  .8,  .8, F*1.25],
-    ['bookshelf',3.1, .45, 3.85, .8, F],
-    ['cattree',  5.1, .6,  5.5, 1.0, F],
-    ['sidetable', .7, 2.15, 1.0, 2.45, F*.85],
-    ['sofa',      .7, 3.8, 1.25, 4.9, F],
-    ['monstera',  .55,5.55, .9, 5.9, F*.95],
-  ];
-  FURN.sort((a,b)=>(a[3]+a[4])-(b[3]+b[4]));
-  s += `<g id="furn">` + FURN.map(([k,cx,cy,fx,fy,sc])=>`<g data-d="${fx+fy}">${img(k, CX+(cx-cy)*TW, TOP+(fx+fy)*TH, sc)}</g>`).join('') + `<g id="catLayer" data-d="cat"></g></g>`;
-
-  // 日夜：夜晚的暗色與燈光蓋在房間外框上
+  // 壁紙、地板花紋：疊在房間圖上（multiply），換了就換
+  s += `<g id="paper" style="mix-blend-mode:multiply;pointer-events:none"></g>`;
+  s += `<g id="grid" style="display:none;pointer-events:none"></g>`;
+  s += `<g id="flatL"></g><g id="wallL"></g><g id="festW"></g><g id="furn"></g>`;
   const sil2=[rp(620,0),rp(1244,280),rp(1244,945),rp(620,1240),rp(0,945),rp(0,280)];
   s += `<polygon id="nightOv" points="${P(sil2)}" fill="#2E3470" opacity="0" style="mix-blend-mode:multiply;pointer-events:none"/>`;
-  { const [lx,ly]=iso(.55,.55);
-    s += `<g id="glow" opacity="0" style="mix-blend-mode:screen;pointer-events:none"><ellipse cx="${lx+6}" cy="${ly-86}" rx="105" ry="80" fill="url(#glowG)"/><ellipse cx="${lx+40}" cy="${ly+22}" rx="95" ry="40" fill="url(#glowG)"/></g>`; }
-  s += `<g id="fx"></g>`;
+  s += `<g id="glowL" style="mix-blend-mode:screen;pointer-events:none"></g>`;
+  s += `<g id="fx" style="pointer-events:none"></g>`;
   $('#world').innerHTML = s;
+  // 格線（佈置模式）
+  let g=''; for(let i=0;i<=N;i++){ g+=`<line x1="${iso(i,0)[0]}" y1="${iso(i,0)[1]}" x2="${iso(i,N)[0]}" y2="${iso(i,N)[1]}"/><line x1="${iso(0,i)[0]}" y1="${iso(0,i)[1]}" x2="${iso(N,i)[0]}" y2="${iso(N,i)[1]}"/>`; }
+  $('#grid').innerHTML = `<g stroke="#fff" stroke-width="1" opacity=".75">${g}</g>`;
+}
+const WALL_L=[rp(8,292),rp(620,6),rp(620,612),rp(31,945)], WALL_R=[rp(620,6),rp(1236,292),rp(1209,945),rp(620,612)], FLOOR=[rp(620,612),rp(1209,945),rp(620,1222),rp(31,945)];
+function renderPaper(l){
+  let s='';
+  if(l.wallp && G().ITEMS[l.wallp]){ s+=`<polygon points="${P(WALL_L)}" fill="url(#pat-${l.wallp}-L)" opacity=".5"/><polygon points="${P(WALL_R)}" fill="url(#pat-${l.wallp}-R)" opacity=".42"/>`; }
+  if(l.floorp && G().ITEMS[l.floorp]) s+=`<polygon points="${P(FLOOR)}" fill="url(#pat-${l.floorp}-F)" opacity=".55"/>`;
+  $('#paper').innerHTML=s;
 }
 
-/* ───────── the pet（用正式素材，物種可換） ───────── */
-const PK=52/300;  // 坐姿 300px 高 ≈ 房間裡 52 單位
-const CAT = `
-<ellipse id="catShadow" cx="0" cy="0" rx="13" ry="4.4" fill="#6B4E3A" opacity=".24"/>
-<g id="catBody"><image id="catImg"/><g id="tail"></g><g id="head"><g id="eyesOpen"></g><g id="eyesHappy"></g><g id="eyesSleep"></g></g><g id="footL"></g><g id="footR"></g></g>
-<g id="zzz" opacity="0" fill="#8E7A6B" font-weight="800" font-family="ui-rounded, sans-serif"><text x="14" y="-40" font-size="9">z</text><text x="21" y="-48" font-size="12">Z</text></g>`;
-let MAN={}, SPECIES='abyssinian', PETNAME='阿比';
-// 邏輯動作 → 素材名稱
-function poseKey(k){
-  const ab = SPECIES==='abyssinian';
+/* ───────── 家具：照佈置畫出來 ───────── */
+let LAYOUT={items:[]}, BED=[5.1,3.85], BOWL=[4.85,1.95], TOYS=0, DECOR=false, SEL=null;
+function itemArt(x){
+  const it=G().ITEMS[x.k]; if(!it) return null;
+  if(it.svg) return {svg:it.svg,w:it.w,h:it.h,flip:x.r%2===1};
+  let [href,w,h]=it.art, flip=false; const r=x.r||0;
+  if(it.dirs){ if(r>0){ [href,w,h]=it.dirs[r-1]; } }
+  else if(r%2===1){ if(it.mirror) href=it.mirror; else flip=true; }
+  return {href,w:w*it.sc,h:h*it.sc,flip};
+}
+function artMarkup(a,x,y,center){
+  const X=center?x-a.w/2:x-a.w/2, Y=center?y-a.h/2:y-a.h;
+  const tf=a.flip?` transform="translate(${(2*x).toFixed(1)} 0) scale(-1 1)"`:'';
+  if(a.svg) return `<g${tf}><g transform="translate(${X.toFixed(1)} ${Y.toFixed(1)})">${G().SVGS[a.svg]}</g></g>`;
+  return `<image href="${a.href}" x="${X.toFixed(1)}" y="${Y.toFixed(1)}" width="${a.w.toFixed(1)}" height="${a.h.toFixed(1)}"${tf}/>`;
+}
+function itemPos(x){
+  const it=G().ITEMS[x.k];
+  if(it.t==='wall'){ return x.wall==='L'?onL(x.t,x.z):onR(x.t,x.z); }
+  if(it.t==='flat'){ const [a,b]=iso(x.x,x.y); return [a,b+(it.oy||0)]; }
+  return [CX+(x.x-x.y)*TW, TOP+(x.x+x.y+(it.dd||.3))*TH];
+}
+function renderItems(){
+  const I=G().ITEMS; let flat='', wall='', furn='';
+  BED=null; BOWL=null; TOYS=0;
+  LAYOUT.items.forEach(x=>{
+    const it=I[x.k]; if(!it) return; const a=itemArt(x); if(!a) return;
+    const [px,py]=itemPos(x), sel=DECOR?` data-u="${x.u}" class="ditem${SEL===x.u?' sel':''}"`:'';
+    if(it.bed && !BED) BED=[x.x,x.y]; if(it.bowl && !BOWL) BOWL=[x.x,x.y]; if(it.toy) TOYS++;
+    if(it.t==='wall'){
+      let m=artMarkup(a,px,py,true);
+      if(it.couple){ const tf=x.wall==='L'?'matrix(1,-.5,0,1,0,0)':'matrix(1,.5,0,1,0,0)'; m+=`<g transform="translate(${px+.5} ${py+4.5}) ${tf}"><image href="assets/couple.jpg" x="-13" y="-15" width="26" height="30" preserveAspectRatio="xMidYMid slice"/></g>`; }
+      wall+=`<g${sel}>${m}</g>`;
+    } else if(it.t==='flat') flat+=`<g${sel}>${artMarkup(a,px,py,!!it.center)}</g>`;
+    else furn+=`<g data-d="${(x.x+x.y+(it.dd||.3)).toFixed(3)}"${sel}>${artMarkup(a,px,py,false)}</g>`;
+  });
+  if(!BED) BED=[4.6,4.4]; if(!BOWL) BOWL=[4.6,2.3];
+  $('#flatL').innerHTML=flat; $('#wallL').innerHTML=wall;
+  const fu=$('#furn'); [...fu.children].forEach(c=>{ if(!c.classList.contains('petL')) c.remove(); });
+  fu.insertAdjacentHTML('afterbegin',furn);
+  renderFest(FEST);
+  // 燈光（夜晚）：跟著立燈走
+  const lamp=LAYOUT.items.find(x=>x.k==='lamp');
+  $('#glowL').innerHTML = lamp ? (()=>{ const [lx,ly]=itemPos(lamp); return `<g id="glow" opacity="0"><ellipse cx="${lx+6}" cy="${ly-86}" rx="105" ry="80" fill="url(#glowG)"/><ellipse cx="${lx+40}" cy="${ly+22}" rx="95" ry="40" fill="url(#glowG)"/></g>`; })() : '<g id="glow" opacity="0"></g>';
+}
+
+/* ───────── 節日裝飾 ───────── */
+let FEST='';
+function renderFest(decor){
+  FEST=decor||'';
+  const S=G().SVGS; let w='', f='';
+  const put=(k,x,y,sc=1)=>`<g transform="translate(${x} ${y}) scale(${sc})">${S[k]}</g>`;
+  if(decor==='lantern'){ w+=put('lantern',CX+1.2*TW-13,TOP+1.2*TH-150)+put('lantern',CX+5*TW-13,TOP+5*TH-150)+put('lantern',CX-2.4*TW-13,TOP+2.4*TH-150,.9); }
+  if(decor==='heart'){ const [a,b]=iso(1.7,4.6); f+=put('heartb',a-12,b-52)+put('heartb',a+8,b-60,.85); }
+  if(decor==='moon'){ const [a,b]=iso(4.3,1.2); f+=put('moonlamp',a-13,b-30,1.1); w+=put('lantern',CX+3.3*TW-13,TOP+3.3*TH-150,.85); }
+  if(decor==='cake'){ const [a,b]=iso(3.3,3.3); f+=put('cake',a-13,b-24,1.1); w+=put('wreath',CX-1.6*TW-17,TOP+1.6*TH-140,.9); }
+  if(decor==='wreath'){ w+=put('wreath',CX-1.6*TW-17,TOP+1.6*TH-140)+put('wreath',CX+5.1*TW-17,TOP+5.1*TH-140,.8); const [a,b]=iso(3.3,3.3); f+=put('cake',a-13,b-24,1.1); }
+  $('#festW').innerHTML=w;
+  const old=$('#festF'); if(old) old.remove();
+  if(f) $('#furn').insertAdjacentHTML('beforeend',`<g id="festF" data-d="6.6">${f}</g>`);
+}
+
+/* ───────── 寵物（可以好幾隻） ───────── */
+const PK=52/300;
+let MAN={};
+const POSE_KEY=(sp,k)=>{
+  const ab = sp==='abyssinian';
   const M={ sit:'sit-front', pet:'pet-back', hug:'hug-back', eat:'eat-back', sleep:'sleep-front',
     'sit-open':'sit-open','lie-open':'lie-open', meow:'meow', stretch:'stretch', yawn:'yawn', groom:'groom', play:'play', tilt:'tilt', wake:'wake',
-    wf1:'walk1-open', wf2:'walk2-open', wf3: ab?'wf3c':'wf3',
-    wb1: ab?'wb1':'walk1-back', wb2: ab?'wb2b':'walk2-back', wb3: ab?'wb3b':'wb3' };
+    wf1:'walk1-open', wf2:'walk2-open', wf3: ab?'wf3c':'wf3', wb1: ab?'wb1':'walk1-back', wb2: ab?'wb2b':'walk2-back', wb3: ab?'wb3b':'wb3' };
   return M[k]||k;
-}
-function petFile(k){
-  const e=MAN[SPECIES+'/'+poseKey(k)];
-  if(!e) return null;
-  const back = k[0]==='w' && k[1]==='b';   // 背影用鏡像版，左右方向才跟正面一致
-  return { href:'assets/sprites/'+(back&&e.m?e.m:e.a), w:e.w, h:e.h };
-}
-function preloadPet(){ Object.keys(MAN).forEach(k=>{ if(k.indexOf(SPECIES+'/')===0){ const im=new Image(); im.src='assets/sprites/'+MAN[k].a; } }); }
-let petPose=null, petPoseT=0, petCur='';
-function setPetImg(k){ if(k===petCur) return; const f=petFile(k)||petFile('sit-open'); if(!f) return; petCur=k; const img=document.getElementById('catImg');
-  img.setAttribute('href',f.href); img.setAttribute('width',(f.w*PK).toFixed(1)); img.setAttribute('height',(f.h*PK).toFixed(1));
-  img.setAttribute('x',(-f.w*PK/2).toFixed(1)); img.setAttribute('y',(-f.h*PK+1).toFixed(1)); }
-function sortCat(){ const d=cat.x+cat.y, Lr=document.getElementById('catLayer'), par=Lr.parentNode; let before=null;
-  for(const c of par.children){ if(c!==Lr && +c.dataset.d>d){ before=c; break; } }
-  if(Lr.nextSibling!==before) par.insertBefore(Lr,before); }
+};
+const NO_WEAR={sleep:1,'lie-open':1,eat:1,groom:1,stretch:1,hug:1,pet:1,wb1:1,wb2:1,wb3:1,play:1,yawn:1};
 const CYC=['1','2','3','2'];
-let LOW=false;   // 狀態低：只會裝可愛、裝可憐，不責怪任何人
-function pickPet(){
-  if(petPoseT>0) return petPose;
-  if(cat.state==='sleep') return 'sleep';
-  const happy=cat.mood==='happy';
-  if(cat.state==='walk'){ const dx=cat.tx-cat.x, dy=cat.ty-cat.y, up=(dx+dy)<0, f=CYC[Math.floor(cat.walkPh/(Math.PI/2))%4];
-    return (up?'wb':'wf')+f; }
-  if(cat.state==='pose') return happy?'pet':'sit-open';
-  if(happy) return 'sit';
-  return cat.timer>3?'lie-open':'sit-open';
-}
 const IDLE_ACTS=[['stretch',1.8],['yawn',1.5],['groom',2.4],['play',2.6],['tilt',1.6],['meow',1.2]];
 const LOW_ACTS=[['meow',1.6],['tilt',2],['play',2.6]];
-function idleAct(){ const L2=LOW?LOW_ACTS:IDLE_ACTS; const [k,t]=L2[Math.floor(Math.random()*L2.length)]; petPose=k; petPoseT=t; if(k==='meow') squash.vel=-2.5; }
-
-let catG, catBody, tailG, headG, eyesOpen, eyesHappy, eyesSleep, footL, footR, zzz, catShadow, fxG;
-function buildCat(){
-  const g = document.createElementNS(SVGNS,'g'); g.id='cat'; g.innerHTML=CAT; g.style.cursor='pointer';
-  $('#catLayer').appendChild(g);
-  catG=g; catBody=$('#catBody'); tailG=$('#tail'); headG=$('#head'); eyesOpen=$('#eyesOpen'); eyesHappy=$('#eyesHappy');
-  eyesSleep=$('#eyesSleep'); footL=$('#footL'); footR=$('#footR'); zzz=$('#zzz'); catShadow=$('#catShadow'); fxG=$('#fx');
-}
-
-const WALK={x0:1.95,x1:5.5,y0:1.35,y1:5.3};
-const BED=[5.1,3.85];
-const cat = {x:3.1,y:3.3,tx:3.1,ty:3.3,dir:1,state:'idle',timer:2.5,walkPh:0,blinkIn:2.5,blink:0,
-             z:0,zv:0,mood:null,moodT:0,afterArrive:null,headTilt:new Spring(0,{damping:.7,response:.6})};
-const squash = new Spring(1,{damping:.38,response:.34});
-const freeSpot = () => { for(let i=0;i<20;i++){ const x=rand(WALK.x0,WALK.x1), y=rand(WALK.y0,WALK.y1); if(Math.hypot(x-BED[0],y-BED[1])>1.1) return [x,y]; } return [3,3]; };
-function walkTo(x,y,then){ cat.tx=clamp(x,WALK.x0,WALK.x1); cat.ty=clamp(y,WALK.y0,WALK.y1); cat.state='walk'; cat.afterArrive=then||null; }
-function mood(m,sec){ cat.mood=m; cat.moodT=sec; }
-function jump(v=200){ if(cat.z<=0){ cat.zv=RM?0:v; squash.vel=RM?0:3; } }
-function wakeUp(){ if(cat.state==='sleep'){ cat.state='idle'; cat.timer=2.2; squash.vel=-3; petPose='wake'; petPoseT=1.8; } }
-
-function updateCat(dt,t){
-  // behaviour
-  if(cat.state==='walk'){
-    const dx=cat.tx-cat.x, dy=cat.ty-cat.y, d=Math.hypot(dx,dy), sp=1.15*dt;
-    if(d<=sp){ cat.x=cat.tx; cat.y=cat.ty; cat.state='idle'; cat.timer=rand(2,5); const f=cat.afterArrive; cat.afterArrive=null; if(f) f(); }
-    else { cat.x+=dx/d*sp; cat.y+=dy/d*sp; const sdx=(dx-dy); if(Math.abs(sdx)>.02) cat.dir = sdx>0?1:-1; cat.walkPh+=dt*11; }
-  } else if(cat.state==='idle'){
-    cat.timer-=dt;
-    if(cat.timer<=0){
-      const night = timeState.phase==='night';
-      if(Math.random() < (night?.5:.16)) walkTo(BED[0],BED[1]+.05,()=>{ cat.state='sleep'; cat.timer=rand(10,18); });
-      else if(LOW && Math.random()<.35){ walkTo(4.6,2.3,()=>{ petPose='sit-open'; petPoseT=2.5; setTimeout(()=>{ if(!zoomed) toastSoft(); },400); }); }
-      else if(Math.random()<.45){ idleAct(); cat.timer=petPoseT+rand(1,2.5); }
-      else { const [x,y]=freeSpot(); walkTo(x,y); }
-    }
-  } else if(cat.state==='sleep'){
-    cat.timer-=dt; if(cat.timer<=0 && timeState.phase!=='night'){ wakeUp(); }
+const WALK={x0:.9,x1:5.6,y0:.9,y1:5.5};
+let LOW=false, AWAY=false;
+const pets=[];
+class Pet {
+  constructor(d,i){
+    this.id=d.id; this.sp=d.species; this.name=d.name; this.wear=d.wear||''; this.evoWear=d.evoWear||''; this.scale=d.scale||1;
+    const [x,y]=i===0?[3.1,3.3]:[rand(2,4.5),rand(2,4.5)];
+    Object.assign(this,{x,y,tx:x,ty:y,dir:1,state:'idle',timer:rand(1,3),walkPh:0,z:0,zv:0,mood:null,moodT:0,afterArrive:null,pose:null,poseT:0,cur:''});
+    this.squash=new Spring(1,{damping:.38,response:.34});
+    const L=document.createElementNS(SVGNS,'g'); L.classList.add('petL'); L.dataset.pid=this.id;
+    L.innerHTML=`<g class="pet" style="cursor:pointer"><ellipse class="sh" rx="13" ry="4.4" fill="#6B4E3A" opacity=".24"/><g class="body"><image class="img"/><g class="wear"></g></g><g class="zzz" opacity="0" fill="#8E7A6B" font-weight="800" font-family="ui-rounded, sans-serif"><text x="14" y="-40" font-size="9">z</text><text x="21" y="-48" font-size="12">Z</text></g></g>`;
+    $('#furn').appendChild(L); this.L=L; this.g=L.firstChild; this.body=L.querySelector('.body'); this.img=L.querySelector('.img'); this.wg=L.querySelector('.wear'); this.zzz=L.querySelector('.zzz'); this.sh=L.querySelector('.sh');
+    this.preload();
   }
-  // jump physics
-  if(cat.z>0 || cat.zv!==0){ cat.zv-=900*dt; cat.z+=cat.zv*dt; if(cat.z<=0){ cat.z=0; cat.zv=0; squash.vel=RM?0:-4.5; } }
-  squash.step(dt); cat.headTilt.step(dt);
-  if(cat.moodT>0){ cat.moodT-=dt; if(cat.moodT<=0) cat.mood=null; }
-  // blink
-  cat.blinkIn-=dt; if(cat.blinkIn<=0){ cat.blink=.14; cat.blinkIn=rand(2.2,5); }
-  if(cat.blink>0) cat.blink-=dt;
-
-  // render
-  sortCat();
-  if(petPoseT>0) petPoseT-=dt;
-  setPetImg(pickPet());
-  const [sx,sy]=iso(cat.x,cat.y);
-  catG.setAttribute('transform',`translate(${sx.toFixed(2)} ${sy.toFixed(2)})`);
-  const walking=cat.state==='walk', sleeping=cat.state==='sleep';
-  const bob = walking && !RM ? -Math.abs(Math.sin(cat.walkPh))*2.6 : 0;
-  const breathe = sleeping ? 1+Math.sin(t*2.2)*.025 : 1;
-  const sy2 = squash.v*breathe, sx2 = (2-squash.v);
-  catBody.setAttribute('transform',`translate(0 ${(-cat.z+bob).toFixed(2)}) scale(${(cat.dir*sx2).toFixed(3)} ${sy2.toFixed(3)})`);
-  const sh = clamp(1-cat.z/160,.5,1); catShadow.setAttribute('transform',`scale(${sh})`);
-  const wag = sleeping ? Math.sin(t*1.2)*3 : Math.sin(t*(cat.mood==='happy'?10:2.6))*(cat.mood==='happy'?14:8);
-  tailG.setAttribute('transform',`rotate(${wag.toFixed(2)} 9 -8)`);
-  headG.setAttribute('transform',`rotate(${(cat.headTilt.v + (sleeping?6:0)).toFixed(2)} 0 -20)`);
-  const ff = walking ? Math.sin(cat.walkPh)*2 : 0;
-  footL.setAttribute('transform',`translate(0 ${(-Math.max(0,ff)).toFixed(2)})`); footR.setAttribute('transform',`translate(0 ${(-Math.max(0,-ff)).toFixed(2)})`);
-  const happy = cat.mood==='happy';
-  eyesHappy.setAttribute('opacity', happy&&!sleeping?1:0);
-  eyesSleep.setAttribute('opacity', sleeping?1:0);
-  eyesOpen.setAttribute('opacity', happy||sleeping?0:1);
-  eyesOpen.setAttribute('transform', cat.blink>0 ? 'translate(0 -34) scale(1 .12) translate(0 34)' : '');
-  zzz.setAttribute('opacity', sleeping?(.55+.45*Math.sin(t*2)):0);
-  zzz.setAttribute('transform',`translate(0 ${(Math.sin(t*1.6)*2).toFixed(2)})`);
+  preload(){ Object.keys(MAN).forEach(k=>{ if(k.indexOf(this.sp+'/')===0){ const im=new Image(); im.src='assets/sprites/'+MAN[k].a; } }); }
+  file(k){ const e=MAN[this.sp+'/'+POSE_KEY(this.sp,k)]; if(!e) return null; const back=k[0]==='w'&&k[1]==='b'; return {href:'assets/sprites/'+(back&&e.m?e.m:e.a), w:e.w, h:e.h}; }
+  setImg(k){
+    if(k===this.cur) return; const f=this.file(k)||this.file('sit-open'); if(!f) return; this.cur=k;
+    const pk=PK*this.scale, w=f.w*pk, h=f.h*pk;
+    this.img.setAttribute('href',f.href); this.img.setAttribute('width',w.toFixed(1)); this.img.setAttribute('height',h.toFixed(1));
+    this.img.setAttribute('x',(-w/2).toFixed(1)); this.img.setAttribute('y',(-h+1).toFixed(1));
+    const ws=[this.evoWear,this.wear].filter((v,i,a)=>v&&a.indexOf(v)===i);
+    this.wg.innerHTML = NO_WEAR[k] ? '' : ws.map(x=>G().wearSvg(x,w,h)).join('');
+  }
+  walkTo(x,y,then){ this.tx=clamp(x,WALK.x0,WALK.x1); this.ty=clamp(y,WALK.y0,WALK.y1); this.state='walk'; this.afterArrive=then||null; }
+  moodSet(m,s){ this.mood=m; this.moodT=s; }
+  jump(v=200){ if(this.z<=0){ this.zv=RM?0:v; this.squash.vel=RM?0:3; } }
+  wake(){ if(this.state==='sleep'){ this.state='idle'; this.timer=2.2; this.squash.vel=-3; this.pose='wake'; this.poseT=1.8; } }
+  head(){ const [sx,sy]=iso(this.x,this.y); return [sx, sy-this.z-40*this.scale]; }
+  pick(){
+    if(this.poseT>0) return this.pose;
+    if(this.state==='sleep') return 'sleep';
+    const happy=this.mood==='happy';
+    if(this.state==='walk'){ const up=(this.tx-this.x+this.ty-this.y)<0, f=CYC[Math.floor(this.walkPh/(Math.PI/2))%4]; return (up?'wb':'wf')+f; }
+    if(this.state==='pose') return happy?'pet':'sit-open';
+    if(happy) return 'sit';
+    return this.timer>3?'lie-open':'sit-open';
+  }
+  free(){ for(let i=0;i<20;i++){ const x=rand(WALK.x0+.6,WALK.x1), y=rand(WALK.y0+.6,WALK.y1); if(Math.hypot(x-BED[0],y-BED[1])>1.1 && pets.every(p=>p===this||Math.hypot(p.x-x,p.y-y)>.9)) return [x,y]; } return [3,3]; }
+  update(dt,t){
+    if(this.state==='walk'){
+      const dx=this.tx-this.x, dy=this.ty-this.y, d=Math.hypot(dx,dy), sp=1.15*dt;
+      if(d<=sp){ this.x=this.tx; this.y=this.ty; this.state='idle'; this.timer=rand(2,5); const f=this.afterArrive; this.afterArrive=null; if(f) f(); }
+      else { this.x+=dx/d*sp; this.y+=dy/d*sp; const sdx=(dx-dy); if(Math.abs(sdx)>.02) this.dir = sdx>0?1:-1; this.walkPh+=dt*11; }
+    } else if(this.state==='idle'){
+      this.timer-=dt;
+      if(this.timer<=0){
+        const night=timeState.phase==='night', i=pets.indexOf(this);
+        if(Math.random()<(night?.5:.16)){ const bx=BED[0]+(i?(i===1?.7:-.7):0), by=BED[1]+.05+(i?.4:0); this.walkTo(bx,by,()=>{ this.state='sleep'; this.timer=rand(10,18); }); }
+        else if(LOW && Math.random()<.35){ this.walkTo(BOWL[0]-.25,BOWL[1]+.35,()=>{ this.pose='sit-open'; this.poseT=2.5; setTimeout(()=>{ if(!zoomed) toastSoft(this); },400); }); }
+        else if(Math.random()<.45){ const L2=LOW?LOW_ACTS:IDLE_ACTS; const [k,tt]=L2[Math.floor(Math.random()*L2.length)]; this.pose=k; this.poseT=tt; if(k==='meow') this.squash.vel=-2.5; this.timer=tt+rand(1,2.5); }
+        else { const [x,y]=this.free(); this.walkTo(x,y); }
+      }
+    } else if(this.state==='sleep'){ this.timer-=dt; if(this.timer<=0 && timeState.phase!=='night') this.wake(); }
+    if(this.z>0 || this.zv!==0){ this.zv-=900*dt; this.z+=this.zv*dt; if(this.z<=0){ this.z=0; this.zv=0; this.squash.vel=RM?0:-4.5; } }
+    this.squash.step(dt);
+    if(this.moodT>0){ this.moodT-=dt; if(this.moodT<=0) this.mood=null; }
+    if(this.poseT>0) this.poseT-=dt;
+    this.setImg(this.pick());
+    this.L.dataset.d=(this.x+this.y).toFixed(3);
+    const [sx,sy]=iso(this.x,this.y);
+    this.g.setAttribute('transform',`translate(${sx.toFixed(2)} ${sy.toFixed(2)})`);
+    const walking=this.state==='walk', sleeping=this.state==='sleep';
+    const bob = walking && !RM ? -Math.abs(Math.sin(this.walkPh))*2.6 : 0, breathe = sleeping ? 1+Math.sin(t*2.2)*.025 : 1;
+    const sy2=this.squash.v*breathe, sx2=(2-this.squash.v);
+    this.body.setAttribute('transform',`translate(0 ${(-this.z+bob).toFixed(2)}) scale(${(this.dir*sx2).toFixed(3)} ${sy2.toFixed(3)})`);
+    this.sh.setAttribute('transform',`scale(${(clamp(1-this.z/160,.5,1)*this.scale).toFixed(3)})`);
+    this.zzz.setAttribute('opacity', sleeping?(.55+.45*Math.sin(t*2)).toFixed(2):0);
+    this.L.style.display = AWAY ? 'none' : '';
+  }
 }
+function sortFurn(){
+  const fu=$('#furn'), kids=[...fu.children], sorted=kids.slice().sort((a,b)=>(+a.dataset.d||0)-(+b.dataset.d||0));
+  if(sorted.some((c,i)=>c!==kids[i])) sorted.forEach(c=>fu.appendChild(c));
+}
+let cur=null;  // 正在互動的寵物
 
-/* ───────── particles (hearts, fish, yarn) ───────── */
+/* ───────── particles ───────── */
 const parts=[];
 const HEART='M0 3.2 C -6.4 -1.6,-5.2 -8.4,0 -5.2 C 5.2 -8.4,6.4 -1.6,0 3.2Z';
-function spawn(markup,o){ const el=document.createElementNS(SVGNS,'g'); el.innerHTML=markup; fxG.appendChild(el); parts.push(Object.assign({el,x:0,y:0,vx:0,vy:0,g:0,life:1,max:1,s:1,ds:0,rot:0,vr:0,fade:true},o)); }
-function catHead(){ const [sx,sy]=iso(cat.x,cat.y); return [sx, sy-cat.z-40]; }
-function hearts(n){
-  const [hx,hy]=catHead();
+function spawn(markup,o){ const el=document.createElementNS(SVGNS,'g'); el.innerHTML=markup; $('#fx').appendChild(el); parts.push(Object.assign({el,x:0,y:0,vx:0,vy:0,g:0,life:1,max:1,s:1,ds:0,rot:0,vr:0,fade:true},o)); }
+function hearts(n,p){
+  p=p||cur||pets[0]; if(!p) return; const [hx,hy]=p.head();
   for(let i=0;i<n;i++) setTimeout(()=>spawn(`<path d="${HEART}" fill="${Math.random()<.5?'#EE7F9C':'#F7A3B7'}"/>`,
     {x:hx+rand(-10,10),y:hy+rand(-4,6),vx:rand(-18,18),vy:rand(-55,-35),life:1.3,max:1.3,s:rand(.8,1.25),ds:.25,rot:rand(-15,15)}), i*70);
+}
+function confetti(){
+  const cs=['#F4B948','#EE8FA8','#8FB3DE','#7DBB86','#B49BE0'];
+  for(let i=0;i<36;i++) setTimeout(()=>spawn(`<rect x="-2" y="-3" width="4" height="6" rx="1" fill="${cs[i%5]}"/>`,{x:rand(60,330),y:rand(80,120),vx:rand(-20,20),vy:rand(10,40),g:60,life:2.6,max:2.6,rot:rand(0,180),vr:rand(-200,200)}),i*40);
 }
 function updateParts(dt){
   for(let i=parts.length-1;i>=0;i--){ const p=parts[i];
@@ -259,9 +261,9 @@ function updateParts(dt){
 
 /* ───────── time of day ───────── */
 const PAL = {
-  day:  {top:'#9ED4F2',bot:'#E6F5FC',ov:'#2E3470',ovA:0,  glow:0,  sun:1,moon:0,beam:.6, lights:0},
-  dusk: {top:'#F49C7C',bot:'#FCDDA6',ov:'#E8865A',ovA:.2, glow:.55,sun:.8,moon:0,beam:.35,lights:.7},
-  night:{top:'#252D5E',bot:'#4B4F8D',ov:'#2B3170',ovA:.46,glow:1,  sun:0,moon:1,beam:0,  lights:1}
+  day:  {ov:'#2E3470',ovA:0,  glow:0},
+  dusk: {ov:'#E8865A',ovA:.2, glow:.55},
+  night:{ov:'#2B3170',ovA:.46,glow:1}
 };
 const hex2=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), mix=(a,b,t)=>'#'+hex2(a).map((v,i)=>Math.round(lerp(v,hex2(b)[i],t)).toString(16).padStart(2,'0')).join('');
 const timeState={mode:'auto',phase:'day',from:PAL.day,to:PAL.day,k:1};
@@ -269,16 +271,13 @@ function phaseNow(){ const h=new Date().getHours()+new Date().getMinutes()/60; r
 function setPhase(ph,instant){
   if(ph===timeState.phase && !instant) return;
   timeState.from=curPal(); timeState.to=PAL[ph]; timeState.phase=ph; timeState.k=instant?1:0; timeState.t0=performance.now();
-  if(ph!=='night' && cat.state==='sleep' && Math.random()<.7) wakeUp();
+  if(ph!=='night') pets.forEach(p=>{ if(p.state==='sleep' && Math.random()<.7) p.wake(); });
 }
 function curPal(){ const {from,to,k}=timeState, e=k<.5?2*k*k:1-(-2*k+2)**2/2; const o={}; for(const key in to) o[key]= typeof to[key]==='string' ? mix(from[key],to[key],e) : lerp(from[key],to[key],e); return o; }
-function updateTime(dt){
+function updateTime(){
   if(timeState.k<1){ timeState.k=Math.min(1,(performance.now()-timeState.t0)/1600); }
-  const p=curPal();
-  $('#skyTop').setAttribute('stop-color',p.top); $('#skyBot').setAttribute('stop-color',p.bot);
-  const ov=$('#nightOv'); ov.setAttribute('fill',p.ov); ov.setAttribute('opacity',p.ovA.toFixed(3));
-  $('#glow').setAttribute('opacity',p.glow.toFixed(3)); $('#sun').setAttribute('opacity',p.sun.toFixed(3)); $('#moon').setAttribute('opacity',p.moon.toFixed(3));
-  $('#beam').setAttribute('opacity',p.beam.toFixed(3)); $('#lightsGlow').setAttribute('opacity',p.lights.toFixed(3)); $('#shadeHot').setAttribute('opacity',(p.glow*.85).toFixed(3));
+  const p=curPal(), ov=$('#nightOv'); ov.setAttribute('fill',p.ov); ov.setAttribute('opacity',p.ovA.toFixed(3));
+  const g=$('#glow'); if(g) g.setAttribute('opacity',p.glow.toFixed(3));
 }
 const TIME_ICONS={
   day:'<circle cx="12" cy="12" r="4.2" fill="#F4B948"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" stroke="#F4B948" stroke-width="2" stroke-linecap="round"/>',
@@ -288,52 +287,78 @@ const TIME_ICONS={
 const MODES=['auto','day','dusk','night'], MODE_LBL={auto:'自動',day:'白天',dusk:'黃昏',night:'晚上'};
 function refreshTimePill(){ const ph=timeState.phase; $('#timeIcon').innerHTML=TIME_ICONS[ph]; $('#timeLbl').textContent = timeState.mode==='auto' ? '自動 · '+MODE_LBL[ph] : MODE_LBL[ph]; }
 $('#timePill').addEventListener('click',()=>{ timeState.mode=MODES[(MODES.indexOf(timeState.mode)+1)%4]; setPhase(timeState.mode==='auto'?phaseNow():timeState.mode); refreshTimePill(); });
-function tickClock(){ const d=new Date(), m=d.getMinutes()+d.getSeconds()/60, h=(d.getHours()%12)+m/60;
-  $('#hourH').setAttribute('transform',`rotate(${h*30})`); $('#minH').setAttribute('transform',`rotate(${m*6})`);
-  if(timeState.mode==='auto'){ const ph=phaseNow(); if(ph!==timeState.phase){ setPhase(ph); refreshTimePill(); } } }
+function tickClock(){ if(timeState.mode==='auto'){ const ph=phaseNow(); if(ph!==timeState.phase){ setPhase(ph); refreshTimePill(); } } }
 
-/* ───────── zoom into the pet ───────── */
+/* ───────── zoom into a pet ───────── */
 const zoom = new Spring(0,{damping:.92,response:.55});
 const petS = new Spring(0,{damping:.86,response:.38});
-let zoomed=false;
-function enterZoom(){ if(zoomed) return; zoomed=true; wakeUp(); cat.state='pose'; cat.dir=1; cat.afterArrive=null; zoom.to(1); petS.to(1); setTimeout(()=>{ mood('happy',1.2); squash.vel=-3; },260); }
-function exitZoom(){ if(!zoomed) return; zoomed=false; zoom.to(0); petS.to(0); cat.state='idle'; cat.timer=1.5; }
+let zoomed=false, onSelect=null;
+function enterZoom(p){ if(zoomed||!p) return; cur=p; zoomed=true; p.wake(); p.state='pose'; p.dir=1; p.afterArrive=null; zoom.to(1); petS.to(1); if(onSelect) onSelect(p.id); setTimeout(()=>{ p.moodSet('happy',1.2); p.squash.vel=-3; },260); }
+function exitZoom(){ if(!zoomed) return; zoomed=false; zoom.to(0); petS.to(0); if(cur){ cur.state='idle'; cur.timer=1.5; } }
 $('#backBtn').addEventListener('click',exitZoom);
 
 const world=$('#world'), svg=$('#room');
 function renderWorld(){
-  const z=zoom.v, [cx,cy]=iso(cat.x,cat.y);
+  const z=zoom.v, p=cur||pets[0], [cx,cy]=p?iso(p.x,p.y):[195,262];
   const s=1+1.45*z, fx=lerp(195,cx,z), fy=lerp(262,cy-26,z), ax=195, ay=lerp(262,212,z);
   world.setAttribute('transform',`translate(${ax.toFixed(2)} ${ay.toFixed(2)}) scale(${s.toFixed(4)}) translate(${(-fx).toFixed(2)} ${(-fy).toFixed(2)})`);
   const ui=1-clamp(z,0,1);
-  for(const el of [$('#cards'),$('#nav')]){ el.style.opacity=ui.toFixed(3); el.style.transform=`translateY(${(z*24).toFixed(1)}px)`; el.style.pointerEvents=z>.5?'none':''; }
+  for(const el of [$('#cards'),$('#nav'),$('#playbar')]){ if(!el) continue; el.style.opacity=ui.toFixed(3); el.style.transform=`translateY(${(z*24).toFixed(1)}px)`; el.style.pointerEvents=z>.5?'none':''; }
   $('#timePill').style.opacity=ui; $('#timePill').style.pointerEvents=z>.5?'none':'';
   const b=$('#backBtn'); b.style.opacity=clamp(z,0,1); b.style.pointerEvents=z>.5?'auto':'none'; b.style.transform=`translateX(${((1-z)*-12).toFixed(1)}px)`;
 }
 
-/* pointer on the room: tap cat → zoom; tap floor → cat walks over; in close-up, rub to pet */
+/* ───────── pointer: 點寵物放大、點地板走過去、特寫時摸摸、佈置模式拖家具 ───────── */
 const toWorld = e => { const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; return pt.matrixTransform(world.getScreenCTM().inverse()); };
-let rub=null;
+const toGrid = p => { const a=(p.x-CX)/TW, b=(p.y-TOP)/TH; return [(a+b)/2,(b-a)/2]; };
+let rub=null, drag=null, onDecor=null;
 svg.addEventListener('pointerdown',e=>{
-  const onCat = e.target.closest && e.target.closest('#cat');
-  if(!zoomed){
-    if(onCat){ squash.vel=-2.5; enterZoom(); return; }
-    const p=toWorld(e), a=(p.x-CX)/TW, b=(p.y-TOP)/TH, gx=(a+b)/2, gy=(b-a)/2;
-    if(gx>0&&gx<N&&gy>0&&gy<N){ wakeUp(); walkTo(gx,gy); spawnTapRing(p.x,p.y); }
+  if(DECOR){
+    const el=e.target.closest && e.target.closest('[data-u]');
+    if(!el){ SEL=null; renderItems(); if(onDecor) onDecor(null); return; }
+    SEL=el.dataset.u; const x=LAYOUT.items.find(i=>i.u===SEL); renderItems(); if(onDecor) onDecor(x);
+    const p=toWorld(e); svg.setPointerCapture(e.pointerId);
+    drag={x, p0:p, o:{x:x.x,y:x.y,t:x.t,z:x.z}, moved:false};
     return;
   }
-  if(onCat){ svg.setPointerCapture(e.pointerId); rub={x:e.clientX,y:e.clientY,dist:0,last:0}; }
+  const petEl = e.target.closest && e.target.closest('.petL');
+  const p = petEl ? pets.find(q=>q.id===petEl.dataset.pid) : null;
+  if(!zoomed){
+    if(p){ p.squash.vel=-2.5; enterZoom(p); return; }
+    const w=toWorld(e), [gx,gy]=toGrid(w);
+    if(gx>0&&gx<N&&gy>0&&gy<N&&pets.length&&!AWAY){ const q=pets.reduce((a,b)=>Math.hypot(a.x-gx,a.y-gy)<Math.hypot(b.x-gx,b.y-gy)?a:b); q.wake(); q.walkTo(gx,gy); spawnTapRing(w.x,w.y); }
+    return;
+  }
+  if(p===cur){ svg.setPointerCapture(e.pointerId); rub={x:e.clientX,y:e.clientY,dist:0,last:0}; }
   else if(e.clientY < $('#petSheet').getBoundingClientRect().top - 10) exitZoom();
 });
 svg.addEventListener('pointermove',e=>{
+  if(drag){
+    const p=toWorld(e), it=G().ITEMS[drag.x.k], x=drag.x;
+    if(Math.hypot(p.x-drag.p0.x,p.y-drag.p0.y)>4) drag.moved=true;
+    if(it.t==='wall'){
+      const dx=p.x-drag.p0.x, dz=-(p.y-drag.p0.y);
+      const t=drag.o.t+(x.wall==='L'?-dx:dx)/TW, flip=t<0;
+      if(flip){ x.wall=x.wall==='L'?'R':'L'; drag.o.t=-drag.o.t; drag.p0=p; x.t=.3; }
+      else x.t=clamp(Math.round(t*4)/4,.3,5.7);
+      x.z=clamp(Math.round((drag.o.z+dz-(x.wall===drag.wall?0:0))/4)*4,60,175);
+    } else {
+      const [g0x,g0y]=toGrid(drag.p0), [gx,gy]=toGrid(p);
+      x.x=clamp(Math.round((drag.o.x+gx-g0x)*4)/4,.3,5.7); x.y=clamp(Math.round((drag.o.y+gy-g0y)*4)/4,.3,5.7);
+    }
+    renderItems(); return;
+  }
   if(!rub) return; const d=Math.hypot(e.clientX-rub.x,e.clientY-rub.y); rub.dist+=d; rub.x=e.clientX; rub.y=e.clientY;
-  if(rub.dist-rub.last>38){ rub.last=rub.dist; hearts(1); squash.vel=-1.6; mood('happy',1.2); cat.headTilt.to(rand(-14,14)); }
+  if(rub.dist-rub.last>38){ rub.last=rub.dist; hearts(1); cur.squash.vel=-1.6; cur.moodSet('happy',1.2); }
 });
-const endRub=()=>{ if(!rub) return; const tap=rub.dist<10; rub=null; cat.headTilt.to(0); if(tap) doAct('pet'); else bump('mood',3); };
-svg.addEventListener('pointerup',endRub); svg.addEventListener('pointercancel',endRub);
+const endPtr=()=>{
+  if(drag){ const moved=drag.moved; drag=null; if(moved && onDecor) onDecor(LAYOUT.items.find(i=>i.u===SEL),'moved'); return; }
+  if(!rub) return; const tap=rub.dist<10; rub=null; if(tap) doAct('pet');
+};
+svg.addEventListener('pointerup',endPtr); svg.addEventListener('pointercancel',endPtr);
 function spawnTapRing(x,y){ spawn(`<ellipse rx="9" ry="4.5" fill="none" stroke="#fff" stroke-width="2"/>`,{x,y,life:.45,max:.45,s:.6,ds:2.4}); }
 
-/* ───────── pet actions（解鎖條件由 App 提供） ───────── */
+/* ───────── pet actions ───────── */
 const ACTS=[
   {id:'pet',  name:'摸摸',  hint:'記 3 次解鎖',   bg:'#FFE9EE', icon:'<ellipse cx="12" cy="15.5" rx="5" ry="4.2" fill="#EE8FA8"/><circle cx="6.3" cy="10.3" r="2" fill="#EE8FA8"/><circle cx="9.6" cy="7.2" r="2.1" fill="#EE8FA8"/><circle cx="14.4" cy="7.2" r="2.1" fill="#EE8FA8"/><circle cx="17.7" cy="10.3" r="2" fill="#EE8FA8"/>'},
   {id:'hug',  name:'抱抱',  hint:'記 8 次解鎖',   bg:'#FFE9EE', icon:'<use href="#i-heart"/>'},
@@ -346,23 +371,26 @@ let LOCKS={}, onAct=null;
 const LOCKSVG='<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2.5" fill="currentColor" fill-opacity=".15"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 function buildActs(){
   $('#acts').innerHTML = ACTS.map(a=>`<button class="act${LOCKS[a.id]?' locked':''}" data-act="${a.id}">
-    ${LOCKS[a.id]?LOCKSVG:''}<span class="ic" style="--bg:${a.bg}"><svg viewBox="0 0 24 24">${a.icon}</svg></span><b>${a.name}</b><small>${a.hint}</small></button>`).join('');
+    ${LOCKS[a.id]?LOCKSVG:''}<span class="ic" style="--bg:${a.bg}"><svg viewBox="0 0 24 24">${a.icon}</svg></span><b>${a.name}</b><small>${a.id==='snack'&&LOCKS.snackHint?LOCKS.snackHint:a.hint}</small></button>`).join('');
 }
-function bump(){ if(onAct) onAct('rub'); }
 function doAct(id,btn){
+  const c=cur||pets[0]; if(!c) return;
   if(LOCKS[id]){ shake(btn); toast(lockIcon()+LOCKS[id]); return; }
-  if(id==='pet'){ petPose='pet'; petPoseT=1.6; squash.vel=-4; mood('happy',1.5); hearts(3); }
-  if(id==='hug'){ petPose='hug'; petPoseT=2.2; jump(230); mood('happy',2.2); hearts(9); }
-  if(id==='snack'){ const [hx,hy]=catHead();
-    spawn(`<path d="M-9 0C-5-5.5 4-6 8 0l5-4v8l-5-4c-4 6-13 5.5-17 0z" fill="#8FB3DE" stroke="#5E7FA8" stroke-opacity=".4"/><circle cx="-4" cy="-.8" r="1" fill="#3E4F66"/>`,
-      {x:hx+2,y:hy-70,vy:0,g:520,life:.52,max:.52,fade:false,rot:-20,vr:60,onEnd:()=>{ petPose='eat'; petPoseT=1.8; squash.vel=-5; mood('happy',1.6); hearts(2); toast(fishIcon()+PETNAME+'吃得好開心'); }}); }
-  if(id==='play'){ const [sx,sy]=iso(cat.x,cat.y);
+  if(id==='pet'){ c.pose='pet'; c.poseT=1.6; c.squash.vel=-4; c.moodSet('happy',1.5); hearts(3); }
+  if(id==='hug'){ c.pose='hug'; c.poseT=2.2; c.jump(230); c.moodSet('happy',2.2); hearts(9); }
+  if(id==='snack'){ if(onAct && onAct('snack',c.id)===false) return; feed(c); return; }
+  if(id==='play'){ const [sx,sy]=iso(c.x,c.y);
     spawn(`<circle r="6" fill="#F4B948" stroke="#C98A20" stroke-opacity=".4"/><path d="M-4 -2q4-3 8 1M-4 2q4-3 8 0" stroke="#fff" stroke-width="1" fill="none"/>`,
       {x:sx-34,y:sy-6,life:1.5,max:1.5,fade:false,onStep:(p)=>{ const k=1-p.life/p.max; p.x=sx-34+68*k; p.y=sy-6-Math.abs(Math.sin(k*Math.PI*3))*14; p.rot=k*720; }});
-    cat.dir=1; jump(170); setTimeout(()=>{cat.dir=-1; jump(190);},480); setTimeout(()=>{cat.dir=1; jump(150); mood('happy',1.4); hearts(4);},960); }
-  if(id==='walk'){ exitZoom(); setTimeout(()=>walkTo(2.2,4.9,()=>{ petPose='play'; petPoseT=2.4; hearts(3); }),400); }
-  if(id==='dress'){ petPose='groom'; petPoseT=2.4; hearts(5); }
-  if(onAct) onAct(id);
+    c.dir=1; c.jump(170); setTimeout(()=>{c.dir=-1; c.jump(190);},480); setTimeout(()=>{c.dir=1; c.jump(150); c.moodSet('happy',1.4); hearts(4);},960); }
+  if(id==='walk'){ exitZoom(); setTimeout(()=>c.walkTo(2.2,4.9,()=>{ c.pose='play'; c.poseT=2.4; hearts(3,c); }),400); }
+  if(id==='dress'){ c.pose='groom'; c.poseT=2.4; hearts(5); }
+  if(onAct) onAct(id,c.id);
+}
+function feed(c,label){
+  const [hx,hy]=c.head();
+  spawn(`<path d="M-9 0C-5-5.5 4-6 8 0l5-4v8l-5-4c-4 6-13 5.5-17 0z" fill="#8FB3DE" stroke="#5E7FA8" stroke-opacity=".4"/><circle cx="-4" cy="-.8" r="1" fill="#3E4F66"/>`,
+    {x:hx+2,y:hy-70,vy:0,g:520,life:.52,max:.52,fade:false,rot:-20,vr:60,onEnd:()=>{ c.pose='eat'; c.poseT=1.8; c.squash.vel=-5; c.moodSet('happy',1.6); hearts(2,c); toast(fishIcon()+c.name+(label?'吃了'+label+'，':'')+'吃得好開心'); }});
 }
 function shake(el){ if(!el||RM) return; const s=new Spring(0,{damping:.3,response:.25}); s.vel=260; const run=()=>{ s.step(1/60); el.style.translate=`${s.v.toFixed(2)}px 0`; if(s.v||s.vel) requestAnimationFrame(run); else el.style.translate=''; }; run(); }
 
@@ -378,12 +406,12 @@ function frame(now){
   const dt=Math.min((now-last)/1000,1/30); last=now; const t=(now-T0)/1000;
   zoom.step(dt); petS.step(dt); coinS.step(dt);
   if(!RM) document.querySelectorAll('#twinkles path').forEach(p=>p.setAttribute('opacity',(.25+.75*Math.max(0,Math.sin(t*1.3+p.dataset.i*1.9))).toFixed(2)));
-  updateCat(dt,t); updateParts(dt); updateTime(dt); renderWorld(); renderSheets();
+  pets.forEach(p=>p.update(dt,t)); sortFurn(); updateParts(dt); updateTime(); renderWorld(); renderSheets();
   requestAnimationFrame(frame);
 }
 let toastSoftT=0;
-function toastSoft(){ const now=Date.now(); if(now-toastSoftT<90000) return; toastSoftT=now;
-  const L3=[PETNAME+'抱著空碗，水汪汪地看著你',PETNAME+'蹭蹭你的腳，想要你陪陪牠',PETNAME+'趴在旁邊，尾巴輕輕搖'];
+function toastSoft(p){ const now=Date.now(); if(now-toastSoftT<90000) return; toastSoftT=now;
+  const L3=[p.name+'抱著空碗，水汪汪地看著你',p.name+'蹭蹭你的腳，想要你陪陪牠',p.name+'趴在旁邊，尾巴輕輕搖'];
   toast(heartIcon()+L3[Math.floor(Math.random()*L3.length)]); }
 const lockIcon=()=>'<svg viewBox="0 0 24 24" fill="none" stroke="#FFE3A3" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const heartIcon=()=>'<svg viewBox="0 0 24 24"><use href="#i-heart"/></svg>';
@@ -391,23 +419,48 @@ const fishIcon=()=>'<svg viewBox="0 0 24 24"><path d="M3 12c3.2-5 10-5.8 14-1l4-
 const toast=(h)=>window.toast&&window.toast(h);
 
 window.Room = {
-  async init(species, name){
+  async init(list, layout){
     MAN = await (await fetch('assets/sprites/manifest.json')).json();
-    SPECIES=species||'abyssinian'; PETNAME=name||'寶貝';
-    buildRoom(); buildCat(); buildActs(); preloadPet();
+    buildRoom(); this.setLayout(layout); this.setPets(list); buildActs();
     $('#acts').addEventListener('click',e=>{ const b=e.target.closest('.act'); if(b) doAct(b.dataset.act,b); });
-    setPhase(phaseNow(),true); refreshTimePill(); tickClock(); setInterval(tickClock,1000);
+    setPhase(phaseNow(),true); refreshTimePill(); setInterval(tickClock,1000);
     requestAnimationFrame(frame);
   },
-  setPet(species,name){ SPECIES=species; PETNAME=name; petCur=''; preloadPet(); },
+  /* list: [{id, species, name, wear, evoWear, scale}] */
+  setPets(list){
+    const keep={};
+    list.forEach((d,i)=>{
+      let p=pets.find(q=>q.id===d.id);
+      if(p && p.sp!==d.species){ p.L.remove(); pets.splice(pets.indexOf(p),1); p=null; }
+      if(!p){ p=new Pet(d,pets.length); pets.push(p); }
+      if(p.name!==d.name||p.wear!==(d.wear||'')||p.evoWear!==(d.evoWear||'')||p.scale!==(d.scale||1)){ p.name=d.name; p.wear=d.wear||''; p.evoWear=d.evoWear||''; p.scale=d.scale||1; p.cur=''; }
+      keep[d.id]=1;
+    });
+    for(let i=pets.length-1;i>=0;i--) if(!keep[pets[i].id]){ if(cur===pets[i]) exitZoom(); pets[i].L.remove(); pets.splice(i,1); }
+    if(!cur || pets.indexOf(cur)<0) cur=pets[0]||null;
+  },
+  setLayout(l){ LAYOUT=JSON.parse(JSON.stringify(l||{items:[]})); renderPaper(LAYOUT); renderItems(); },
+  layout(){ return JSON.parse(JSON.stringify(LAYOUT)); },
+  preview(l){ LAYOUT=l; renderPaper(l); renderItems(); },
+  setDecor(on){ DECOR=!!on; SEL=null; $('#grid').style.display=on?'':'none'; svg.classList.toggle('decor',DECOR); renderItems(); if(on) exitZoom(); },
+  selected(){ return SEL; },
+  select(u){ SEL=u; renderItems(); },
+  onDecor(f){ onDecor=f; },
+  setFestival(d){ renderFest(d); },
   setLocks(l){ LOCKS=l||{}; buildActs(); },
   setLow(v){ LOW=!!v; },
+  setAway(v){ AWAY=!!v; if(v) exitZoom(); },
   onAct(f){ onAct=f; },
-  celebrate(){ wakeUp(); if(cat.state==='walk'){ cat.state='idle'; cat.timer=2; } jump(210); mood('happy',2); hearts(5); },
+  onSelect(f){ onSelect=f; },
+  current(){ return cur?cur.id:null; },
+  feed(id,label){ const p=pets.find(q=>q.id===id)||cur; if(p) feed(p,label); },
+  celebrate(big){ pets.forEach((p,i)=>setTimeout(()=>{ p.wake(); if(p.state==='walk'){ p.state='idle'; p.timer=2; } p.jump(210); p.moodSet('happy',2); hearts(big?8:5,p); },i*160)); if(big) confetti(); },
+  confetti(){ confetti(); },
   pulseCoin(){ coinS.vel=RM?0:7; },
   exitZoom(){ exitZoom(); },
   isZoomed(){ return zoomed; },
-  manifest(){ return MAN; }
+  manifest(){ return MAN; },
+  toys(){ return TOYS; }
 };
 
 window.Spring=Spring;

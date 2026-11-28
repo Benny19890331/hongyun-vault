@@ -10,7 +10,7 @@
  * 資料表「docs」每列一筆：id | kind | version | serverAt | json
  */
 var SHEET = 'docs';
-var KINDS = { rec: 1, wish: 1, setting: 1 };
+var KINDS = { rec: 1, wish: 1, setting: 1, ev: 1, pet: 1, room: 1 };   // ev 遊戲事件、pet 寵物、room 房間佈置
 
 function props() { return PropertiesService.getScriptProperties(); }
 function jsonProp(k, d) { try { return JSON.parse(props().getProperty(k) || '') || d; } catch (e) { return d; } }
@@ -31,6 +31,8 @@ function doPost(e) {
       case 'devices': return out(devices(body));
       case 'revoke': return out(revoke(body));
       case 'prefs': return out(prefs(body));
+      case 'photoPut': return out(photoPut(body));
+      case 'photoGet': return out(photoGet(body));
     }
     return out({ error: 'unknown' });
   } catch (err) {
@@ -89,7 +91,7 @@ function forViewer(d, person, all) {
   if ((o.type === 'expense') && (o.owner === 'h' || o.owner === 'w') && o.owner !== person) {
     var c = JSON.parse(JSON.stringify(d));
     if (d.type === 'expense') c.cat = 'other';
-    c.note = ''; c.priv = true;
+    c.note = ''; c.priv = true; delete c.photos;
     return c;
   }
   return d;
@@ -139,6 +141,30 @@ function prefs(b) {
   var me = auth(b.token);
   if (b.prefs && typeof b.prefs.mail === 'boolean') props().setProperty('mail:' + me.person, b.prefs.mail ? 'on' : 'off');
   return { ok: true };
+}
+
+/* ───── 收據照片：存在私人雲端硬碟「小金庫收據」資料夾，不產生公開連結 ───── */
+function photoFolder() {
+  var id = props().getProperty('PHOTO_FOLDER');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) { } }
+  var f = DriveApp.createFolder('小金庫收據'); props().setProperty('PHOTO_FOLDER', f.getId()); return f;
+}
+function photoPut(b) {
+  var me = auth(b.token);
+  var data = String(b.data || '');
+  if (!/^[A-Za-z0-9+/=]+$/.test(data) || data.length > 2.5e6) throw new Error('bad photo');
+  var blob = Utilities.newBlob(Utilities.base64Decode(data), 'image/jpeg', 'r-' + Date.now() + '.jpg');
+  var f = photoFolder().createFile(blob);
+  f.setDescription(JSON.stringify({ by: me.person, rec: String(b.rec || '').slice(0, 60) }));
+  return { id: f.getId() };
+}
+function photoGet(b) {
+  var me = auth(b.token), f = DriveApp.getFileById(String(b.id || ''));
+  if (f.getParents().next().getId() !== photoFolder().getId()) throw new Error('not allowed');
+  // 個人開銷的照片只有本人看得到
+  var all = readAll(sheet()), recId = (JSON.parse(f.getDescription() || '{}').rec) || '', r = all[recId] ? JSON.parse(all[recId].json) : null;
+  if (r && r.type === 'expense' && (r.owner === 'h' || r.owner === 'w') && r.owner !== me.person) throw new Error('not allowed');
+  return { data: Utilities.base64Encode(f.getBlob().getBytes()) };
 }
 
 /* ───── 排程：每天 9 點、每月 1 號 ───── */

@@ -1,0 +1,171 @@
+/* ───────── 第二到四階段：遊戲、統計、深色模式 ───────── */
+.btn.primary{background:#FFF3D6;color:var(--ink);font-weight:800;text-align:center}
+.btn[disabled]{opacity:.45}
+.group h3 small{font-weight:500;letter-spacing:0}
+.coinamt{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:800;color:var(--ink2);white-space:nowrap}
+.coinamt svg{width:16px;height:16px}
+.coinamt.big{font-size:16px;color:var(--ink)} .coinamt.big svg{width:22px;height:22px}
+
+/* 房間左上角的遊戲按鈕 */
+.playbar{position:absolute;left:10px;top:4px;z-index:2;display:flex;gap:6px}
+.playbar button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;width:44px;padding:6px 0 4px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);color:var(--ink2);font-size:10.5px;font-weight:700;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.playbar button:active{transform:scale(.95)}
+.playbar svg{width:20px;height:20px}
+.playbar .bdg{position:absolute;right:-4px;top:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#E2504A;color:#fff;font-size:11px;font-style:normal;line-height:18px;font-weight:800}
+.timepill{top:56px}
+
+/* 佈置模式 */
+.decorbar{position:absolute;left:10px;right:10px;bottom:8px;z-index:4;display:none;align-items:center;gap:6px;padding:8px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px rgba(140,106,85,.2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.decorbar.on{display:flex}
+.decorbar .dtitle{flex:1;min-width:0;padding-left:6px;line-height:1.25}
+.decorbar .dtitle b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.decorbar .dtitle small{font-size:11px;color:var(--ink2)}
+.decorbar button{height:40px;padding:0 12px;border-radius:12px;background:#F3EBDD;font-size:13.5px;font-weight:800;white-space:nowrap}
+.decorbar button.primary{background:var(--honey)}
+#room.decor .ditem{cursor:grab}
+#room.decor .ditem.sel{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #F4B948)}
+#room.decor .petL{opacity:.35;pointer-events:none}
+
+/* 寵物特寫下面的小按鈕 */
+.petmore{display:flex;gap:6px;margin-top:10px}
+.petmore button{flex:1;height:38px;border-radius:12px;background:#fff;box-shadow:var(--shadow);font-size:12.5px;font-weight:700}
+
+/* 任務、分類預算 */
+.task{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
+.group h3+.task{border-top:0}
+.task .tx{flex:1;min-width:0}
+.task .tx b{font-size:14px;font-weight:700}
+.task .tx small{font-size:11.5px;color:var(--ink2)}
+.task.got{opacity:.6}
+.ctrack{height:7px;border-radius:4px;background:#F1E8DA;overflow:hidden;margin:5px 0 3px}
+.ctrack i{display:block;height:100%;border-radius:4px;background:var(--honey)}
+.ctrack.warn i{background:#EE9A4A} .ctrack.over i{background:#D9534F}
+.group>.ctrack{margin:6px 14px 2px}
+.cbudget{padding:9px 14px;border-top:1px solid var(--line)}
+.group h3+.cbudget{border-top:0}
+.cbudget .cl{display:flex;justify-content:space-between;font-size:14px}
+.cbudget small{font-size:11.5px;color:var(--ink2)} .cbudget small.warn{color:#C9732A} .cbudget small.over{color:#C9483F;font-weight:700}
+
+/* 商店、背包 */
+.shopbar{display:flex;align-items:center;gap:12px;padding:6px 2px}
+.shopbar .note2{padding:0;flex:1}
+.shopgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.sitem{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:16px;background:#fff;box-shadow:var(--shadow);border:2px solid transparent;font-size:12.5px;text-align:center}
+.sitem b{font-weight:700;line-height:1.25}
+.sitem small{font-size:11px;color:var(--ink2)}
+.sitem.owned{border-color:var(--honey);background:#FFF8E8}
+.sitem .pic{display:grid;place-items:center;width:100%;height:64px;font-size:26px;color:var(--ink3)}
+.sitem .pic img,.sitem .pic svg{max-width:78%;max-height:64px;object-fit:contain}
+.sitem .pic svg{width:56px;height:56px}
+.buypic{display:grid;place-items:center;height:120px;margin-bottom:6px}
+.buypic img,.buypic svg{max-height:120px;max-width:70%;object-fit:contain}
+.buypic svg{width:110px;height:110px}
+.buypic.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.gacha{text-align:center;padding:6px 0}
+.gacha .gball{font-size:64px;line-height:1.2}
+.gacha .shopbar{justify-content:center;gap:24px}
+.gacha .btn{border-radius:14px;margin:8px 0;border:0;box-shadow:var(--shadow);background:#fff;text-align:center}
+.gacha .btn.primary{background:var(--honey)}
+
+/* 寵物清單、圖鑑、徽章、日記 */
+.petrow{display:flex;align-items:center;gap:10px;width:100%;padding:8px 14px;border-top:1px solid var(--line);text-align:left}
+.group h3+.petrow{border-top:0}
+.petrow img{width:52px;height:52px;object-fit:contain}
+.petrow .tx{flex:1;min-width:0} .petrow .tx b{display:block;font-size:15px} .petrow .tx small{font-size:12px;color:var(--ink2)}
+.dex{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:4px 10px 12px}
+.dx{display:flex;flex-direction:column;align-items:center;padding:6px 2px;border-radius:12px;background:#FBF7F0;font-size:10.5px;color:var(--ink2)}
+.dx img{width:100%;height:52px;object-fit:contain}
+.dx.no img{filter:brightness(0);opacity:.18}
+.dx.soon span{display:grid;place-items:center;height:52px;font-size:24px;font-weight:800;color:var(--ink3)}
+.petgrid.small{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.petgrid.small .petopt{display:flex;flex-direction:column;align-items:center;padding:4px 2px;font-size:10.5px;border-radius:12px;box-shadow:none;background:#fff;border:2px solid var(--line)}
+.petgrid.small .petopt img{height:46px}
+.petgrid.small .petopt input{display:none}
+.petgrid.small .petopt:has(input:checked){border-color:var(--honey);background:#FFF6E2}
+.badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.bd{position:relative;display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:16px;background:#fff;box-shadow:var(--shadow)}
+.bd span{font-size:30px;line-height:1.1}
+.bd b{font-size:14px} .bd small{font-size:11.5px;color:var(--ink2);line-height:1.4}
+.bd em{position:absolute;right:10px;top:10px;font-style:normal;font-size:11px;color:var(--ink2);display:flex;align-items:center;gap:2px}
+.bd em svg{width:13px;height:13px}
+.bd.no{background:#F6F0E6;box-shadow:none} .bd.no span{filter:grayscale(1);opacity:.4}
+.diary p{margin:0;padding:3px 14px;font-size:14.5px;line-height:1.75}
+.diary .pill{margin:8px 14px 12px;display:inline-block}
+.catrow .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--bg);flex:none}
+.catrow .ic svg{width:18px;height:18px;fill:none;stroke:var(--fg);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.catrow input[type=text]{flex:1;width:auto!important;text-align:left!important;min-width:0}
+.catrow .rbtn{width:30px;height:30px;font-weight:800;color:var(--ink2)} .catrow .rbtn[disabled]{opacity:.25}
+.colors{display:flex;gap:8px;margin-top:10px}
+.colors label{position:relative} .colors input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.colors i{display:block;width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.colors input:checked+i{box-shadow:0 0 0 3px var(--ink)}
+.photos{display:grid;gap:10px}
+.ph img{width:100%;min-height:80px;border-radius:12px;background:#F3EBDD;object-fit:contain}
+.ph button{margin-top:4px;font-size:13px;color:#C9604A;font-weight:700}
+
+/* 統計 */
+#statsView{padding:0 14px}
+#statsView .vhead{margin:0 -14px}
+.seg2{display:flex;background:#F1E8DA;border-radius:12px;padding:3px;margin-top:8px}
+.seg2 button{flex:1;height:34px;border-radius:10px;font-size:14px;font-weight:700;color:var(--ink2)}
+.seg2 button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(140,106,85,.15)}
+.hero{display:flex;gap:8px;margin:8px 0}
+.hero>div{flex:1;background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:10px 12px;min-width:0}
+.hero span{display:block;font-size:12px;color:var(--ink2)}
+.hero b{display:block;font-size:22px;letter-spacing:-.01em;margin-top:1px}
+.hero small{font-size:11.5px;color:var(--ink2)}
+.hero.three b{font-size:17px}
+.group .hero{margin:4px 12px}
+.group .hero>div{box-shadow:none;background:#FBF7F0}
+.cbars{padding:4px 14px 10px}
+.cbar{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.cbar .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--bg);flex:none}
+.cbar .ic svg{width:18px;height:18px;fill:none;stroke:var(--fg);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cbar .cb{flex:1;min-width:0}
+.cbar .cl{display:flex;justify-content:space-between;font-size:14px}
+.cbar .cl b{font-weight:700}
+.cbar .cl small{margin-left:6px;font-size:11.5px;color:var(--ink2)}
+.cbar .ctrack{margin:4px 0 0;height:8px}
+.cbar .ctrack i{background:#E5A631}
+.delta{font-size:11.5px;color:var(--ink2)} .delta.up::before{content:"▲ "} .delta.down::before{content:"▼ "}
+.chartbox{padding:2px 12px 10px}
+.mchart{width:100%;height:auto;display:block;touch-action:manipulation}
+.mchart .gl{stroke:var(--line);stroke-width:1}
+.mchart .ref{stroke:#C9483F;stroke-width:1.2;stroke-dasharray:4 3;opacity:.7}
+.mchart .ax{font-size:10px;fill:var(--ink2)}
+.mchart .hit{cursor:pointer}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink2);padding:2px 2px 4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.tipline{font-size:12.5px;color:var(--ink);font-weight:700;min-height:18px;padding:2px}
+.tbl summary{font-size:12px;color:var(--ink2);padding:4px 2px;cursor:pointer}
+.tbl table{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th,.tbl td{padding:4px 6px;text-align:right;border-top:1px solid var(--line)} .tbl th:first-child,.tbl td:first-child{text-align:left}
+.feed .fd{display:flex;gap:10px;padding:10px 14px;border-top:1px solid var(--line);align-items:flex-start}
+.feed .fd:first-child{border-top:0}
+.feed .fd img{width:30px;height:30px;border-radius:50%;flex:none}
+.feed .tx{font-size:14px;line-height:1.5} .feed small{display:block;font-size:11.5px;color:var(--ink2)}
+
+/* 深色模式：畫面和面板變暗，房間的畫維持原本的顏色 */
+@media (prefers-color-scheme: dark){
+  :root{--paper:#1F1A17;--ink:#F2E8DC;--ink2:#B7A694;--ink3:#7E6F61;--card:rgba(48,40,34,.86);--line:rgba(242,232,220,.12);--shadow:0 1px 0 rgba(0,0,0,.2),0 6px 18px rgba(0,0,0,.25)}
+  html,body{background:#120F0D}
+  .phone::before{background:none}
+  .group,.hero>div,.sitem,.bd,.petmore button,.mbox,.petopt,.petgrid.small .petopt,.seg2 button.on,.rec,.wish,.day .rows,.sum>div,.card{background:#2A231E}
+  .bd.no,.dx,.group .hero>div,.field input[type=text],.field input[type=number],.field input[type=date],.mbox input,.mbox select,.search input,.wadd input{background:#231D19;color:var(--ink)}
+  .sitem.owned,.btn.primary{background:#3A2F20}
+  .seg2,.ctrack,.pill.ghost,.mbox .btns button,.decorbar button,.fchip{background:#3A3029;color:var(--ink)}
+  .mbox .btns button.primary,.decorbar button.primary,.pill,.fchip.on{background:var(--honey);color:#3A2A14}
+  .vhead{background:linear-gradient(var(--paper) 85%,rgba(31,26,23,0))}
+  .sheet,.petsheet{background:rgba(36,30,26,.96)!important}
+  .btn:active{background:#2F2722}
+  .cbar .ctrack i{background:#E0A73A}
+  .gate .big.ghost,.gate input.nm{background:#2A231E;color:var(--ink)}
+  .calc,.panel{background:var(--paper)}
+  nav{background:rgba(31,26,23,.86);border-top-color:rgba(255,255,255,.06)}
+  .pchip,.k,.qchip,.inline input,.inline.note input{background:#2A231E;color:var(--ink)}
+  .k.op{background:#3A2F20}
+  .seg{background:#231D19}
+  .seg button.on{background:#3A3029;color:var(--ink)}
+  .toast{background:#3A3029}
+}

@@ -56,6 +56,8 @@ var Sync = (function () {
   async function devices() { return call({ a: 'devices', token: Store.meta('token') }); }
   async function revoke(target) { return call({ a: 'revoke', token: Store.meta('token'), target: target }); }
   async function prefs(p) { return call({ a: 'prefs', token: Store.meta('token'), prefs: p }); }
+  async function photoPut(data, rec) { return call({ a: 'photoPut', token: Store.meta('token'), data: data, rec: rec }); }
+  async function photoGet(id) { return call({ a: 'photoGet', token: Store.meta('token'), id: id }); }
 
   function start() {
     Store.onChange(function () { if (Store.dirtyDocs().length) soon(); });
@@ -66,5 +68,5 @@ var Sync = (function () {
   }
 
   return { online: online, loginWithGoogle: loginWithGoogle, loginLocal: loginLocal, logout: logout, run: run, start: start,
-    devices: devices, revoke: revoke, prefs: prefs, state: function () { return state; }, onState: function (f) { listeners.push(f); } };
+    devices: devices, revoke: revoke, prefs: prefs, photoPut: photoPut, photoGet: photoGet, state: function () { return state; }, onState: function (f) { listeners.push(f); } };
 })();

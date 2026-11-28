@@ -1,0 +1,487 @@
+/* 苰韻小金庫：遊戲（商店、任務、成就、零消費打卡、扭蛋、領養、成長進化、節日、日記、回娘家）
+ *
+ * 遊戲事件都存成 kind 'ev' 的一筆（只新增、不修改），兩支手機不會互相蓋掉：
+ *   buy   {item, coins:-價錢}            商店買東西
+ *   task  {key, tid, coins}              領任務獎勵（id 固定：task-期間-任務，不會重複領）
+ *   ach   {aid, coins}                   成就（id 固定：ach-成就）
+ *   zero  {date, who}                    零消費打卡（當天之後又記了支出就自動不算）
+ *   ticket{week}                         一週任務全部完成送的扭蛋券
+ *   gacha {prize:{type,key,coins}, coins, ticket}  扭蛋
+ *   snack {item, pet}                    餵零食（用掉一個）
+ *   gift  {item, why}                    節日禮物
+ * 寵物：第一隻在 settings.pet，之後的是 kind 'pet'。房間佈置：kind 'room'，id 'room-房間'。
+ */
+var Game = (function () {
+  'use strict';
+  var DAY = 864e5;
+  var F = .19;   // 素材 1px = 0.19 房間單位
+
+  /* ───────── 目錄：家具、裝飾、壁紙地板、零食、穿戴、節日限定 ───────── */
+  // t: furn 會擋住寵物的家具 | flat 平放地上 | wall 掛牆上 | floorp 地板花色 | wallp 壁紙 | snack 零食 | wear 穿戴
+  // art: [圖, 寬, 高]；dirs: 4 方向的圖（沒有就只能左右翻）；sc 縮放；dd 前角深度
+  var R = 'assets/room/', SF = 'assets/sprites/furniture/', SI = 'assets/sprites/items/';
+  var ITEMS = {
+    sofa:      { n: '沙發', t: 'furn', price: 380, art: [R + 'sofa.png', 480, 401], sc: F, dd: 1.65, dirs: [[SF + 'sofa-front-m.png', 480, 401], [SF + 'sofa-back.png', 480, 378], [SF + 'sofa-back-m.png', 480, 378]] },
+    bookshelf: { n: '書櫃', t: 'furn', price: 300, art: [R + 'bookshelf.png', 309, 419], sc: F, dd: 1.1, dirs: [[SF + 'bookshelf-front-m.png', 309, 419], [SF + 'bookshelf-back.png', 334, 472], [SF + 'bookshelf-back-m.png', 334, 472]] },
+    cattree:   { n: '貓跳台', t: 'furn', price: 320, art: [R + 'cattree.png', 251, 449], sc: F, dd: .8, dirs: [[SF + 'cattree-front-m.png', 251, 449], [SF + 'cattree-back.png', 300, 568], [SF + 'cattree-back-m.png', 300, 568]], toy: 1 },
+    armchair:  { n: '單人沙發', t: 'furn', price: 260, art: [SF + 'armchair-front.png', 337, 377], sc: F * .95, dd: 1, dirs: [[SF + 'armchair-front-m.png', 337, 377], [SF + 'armchair-back.png', 407, 408], [SF + 'armchair-back-m.png', 407, 408]] },
+    lamp:      { n: '立燈', t: 'furn', price: 160, art: [R + 'lamp.png', 197, 417], sc: F * 1.25, dd: .5 },
+    sidetable: { n: '小邊桌', t: 'furn', price: 140, art: [R + 'sidetable.png', 225, 412], sc: F * .85, dd: .6 },
+    monstera:  { n: '龜背芋', t: 'furn', price: 150, art: [R + 'monstera.png', 354, 413], sc: F * .95, dd: .7 },
+    succulent: { n: '多肉盆栽', t: 'furn', price: 70, art: [SI + 'succulent.png', 234, 281], sc: F * .4, dd: .25 },
+    flowers:   { n: '花瓶', t: 'furn', price: 90, art: [R + 'flowers.png', 286, 293], sc: F * .45, dd: .25 },
+    candle:    { n: '香氛蠟燭', t: 'furn', price: 60, art: [SI + 'candle.png', 219, 267], sc: F * .35, dd: .2 },
+    piggy:     { n: '小豬撲滿', t: 'furn', price: 120, art: [SI + 'piggy.png', 291, 282], sc: F * .4, dd: .25, mirror: SI + 'piggy-m.png' },
+    pillow:    { n: '大抱枕', t: 'furn', price: 80, art: [SI + 'pillow.png', 330, 297], sc: F * .42, dd: .3, toy: 1 },
+    blanket:   { n: '毛毯', t: 'flat', price: 90, art: [SI + 'blanket.png', 372, 293], sc: F * .55, oy: 6 },
+    rug:       { n: '地毯', t: 'flat', price: 200, art: [R + 'rug.png', 536, 314], sc: F * .95, oy: 6, center: 1 },
+    catbed:    { n: '寵物窩', t: 'flat', price: 160, art: [R + 'catbed.png', 349, 280], sc: F * .62, oy: 12, bed: 1 },
+    bowl:      { n: '飯碗', t: 'flat', price: 50, art: [R + 'bowl.png', 287, 203], sc: F * .42, oy: 5, bowl: 1 },
+    yarn:      { n: '毛線球', t: 'flat', price: 40, art: [R + 'yarn.png', 338, 255], sc: F * .4, oy: 5, toy: 1, mirror: SI + 'yarn-m.png' },
+    frame:     { n: '我們的畫像', t: 'wall', price: 120, art: [R + 'frame.png', 301, 373], sc: F * .82, couple: 1 },
+    bunting:   { n: '三角旗', t: 'wall', price: 70, art: [R + 'bunting.png', 382, 217], sc: F * .95 },
+    clock:     { n: '時鐘', t: 'wall', price: 110, art: [R + 'clock.png', 294, 322], sc: F * .62 },
+    wallshelf: { n: '牆上小架', t: 'wall', price: 130, art: [SI + 'wallshelf.png', 349, 424], sc: F * .55 },
+    // 節日限定（程式畫的，不在商店賣）
+    lantern:   { n: '紅燈籠', t: 'wall', svg: 'lantern', w: 26, h: 40, fest: 1 },
+    heartb:    { n: '愛心氣球', t: 'furn', svg: 'heartb', w: 24, h: 52, dd: .2, fest: 1 },
+    moonlamp:  { n: '月亮燈', t: 'furn', svg: 'moonlamp', w: 26, h: 30, dd: .2, fest: 1 },
+    cake:      { n: '生日蛋糕', t: 'furn', svg: 'cake', w: 26, h: 24, dd: .2, fest: 1 },
+    wreath:    { n: '紀念日花圈', t: 'wall', svg: 'wreath', w: 34, h: 34, fest: 1 },
+    // 壁紙、地板（疊在房間上的花紋）
+    wp_dots:   { n: '點點壁紙', t: 'wallp', price: 220, pat: 'dots', c: '#E7B98F' },
+    wp_stripe: { n: '直條紋壁紙', t: 'wallp', price: 220, pat: 'stripe', c: '#9EC3DE' },
+    wp_flower: { n: '小花壁紙', t: 'wallp', price: 260, pat: 'flower', c: '#EBA3B5' },
+    wp_mint:   { n: '薄荷綠壁紙', t: 'wallp', price: 200, pat: 'solid', c: '#BFE0CC' },
+    fl_check:  { n: '格子地板', t: 'floorp', price: 220, pat: 'check', c: '#C9A27A' },
+    fl_herring:{ n: '人字拼地板', t: 'floorp', price: 260, pat: 'herring', c: '#B98E63' },
+    fl_tile:   { n: '白磁磚', t: 'floorp', price: 200, pat: 'tile', c: '#D9D2C6' },
+    // 零食
+    sn_fish:   { n: '小魚乾', t: 'snack', price: 20, food: 15 },
+    sn_paste:  { n: '肉泥', t: 'snack', price: 30, food: 25 },
+    sn_cookie: { n: '寵物餅乾', t: 'snack', price: 15, food: 10 },
+    // 穿戴（程式畫在寵物身上）
+    w_scarf_r: { n: '紅領巾', t: 'wear', price: 120, wear: 'scarf', c: '#E0675B' },
+    w_scarf_b: { n: '藍領巾', t: 'wear', price: 120, wear: 'scarf', c: '#5E95D6' },
+    w_bow_p:   { n: '粉紅蝴蝶結', t: 'wear', price: 140, wear: 'bow', c: '#F08BAA' },
+    w_bow_y:   { n: '黃色蝴蝶結', t: 'wear', price: 140, wear: 'bow', c: '#F4B948' },
+    w_hat_p:   { n: '派對小帽', t: 'wear', price: 160, wear: 'hat', c: '#8FB3DE' },
+    w_hat_g:   { n: '綠色小帽', t: 'wear', price: 160, wear: 'hat', c: '#7DBB86' },
+    // 進化配件（不賣，長大後自動戴上）
+    e_badge:   { n: '金庫徽章', t: 'wear', wear: 'badge', c: '#F4B948', evo: 1 },
+    e_bib:     { n: '小圍兜', t: 'wear', wear: 'bib', c: '#FFFFFF', evo: 1 },
+    e_apron:   { n: '小圍裙', t: 'wear', wear: 'apron', c: '#E9A27C', evo: 1 }
+  };
+  var SHOP_TABS = [['furn', '家具'], ['deco', '裝飾'], ['paper', '壁紙地板'], ['snack', '零食'], ['wear', '穿戴']];
+  function shopTab(k) {
+    var it = ITEMS[k]; if (!it.price) return null;
+    if (it.t === 'snack') return 'snack';
+    if (it.t === 'wear') return 'wear';
+    if (it.t === 'wallp' || it.t === 'floorp') return 'paper';
+    if (it.t === 'wall' || it.t === 'flat' || (it.t === 'furn' && it.dd <= .3)) return 'deco';
+    return 'furn';
+  }
+
+  /* ───────── 房間 ───────── */
+  var ROOMS = [
+    { id: 'main', n: '客廳兼臥室', need: 0 },
+    { id: 'kitchen', n: '廚房', need: 100000 },
+    { id: 'balcony', n: '陽台', need: 200000 }
+  ];
+  // 預設佈置：x,y 是房間地板座標（0~6），wall 的 t 是牆上位置、z 是高度
+  var DEFAULT_LAYOUT = {
+    main: [
+      { k: 'lamp', x: .55, y: .55 }, { k: 'bookshelf', x: 3.1, y: .45 }, { k: 'cattree', x: 5.1, y: .6 }, { k: 'sidetable', x: .7, y: 2.15 },
+      { k: 'sofa', x: .7, y: 3.8 }, { k: 'monstera', x: .55, y: 5.55 }, { k: 'rug', x: 3.3, y: 3.3 }, { k: 'catbed', x: 5.1, y: 3.85 },
+      { k: 'bowl', x: 4.85, y: 1.95 }, { k: 'yarn', x: 2.35, y: 4.95 },
+      { k: 'frame', wall: 'R', t: 1.55, z: 118 }, { k: 'bunting', wall: 'R', t: 2.75, z: 158 }, { k: 'clock', wall: 'R', t: 4.35, z: 132 }
+    ],
+    kitchen: [{ k: 'sidetable', x: .8, y: 2.4 }, { k: 'bowl', x: 3.2, y: 2.6 }, { k: 'catbed', x: 4.8, y: 4.2 }],
+    balcony: [{ k: 'monstera', x: .6, y: 1 }, { k: 'catbed', x: 3.5, y: 3.5 }, { k: 'bowl', x: 2, y: 4.5 }]
+  };
+  function layout(room) {
+    var d = Store.get('room-' + room);
+    if (d && !d.deleted && d.items) return d;
+    return { items: DEFAULT_LAYOUT[room].map(function (x, i) { return Object.assign({ u: room + i, r: 0 }, x); }), wallp: '', floorp: '' };
+  }
+  function saveLayout(room, l) { Store.put({ id: 'room-' + room, kind: 'room', items: l.items, wallp: l.wallp || '', floorp: l.floorp || '' }); }
+  function roomsOpen(saved) { return ROOMS.filter(function (r) { return saved >= r.need; }); }
+
+  /* ───────── 事件與金幣 ───────── */
+  function evs() { return Store.all('ev'); }
+  function zeroValid(e, recs) {
+    return !recs.some(function (r) { return !r.deleted && r.kind === 'rec' && r.type === 'expense' && !r.seed && r.by === e.who && r.date === e.date; });
+  }
+  var ZERO_COINS = 15;
+  function balance(recs) {
+    var c = Money.coins(recs).total;
+    evs().forEach(function (e) {
+      if (e.t === 'zero') { if (zeroValid(e, recs)) c += ZERO_COINS; }
+      else c += +e.coins || 0;
+    });
+    return c;
+  }
+  function inventory() {
+    var inv = {};
+    var add = function (k, n) { if (k && ITEMS[k]) inv[k] = (inv[k] || 0) + n; };
+    // 預設家具：每間已開的房間的預設佈置
+    Object.keys(DEFAULT_LAYOUT).forEach(function (room) { if (room === 'main') DEFAULT_LAYOUT[room].forEach(function (x) { add(x.k, 1); }); });
+    evs().forEach(function (e) {
+      if (e.t === 'buy' || e.t === 'gift') add(e.item, e.qty || 1);
+      if (e.t === 'gacha' && e.prize && e.prize.type === 'item') add(e.prize.key, 1);
+      if (e.t === 'snack') add(e.item, -1);
+      if (e.t === 'roomgift') (e.items || []).forEach(function (k) { add(k, 1); });
+    });
+    return inv;
+  }
+  function placedCount(rooms) {
+    var n = {};
+    rooms.forEach(function (r) { layout(r.id).items.forEach(function (x) { n[x.k] = (n[x.k] || 0) + 1; }); });
+    return n;
+  }
+  function owns(k) { return (inventory()[k] || 0) > 0; }
+  function tickets() {
+    var n = 0; evs().forEach(function (e) { if (e.t === 'ticket') n++; if (e.t === 'gacha' && e.ticket) n--; }); return Math.max(0, n);
+  }
+  function addEv(id, f) {
+    if (id && Store.get(id) && !Store.get(id).deleted) return null;
+    return Store.put(Object.assign(id ? { id: id } : {}, { kind: 'ev' }, f));
+  }
+  function buy(k, qty) {
+    var it = ITEMS[k]; qty = qty || 1;
+    return addEv(null, { t: 'buy', item: k, qty: qty, coins: -it.price * qty });
+  }
+
+  /* ───────── 日期工具 ───────── */
+  function dayOf(ms) { return Money.localDay(ms); }
+  function weekKey(date) { var d = new Date(date + 'T00:00:00'), w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return dayOf(d.getTime()); }
+  function addDays(date, k) { var d = new Date(date + 'T00:00:00'); d.setDate(d.getDate() + k); return dayOf(d.getTime()); }
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function pickN(list, n, seed) {
+    var a = list.slice(), h = hash(seed);
+    for (var i = a.length - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; var j = h % (i + 1); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a.slice(0, n);
+  }
+
+  /* 一段期間內的記帳事件（拆帳算一次；舊帳不算） */
+  function logEvents(recs, from, to) {
+    var seen = {}, out = [];
+    recs.forEach(function (r) {
+      if (r.deleted || r.kind !== 'rec' || r.seed || !(r.type === 'expense' || r.type === 'income' || r.type === 'refund')) return;
+      var d = dayOf(r.createdAt); if (d < from || d > to) return;
+      var k = r.group || r.id; if (seen[k]) return; seen[k] = 1; out.push(r);
+    });
+    return out;
+  }
+
+  /* ───────── 任務 ───────── */
+  var DAILY = [
+    { id: 'd_log3', n: '兩人加起來記 3 筆帳', goal: 3, f: function (c) { return c.logs.length; } },
+    { id: 'd_both', n: '兩個人今天都記帳', goal: 2, f: function (c) { return (c.logs.some(function (r) { return r.by === 'h'; }) ? 1 : 0) + (c.logs.some(function (r) { return r.by === 'w'; }) ? 1 : 0); } },
+    { id: 'd_note', n: '記 2 筆有寫備註的帳', goal: 2, f: function (c) { return c.logs.filter(function (r) { return (r.note || '').trim(); }).length; } },
+    { id: 'd_wish', n: '待買清單買到 1 樣', goal: 1, f: function (c) { return c.wishDone; } },
+    { id: 'd_snack', n: '餵寵物吃一次零食', goal: 1, f: function (c) { return c.snacks; } },
+    { id: 'd_zero', n: '有人零消費打卡', goal: 1, f: function (c) { return c.zero; } },
+    { id: 'd_shared', n: '記一筆共同開銷', goal: 1, f: function (c) { return c.logs.filter(function (r) { return r.type === 'expense' && r.owner === 'shared'; }).length; } },
+    { id: 'd_fix', n: '幫一筆以前的帳補上備註', goal: 1, f: function (c) { return c.fixed; } }
+  ];
+  var WEEKLY = [
+    { id: 'w_days5', n: '這週有 5 天記帳', goal: 5, f: function (c) { return c.days; } },
+    { id: 'w_each7', n: '兩人這週各記 7 筆', goal: 7, f: function (c) { return Math.min(c.per.h, c.per.w); } },
+    { id: 'w_dep', n: '這週存一筆款', goal: 1, f: function (c) { return c.deps; } },
+    { id: 'w_wish3', n: '這週買到 3 樣待買', goal: 3, f: function (c) { return c.wishDone; } },
+    { id: 'w_zero2', n: '這週零消費打卡 2 次', goal: 2, f: function (c) { return c.zero; } },
+    { id: 'w_log20', n: '這週記 20 筆帳', goal: 20, f: function (c) { return c.logs.length; } }
+  ];
+  var DAILY_COINS = 20, WEEKLY_COINS = 60;
+  function ctx(recs, from, to) {
+    var logs = logEvents(recs, from, to), per = { h: 0, w: 0 }, days = {};
+    logs.forEach(function (r) { if (per[r.by] !== undefined) per[r.by]++; days[dayOf(r.createdAt)] = 1; });
+    var es = evs(), inR = function (e) { var d = dayOf(e.createdAt); return d >= from && d <= to; };
+    var wishDone = Store.all('wish').filter(function (w) { return w.done && w.doneAt && dayOf(w.doneAt) >= from && dayOf(w.doneAt) <= to; }).length;
+    var fixed = recs.filter(function (r) { return !r.deleted && r.kind === 'rec' && (r.note || '').trim() && r.version > 1 && dayOf(r.updatedAt) >= from && dayOf(r.updatedAt) <= to && dayOf(r.createdAt) < from; }).length;
+    return {
+      logs: logs, per: per, days: Object.keys(days).length, wishDone: wishDone, fixed: fixed,
+      snacks: es.filter(function (e) { return e.t === 'snack' && inR(e); }).length,
+      zero: es.filter(function (e) { return e.t === 'zero' && e.date >= from && e.date <= to && zeroValid(e, recs); }).length,
+      deps: logs.filter(function (r) { return r.type === 'income' && (r.payer === 'h' || r.payer === 'w'); }).length
+    };
+  }
+  function tasks(recs, date) {
+    var wk = weekKey(date), we = addDays(wk, 6);
+    var dc = ctx(recs, date, date), wc = ctx(recs, wk, we);
+    var mk = function (list, c, key, coins) {
+      return list.map(function (t) {
+        var v = Math.min(t.goal, t.f(c)), id = 'task-' + key + '-' + t.id;
+        return { id: id, tid: t.id, key: key, n: t.n, goal: t.goal, v: v, coins: coins, done: v >= t.goal, claimed: !!(Store.get(id) && !Store.get(id).deleted) };
+      });
+    };
+    var daily = mk(pickN(DAILY, 3, 'd' + date), dc, date, DAILY_COINS);
+    var fe = festival(date);
+    if (fe) {
+      var bothToday = dc.logs.some(function (r) { return r.by === 'h'; }) && dc.logs.some(function (r) { return r.by === 'w'; });
+      var fid = 'task-' + date + '-fest';
+      daily.push({ id: fid, tid: 'fest', key: date, n: fe.n + '限定：兩人今天都記帳', goal: 2, v: (dc.logs.some(function (r) { return r.by === 'h'; }) ? 1 : 0) + (dc.logs.some(function (r) { return r.by === 'w'; }) ? 1 : 0),
+        coins: 30, gift: fe.item, done: bothToday, claimed: !!Store.get(fid), fest: 1 });
+    }
+    var weekly = mk(pickN(WEEKLY, 2, 'w' + wk), wc, wk, WEEKLY_COINS);
+    var tk = 'ticket-' + wk;
+    return { daily: daily, weekly: weekly, week: wk, ticketReady: weekly.every(function (t) { return t.claimed; }) && !Store.get(tk), ticketId: tk, ticketGot: !!Store.get(tk) };
+  }
+  function claim(t) {
+    if (!t.done || t.claimed) return null;
+    var e = addEv(t.id, { t: 'task', key: t.key, tid: t.tid, coins: t.coins });
+    if (e && t.gift) addEv('gift-' + t.key + '-' + t.gift, { t: 'gift', item: t.gift, why: '節日任務', coins: 0 });
+    return e;
+  }
+
+  /* ───────── 成就徽章 ───────── */
+  function longestStreak(recs) {
+    var days = {}; logEvents(recs, '0000', '9999').forEach(function (r) { days[dayOf(r.createdAt)] = 1; });
+    var ks = Object.keys(days).sort(), best = 0, cur = 0, prev = null;
+    ks.forEach(function (d) { cur = prev && addDays(prev, 1) === d ? cur + 1 : 1; best = Math.max(best, cur); prev = d; });
+    return best;
+  }
+  var ACH = [
+    { id: 'first', n: '第一筆', d: '在 App 裡記下第一筆帳', coins: 20, ic: '✏️', f: function (c) { return c.logs >= 1; } },
+    { id: 'rec100', n: '百筆達人', d: '兩人加起來記滿 100 筆', coins: 100, ic: '📒', f: function (c) { return c.logs >= 100; } },
+    { id: 'rec500', n: '記帳大師', d: '兩人加起來記滿 500 筆', coins: 300, ic: '📚', f: function (c) { return c.logs >= 500; } },
+    { id: 'streak7', n: '一週不間斷', d: '連續 7 天都有記帳', coins: 60, ic: '🔥', f: function (c) { return c.streak >= 7; } },
+    { id: 'streak30', n: '一個月不間斷', d: '連續 30 天都有記帳', coins: 200, ic: '🌙', f: function (c) { return c.streak >= 30; } },
+    { id: 'streak100', n: '百日之約', d: '連續 100 天都有記帳（金庫小怪獸會出現）', coins: 500, ic: '👾', f: function (c) { return c.streak >= 100; } },
+    { id: 'zero1', n: '省錢的一天', d: '第一次零消費打卡', coins: 30, ic: '🐷', f: function (c) { return c.zero >= 1; } },
+    { id: 'zero10', n: '省錢高手', d: '零消費打卡 10 次', coins: 120, ic: '💰', f: function (c) { return c.zero >= 10; } },
+    { id: 'note50', n: '寫得清清楚楚', d: '50 筆帳有寫備註', coins: 60, ic: '📝', f: function (c) { return c.notes >= 50; } },
+    { id: 'save50k', n: '第一個五萬', d: '開始用 App 後存滿 $50,000', coins: 150, ic: '🏦', f: function (c) { return c.saved >= 50000; } },
+    { id: 'save200k', n: '二十萬里程碑', d: '開始用 App 後存滿 $200,000', coins: 400, ic: '🏆', f: function (c) { return c.saved >= 200000; } },
+    { id: 'target3', n: '存款三連勝', d: '兩人存款目標都達標滿 3 個月', coins: 200, ic: '🎯', f: function (c) { return c.bothMonths >= 3; } },
+    { id: 'wishall', n: '全部買齊', d: '待買清單全部買齊（至少買過 5 樣）', coins: 50, ic: '🛒', f: function (c) { return c.wishOpen === 0 && c.wishDone >= 5; } },
+    { id: 'shop', n: '第一次逛街', d: '在商店買第一樣東西', coins: 20, ic: '🛍️', f: function (c) { return c.buys >= 1; } },
+    { id: 'gacha10', n: '扭蛋迷', d: '轉了 10 次扭蛋', coins: 80, ic: '🎰', f: function (c) { return c.gachas >= 10; } },
+    { id: 'adopt', n: '家裡更熱鬧了', d: '家裡有第二隻寵物', coins: 100, ic: '🏠', f: function (c) { return c.pets >= 2; } },
+    { id: 'anniv', n: '一起過紀念日', d: '11/6 結婚紀念日兩人都有記帳', coins: 200, ic: '💍', f: function (c) { return c.anniv; } }
+  ];
+  function achCtx(recs, S) {
+    var es = evs(), logs = logEvents(recs, '0000', '9999');
+    var L = Money.ledger(recs), months = {};
+    recs.forEach(function (r) { if (!r.deleted && r.kind === 'rec' && r.type === 'income' && !r.seed) months[r.forMonth || Money.ym(r.date)] = 1; });
+    var both = Object.keys(months).filter(function (m) { return ['h', 'w'].every(function (p) { return Money.deposit(recs, S, p, m, {}).reached; }); }).length;
+    var anniv = false, byDay = {};
+    logs.forEach(function (r) { var d = dayOf(r.createdAt); if (d.slice(5) === '11-06') { byDay[d] = byDay[d] || {}; byDay[d][r.by] = 1; if (byDay[d].h && byDay[d].w) anniv = true; } });
+    var wishes = Store.all('wish');
+    return {
+      logs: logs.length, streak: longestStreak(recs), notes: logs.filter(function (r) { return (r.note || '').trim(); }).length,
+      zero: es.filter(function (e) { return e.t === 'zero' && zeroValid(e, recs); }).length,
+      saved: Money.savedSince(recs, S.start || '0000'), bothMonths: both,
+      wishOpen: wishes.filter(function (w) { return !w.done; }).length, wishDone: wishes.filter(function (w) { return w.done && !w.seed; }).length,
+      buys: es.filter(function (e) { return e.t === 'buy'; }).length, gachas: es.filter(function (e) { return e.t === 'gacha'; }).length,
+      pets: 1 + Store.all('pet').length, anniv: anniv, L: L
+    };
+  }
+  /* 檢查成就，新達成的自動領（回傳新拿到的） */
+  function checkAch(recs, S) {
+    var c = achCtx(recs, S), got = [];
+    ACH.forEach(function (a) {
+      if (Store.get('ach-' + a.id)) return;
+      if (a.f(c)) { var e = addEv('ach-' + a.id, { t: 'ach', aid: a.id, coins: a.coins }); if (e) got.push(a); }
+    });
+    return got;
+  }
+  function badges() { return ACH.map(function (a) { var e = Store.get('ach-' + a.id); return Object.assign({ got: !!e, at: e ? e.createdAt : 0 }, a); }); }
+
+  /* ───────── 零消費打卡 ───────── */
+  function zeroState(recs, me, date, hour) {
+    var id = 'zero-' + date + '-' + me, e = Store.get(id);
+    var spent = recs.some(function (r) { return !r.deleted && r.kind === 'rec' && r.type === 'expense' && !r.seed && r.by === me && r.date === date; });
+    return { id: id, done: !!e && !spent, canceled: !!e && spent, can: !e && !spent && hour >= 20 };
+  }
+  function zeroCheckin(me, date) { return addEv('zero-' + date + '-' + me, { t: 'zero', date: date, who: me }); }
+
+  /* ───────── 寵物：清單、成長、進化 ───────── */
+  var SPECIES = [
+    ['abyssinian', '阿比西尼亞貓'], ['cat', '橘貓'], ['munchkin-cream', '曼赤肯（奶油白）'], ['munchkin-graywhite', '曼赤肯（灰白）'], ['munchkin-calico', '曼赤肯（三花）'],
+    ['shiba', '柴犬'], ['bordercollie', '邊境牧羊犬'], ['hamster', '黃金鼠'], ['djungarian', '三線鼠'], ['cockatiel', '玄鳳鸚鵡'], ['budgie', '虎皮鸚鵡']
+  ];
+  var FUTURE = ['黑貓', '布偶貓', '英國短毛貓', '柯基', '黃金獵犬', '天竺鼠', '垂耳兔', '文鳥', '金庫小怪獸'];
+  function pets(S) {
+    var list = [];
+    if (S && S.pet) list.push(Object.assign({ id: 'main', main: true, active: true }, S.pet));
+    Store.all('pet').sort(function (a, b) { return a.createdAt - b.createdAt; }).forEach(function (p) { list.push(Object.assign({}, p)); });
+    return list;
+  }
+  function activePets(S) { return pets(S).filter(function (p) { return p.active; }).slice(0, 3); }
+  function savePet(p, patch) {
+    if (p.main) { var S = Store.settings(); Store.put({ id: 'settings', pet: Object.assign({}, S.pet, patch) }); }
+    else Store.put(Object.assign({ id: p.id }, patch));
+  }
+  function adoptSlots(recs, S) {
+    var saved = Money.savedSince(recs, S.start || '0000');
+    var earned = 1 + Math.floor(saved / 50000), adopted = pets(S).filter(function (p) { return !p.gacha; }).length;
+    return { saved: saved, earned: earned, left: Math.max(0, earned - adopted), next: (Math.floor(saved / 50000) + 1) * 50000 };
+  }
+  function adopt(species, name, how) {
+    var act = activePets(Store.settings()).length < 3;
+    return Store.put({ kind: 'pet', species: species, name: name, born: dayOf(Date.now()), active: act, gacha: how === 'gacha', wear: '' });
+  }
+  function ageDays(p, date) { return Math.max(0, Math.round((new Date(date) - new Date(p.born || date)) / DAY)); }
+  function stage(p, date) {
+    var a = ageDays(p, date);
+    if (a < 30) return { k: 'baby', n: '幼年', scale: .8, next: 30 - a };
+    if (a < 90) return { k: 'teen', n: '少年', scale: .9, next: 90 - a };
+    return { k: 'adult', n: '成年', scale: 1, next: 0 };
+  }
+  var EVO = { guard: { n: '金庫守護型', wear: 'e_badge' }, foodie: { n: '美食家型', wear: 'e_bib' }, life: { n: '生活達人型', wear: 'e_apron' } };
+  /* 長到成年時，看前 3 個月的花錢習慣決定（定了就不變） */
+  function decideEvo(p, recs, S, date) {
+    if (p.evo || stage(p, date).k !== 'adult') return null;
+    var adultDay = addDays(p.born, 90), m = Money.ym(adultDay), tg = 0, dn = 0, food = 0, tot = 0;
+    for (var i = 1; i <= 3; i++) {
+      var y = m.split('-').map(Number), x = new Date(y[0], y[1] - 1 - i, 1), k = x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2);
+      ['h', 'w'].forEach(function (pp) { var dp = Money.deposit(recs, S, pp, k, {}); tg += dp.target; dn += dp.done; });
+      recs.forEach(function (r) { if (!r.deleted && r.kind === 'rec' && r.type === 'expense' && r.owner === 'shared' && !r.big && Money.ym(r.date) === k) { tot += +r.amount; if (r.cat === 'food') food += +r.amount; } });
+    }
+    var evo = tg > 0 && dn >= tg ? 'guard' : tot > 0 && food / tot >= .35 ? 'foodie' : 'life';
+    savePet(p, { evo: evo });
+    return evo;
+  }
+
+  /* ───────── 扭蛋 ───────── */
+  var GACHA_COST = 100;
+  var ODDS = [['pet', 5, '稀有寵物'], ['wear', 25, '穿戴配件'], ['item', 50, '家具裝飾'], ['coins', 20, '金幣 30～150']];
+  function gacha(S, useTicket) {
+    var r = Math.random() * 100, acc = 0, kind = 'coins';
+    for (var i = 0; i < ODDS.length; i++) { acc += ODDS[i][1]; if (r < acc) { kind = ODDS[i][0]; break; } }
+    var prize;
+    var owned = {}; pets(S).forEach(function (p) { owned[p.species] = 1; });
+    var rnd = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+    if (kind === 'pet') {
+      var left = SPECIES.filter(function (s) { return !owned[s[0]]; });
+      prize = left.length ? { type: 'pet', key: rnd(left)[0] } : { type: 'coins', coins: 300, dup: 1 };
+    } else if (kind === 'wear') {
+      var ws = Object.keys(ITEMS).filter(function (k) { return ITEMS[k].t === 'wear' && ITEMS[k].price; });
+      var k = rnd(ws); prize = owns(k) ? { type: 'coins', coins: 50, dup: k } : { type: 'item', key: k };
+    } else if (kind === 'item') {
+      var fs = Object.keys(ITEMS).filter(function (k) { var t = ITEMS[k].t; return ITEMS[k].price && (t === 'furn' || t === 'flat' || t === 'wall' || t === 'wallp' || t === 'floorp'); });
+      var k2 = rnd(fs); prize = (ITEMS[k2].t === 'wallp' || ITEMS[k2].t === 'floorp') && owns(k2) ? { type: 'coins', coins: 60, dup: k2 } : { type: 'item', key: k2 };
+    } else prize = { type: 'coins', coins: 30 + 10 * Math.floor(Math.random() * 13) };
+    var e = addEv(null, { t: 'gacha', prize: prize, ticket: !!useTicket, coins: (useTicket ? 0 : -GACHA_COST) + (prize.type === 'coins' ? prize.coins : 0) });
+    if (prize.type === 'pet') adopt(prize.key, labelOf(prize.key), 'gacha');
+    return prize;
+  }
+  function labelOf(sp) { var x = SPECIES.filter(function (s) { return s[0] === sp; })[0]; return x ? x[1].replace(/（.*/, '') : sp; }
+
+  /* ───────── 節日 ───────── */
+  var LUNAR = { // 過年（大年初一）、中秋
+    2026: ['2026-02-17', '2026-09-25'], 2027: ['2027-02-06', '2027-09-15'], 2028: ['2028-01-26', '2028-10-03'], 2029: ['2029-02-13', '2029-09-22'],
+    2030: ['2030-02-03', '2030-09-12'], 2031: ['2031-01-23', '2031-10-01'], 2032: ['2032-02-11', '2032-09-19']
+  };
+  function festival(date, S) {
+    var md = date.slice(5), y = date.slice(0, 4), L = LUNAR[y] || [];
+    S = S || Store.settings() || {};
+    if (md === '11-06') return { id: 'anniv', n: '結婚紀念日', item: 'wreath', decor: 'wreath', birthday: 'pet', msg: '今天是結婚紀念日，也是寵物的生日！' };
+    if (md === '02-14') return { id: 'val', n: '情人節', item: 'heartb', decor: 'heart', msg: '情人節快樂！' };
+    if (md === '03-31') return { id: 'bd-h', n: N(S, 'h') + '生日', item: 'cake', decor: 'cake', birthday: 'h', msg: '祝' + N(S, 'h') + '生日快樂！' };
+    if (md === '05-23') return { id: 'bd-w', n: N(S, 'w') + '生日', item: 'cake', decor: 'cake', birthday: 'w', msg: '祝' + N(S, 'w') + '生日快樂！' };
+    if (L[0] && date >= L[0] && date <= addDays(L[0], 2)) return { id: 'cny', n: '過年', item: 'lantern', decor: 'lantern', msg: '新年快樂！' };
+    if (L[1] === date) return { id: 'moon', n: '中秋節', item: 'moonlamp', decor: 'moon', msg: '中秋節快樂！' };
+    return null;
+  }
+  function N(S, p) { return (S && S.names && S.names[p]) || (p === 'h' ? '苰栯' : '韻雯'); }
+
+  /* ───────── 回娘家：兩人都 14 天沒記帳；回來要兩人加起來記 5 筆 ───────── */
+  function awayState(recs, S, now) {
+    if (S && S.vacation && S.vacation.on) return { away: false };
+    var logs = logEvents(recs, '0000', '9999').sort(function (a, b) { return a.createdAt - b.createdAt; });
+    var start = S && S.start ? new Date(S.start + 'T00:00:00').getTime() : (logs[0] ? logs[0].createdAt : now);
+    var last = start, away = null, count = 0;
+    logs.forEach(function (r) {
+      if (away) { if (r.createdAt - last >= 14 * DAY) count = 0; count++; if (count >= 5) { away = null; count = 0; } last = r.createdAt; return; }
+      if (r.createdAt - last >= 14 * DAY) { away = last + 14 * DAY; count = 1; if (count >= 5) { away = null; count = 0; } }
+      last = r.createdAt;
+    });
+    if (!away && now - last >= 14 * DAY) { away = last + 14 * DAY; count = 0; }
+    return away ? { away: true, since: away, count: count, need: 5 - count } : { away: false };
+  }
+
+  /* ───────── 月底寵物日記（固定句型套數字，不用 AI、不外傳） ───────── */
+  var DIARY = {
+    open: ['今天是{m}月的最後一天，{p}翻開日記本。', '{m}月要結束了，{p}趴在窗邊想了想這個月。', '{p}咬著鉛筆，寫下{m}月的日記。', '{m}月過得好快，{p}把這個月的事記下來。'],
+    logs: ['這個月{h}和{w}一共記了 {n} 次帳，{p}每次都有被餵到。', '{n} 次記帳！{p}覺得自己被照顧得好好的。', '這個月記了 {n} 次帳，其中{top}最常記。'],
+    few: ['這個月記帳的次數比較少，{p}抱著碗等了好幾天。', '這個月只記了 {n} 次帳，{p}有點想念大家。'],
+    spend: ['家裡這個月一起花了 ${s}，最多的是{cat}（${cs}）。', '這個月共同開銷 ${s}，{cat}花得最多。'],
+    under: ['預算還有剩，{p}開心地轉了三圈。', '這個月沒有超過預算，{p}覺得大家好厲害。'],
+    over: ['這個月比預算多了一點，{p}決定下個月幫忙盯著。', '預算有點不夠用，{p}說沒關係，下個月一起加油。'],
+    dep: ['{h}和{w}一起存了 ${d} 進基金，金庫又變胖了。', '這個月存進基金 ${d}，{p}偷偷數了好幾遍。'],
+    nodep: ['這個月還沒有存款，{p}幫大家把小豬撲滿擦亮了。'],
+    zero: ['有 {z} 天零消費，{p}給了大家一個大大的讚。'],
+    streak: ['最長連續記帳 {k} 天，{p}覺得很驕傲。'],
+    close: ['下個月也要一起好好過喔！', '{p}打了一個大哈欠，晚安。', '寫完了，{p}要去睡覺了。', '期待下個月的冒險！']
+  };
+  function diary(recs, S, month, petName) {
+    var y = month.split('-').map(Number), from = month + '-01', to = dayOf(new Date(y[0], y[1], 0).getTime());
+    var logs = logEvents(recs, from, to), per = { h: 0, w: 0 };
+    logs.forEach(function (r) { if (per[r.by] !== undefined) per[r.by]++; });
+    var used = Money.dailyShared(recs, month), budget = (S.budgets && S.budgets[month]) || S.budget || 0, byCat = {};
+    recs.forEach(function (r) { if (!r.deleted && r.kind === 'rec' && r.type === 'expense' && r.owner === 'shared' && !r.big && Money.ym(r.date) === month) byCat[r.cat] = (byCat[r.cat] || 0) + +r.amount; });
+    var topCat = Object.keys(byCat).sort(function (a, b) { return byCat[b] - byCat[a]; })[0];
+    var dep = 0; recs.forEach(function (r) { if (!r.deleted && r.kind === 'rec' && r.type === 'income' && (r.payer === 'h' || r.payer === 'w') && Money.ym(r.date) === month) dep += +r.amount; });
+    var zero = evs().filter(function (e) { return e.t === 'zero' && e.date >= from && e.date <= to && zeroValid(e, recs); }).length;
+    var days = {}; logs.forEach(function (r) { days[dayOf(r.createdAt)] = 1; });
+    var best = 0, cur = 0, prev = null; Object.keys(days).sort().forEach(function (d) { cur = prev && addDays(prev, 1) === d ? cur + 1 : 1; best = Math.max(best, cur); prev = d; });
+    var V = { m: y[1], p: petName, h: N(S, 'h'), w: N(S, 'w'), n: logs.length, top: per.h >= per.w ? N(S, 'h') : N(S, 'w'), s: fmt(used.daily),
+      cat: topCat ? (CATNAME[topCat] || '其他') : '', cs: topCat ? fmt(byCat[topCat]) : '0', d: fmt(dep), z: zero, k: best };
+    var pick = function (arr, salt) { return arr[hash(month + salt) % arr.length].replace(/\{(\w+)\}/g, function (_, k) { return V[k]; }); };
+    var lines = [pick(DIARY.open, 'o'), pick(logs.length >= 15 ? DIARY.logs : DIARY.few, 'l')];
+    if (used.daily > 0 && topCat) lines.push(pick(DIARY.spend, 's'));
+    if (budget) lines.push(pick(used.daily <= budget ? DIARY.under : DIARY.over, 'b'));
+    lines.push(pick(dep > 0 ? DIARY.dep : DIARY.nodep, 'd'));
+    if (zero) lines.push(pick(DIARY.zero, 'z'));
+    if (best >= 3) lines.push(pick(DIARY.streak, 'k'));
+    lines.push(pick(DIARY.close, 'c'));
+    return { month: month, lines: lines, logs: logs.length, spent: used.daily, dep: dep };
+  }
+  var CATNAME = {};
+  function fmt(n) { return Math.round(Math.abs(n)).toLocaleString('en-US'); }
+
+  /* ───────── 程式畫的圖：節日裝飾、穿戴 ───────── */
+  var SVGS = {
+    lantern: '<path d="M13 0v5" stroke="#8C6A55" stroke-width="1.4"/><rect x="8" y="4" width="10" height="3" rx="1" fill="#D9A43C"/><ellipse cx="13" cy="19" rx="12" ry="12.5" fill="#E2504A"/><path d="M13 6.5v25M6 9q-3 10 0 20M20 9q3 10 0 20" stroke="#B83A35" stroke-width="1.1" fill="none"/><rect x="8" y="30" width="10" height="3" rx="1" fill="#D9A43C"/><path d="M11 33v6M13 33v7M15 33v6" stroke="#E8B547" stroke-width="1.2"/><ellipse cx="9" cy="14" rx="2.5" ry="4" fill="#fff" opacity=".25"/>',
+    heartb: '<path d="M12 40q-3 6 1 12" stroke="#8C6A55" stroke-width="1" fill="none"/><path d="M12 38s-11-6.5-11-15A6 6 0 0 1 12 19.5 6 6 0 0 1 23 23c0 8.5-11 15-11 15z" fill="#EE7F9C"/><path d="M6 22a3 3 0 0 1 3-2.5" stroke="#FFD3DE" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M10.5 38.5l1.5 2 1.5-2z" fill="#D85F80"/>',
+    moonlamp: '<rect x="11" y="22" width="4" height="7" fill="#B98E63"/><ellipse cx="13" cy="29" rx="7" ry="2" fill="#A07A52"/><circle cx="13" cy="12" r="11" fill="#FFE9A8"/><circle cx="17" cy="9" r="11" fill="#FFF8E2" opacity=".0"/><circle cx="9" cy="9" r="2" fill="#F2D27A"/><circle cx="16" cy="15" r="1.6" fill="#F2D27A"/><circle cx="13" cy="12" r="13" fill="#FFE9A8" opacity=".25"/>',
+    cake: '<ellipse cx="13" cy="22" rx="12" ry="2.5" fill="#E8DCCB"/><rect x="3" y="11" width="20" height="10" rx="2" fill="#F7C9D4"/><path d="M3 14q2.5 3 5 0t5 0 5 0 5 0" fill="#fff"/><rect x="12" y="4" width="2" height="7" fill="#8FB3DE"/><path d="M13 0.5q2 2 0 3.5-2-1.5 0-3.5z" fill="#F4B948"/>',
+    wreath: '<circle cx="17" cy="17" r="13" fill="none" stroke="#7DBB86" stroke-width="5"/><g fill="#EE8FA8"><circle cx="17" cy="4.5" r="2.6"/><circle cx="28.5" cy="12" r="2.4"/><circle cx="26" cy="26" r="2.6"/><circle cx="8" cy="26" r="2.4"/><circle cx="5.5" cy="12" r="2.6"/></g><g fill="#FFF1C9"><circle cx="23" cy="6.5" r="1.8"/><circle cx="30" cy="19.5" r="1.8"/><circle cx="17" cy="30" r="1.8"/><circle cx="4" cy="19.5" r="1.8"/><circle cx="10.5" cy="6.5" r="1.8"/></g><path d="M13 29l4 5 4-5" fill="#F4B948"/>'
+  };
+  // 穿戴：以寵物圖的寬 w、高 h 為準，畫在脖子或頭上（座標原點在腳下中間）
+  function wearSvg(key, w, h) {
+    var it = ITEMS[key]; if (!it) return '';
+    var c = it.c, nx = 0, ny = -h * .5, s = w / 60;
+    switch (it.wear) {
+      case 'scarf': return '<g transform="translate(' + nx + ' ' + ny + ') scale(' + s + ')"><path d="M-13 -2q13 7 26 0l1 5q-14 7-28 0z" fill="' + c + '" stroke="#8C6A55" stroke-opacity=".35"/><path d="M5 3l3 11 5-2-3-10z" fill="' + c + '" stroke="#8C6A55" stroke-opacity=".35"/></g>';
+      case 'bow': return '<g transform="translate(' + nx + ' ' + ny + ') scale(' + s + ')"><path d="M0 0l-10-6v12zM0 0l10-6v12z" fill="' + c + '" stroke="#8C6A55" stroke-opacity=".35"/><circle r="2.8" fill="' + c + '" stroke="#8C6A55" stroke-opacity=".4"/></g>';
+      case 'hat': return '<g transform="translate(' + (w * .05) + ' ' + (-h * .93) + ') scale(' + s + ') rotate(-12)"><path d="M-8 4L0 -16 8 4z" fill="' + c + '" stroke="#8C6A55" stroke-opacity=".4"/><path d="M-5 -3l9 2M-2.5 -9l6 1.2" stroke="#fff" stroke-width="1.6" opacity=".8"/><circle cy="-17" r="2.6" fill="#F4B948"/><ellipse cy="4" rx="9.5" ry="2.4" fill="' + c + '"/></g>';
+      case 'badge': return '<g transform="translate(' + nx + ' ' + (ny + 2) + ') scale(' + s + ')"><path d="M-12 -2q12 6 24 0" stroke="#C98A20" stroke-width="2" fill="none"/><circle cy="6" r="5.5" fill="#F7C04F" stroke="#C98A20"/><path d="M0 9s-3-1.8-3-4a1.7 1.7 0 0 1 3-1 1.7 1.7 0 0 1 3 1c0 2.2-3 4-3 4z" fill="#FFF1C9"/></g>';
+      case 'bib': return '<g transform="translate(' + nx + ' ' + ny + ') scale(' + s + ')"><path d="M-10 -2q10 5 20 0q1 12-10 14-11-2-10-14z" fill="#fff" stroke="#8C6A55" stroke-opacity=".4"/><circle cx="-3" cy="5" r="1.4" fill="#EE8FA8"/><circle cx="3" cy="7" r="1.4" fill="#8FB3DE"/></g>';
+      case 'apron': return '<g transform="translate(' + nx + ' ' + (ny + 3) + ') scale(' + s + ')"><path d="M-9 0h18l-2 16h-14z" fill="' + c + '" stroke="#8C6A55" stroke-opacity=".4"/><rect x="-4" y="6" width="8" height="5" rx="1" fill="#fff" opacity=".7"/><path d="M-9 0q-4-4-2-8M9 0q4-4 2-8" stroke="' + c + '" stroke-width="1.6" fill="none"/></g>';
+    }
+    return '';
+  }
+  function itemIcon(k) {   // 商店、背包用的小圖
+    var it = ITEMS[k]; if (!it) return '';
+    if (it.art) return '<img src="' + it.art[0] + '" alt="">';
+    if (it.svg) return '<svg viewBox="0 0 ' + it.w + ' ' + it.h + '">' + SVGS[it.svg] + '</svg>';
+    if (it.t === 'wear') return '<svg viewBox="-30 -64 60 70">' + wearSvg(k, 60, 60) + '</svg>';
+    if (it.t === 'snack') return '<svg viewBox="0 0 24 24">' + ({ sn_fish: '<path d="M3 12c3.2-5 10-5.8 14-1l4-3.2v8.4l-4-3.2c-4 4.8-10.8 4-14-1z" fill="#C9A27A"/><circle cx="8" cy="11.2" r="1.2" fill="#5A4636"/>', sn_paste: '<rect x="7" y="3" width="10" height="18" rx="3" fill="#F7C9D4"/><rect x="7" y="3" width="10" height="5" rx="2" fill="#EE8FA8"/><path d="M9.5 12h5M9.5 15h5" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>', sn_cookie: '<path d="M12 4l2.2 2.6 3.4-.5.4 3.4 2.8 2-2 2.8.4 3.4-3.4.4-2 2.8-2.8-2-3.4.4-.4-3.4-2.8-2 2-2.8-.4-3.4 3.4.4z" fill="#E3B26F"/><circle cx="10" cy="10" r="1" fill="#8C6A55"/><circle cx="14" cy="13" r="1" fill="#8C6A55"/>' })[k] + '</svg>';
+    if (it.t === 'wallp' || it.t === 'floorp') return '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="' + it.c + '"/><rect x="2" y="2" width="20" height="20" rx="5" fill="url(#pat-' + k + '-I)" opacity=".9"/></svg>';
+    return '';
+  }
+
+  return {
+    ITEMS: ITEMS, SHOP_TABS: SHOP_TABS, shopTab: shopTab, ROOMS: ROOMS, roomsOpen: roomsOpen, layout: layout, saveLayout: saveLayout,
+    balance: balance, inventory: inventory, placedCount: placedCount, owns: owns, buy: buy, tickets: tickets, addEv: addEv,
+    tasks: tasks, claim: claim, checkAch: checkAch, badges: badges, zeroState: zeroState, zeroCheckin: zeroCheckin, ZERO_COINS: ZERO_COINS,
+    SPECIES: SPECIES, FUTURE: FUTURE, pets: pets, activePets: activePets, savePet: savePet, adopt: adopt, adoptSlots: adoptSlots,
+    stage: stage, ageDays: ageDays, EVO: EVO, decideEvo: decideEvo, GACHA_COST: GACHA_COST, ODDS: ODDS, gacha: gacha, labelOf: labelOf,
+    festival: festival, awayState: awayState, diary: diary, CATNAME: CATNAME, SVGS: SVGS, wearSvg: wearSvg, itemIcon: itemIcon,
+    weekKey: weekKey, addDays: addDays, logEvents: logEvents
+  };
+})();

@@ -14,6 +14,7 @@
 <title>苰韻小金庫</title>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/game.css">
 </head>
 <body>
 <div class="phone" id="phone">
@@ -27,8 +28,16 @@
 
   <main class="stage" id="stage">
     <button class="back" id="backBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>回房間</button>
+    <div class="playbar" id="playbar">
+      <button data-play="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4.5V3h6v1.5M9 11l2 2 4-4M9 17h6"/></svg><span>任務</span><i class="bdg"></i></button>
+      <button data-play="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9M4 9h16v2a3 3 0 0 1-5.3 2 3 3 0 0 1-5.4 0A3 3 0 0 1 4 11zM5.5 13.5V20h13v-6.5M10 20v-4h4v4"/></svg><span>商店</span></button>
+      <button data-play="gacha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="10" r="6.5"/><path d="M5.5 10h13M8 20h8l-1-3.5h-6z"/><circle cx="12" cy="10" r="1.6" fill="currentColor"/></svg><span>扭蛋</span></button>
+      <button data-play="decor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V11"/><path d="M3.5 12.5a2 2 0 0 1 4 0V14h9v-1.5a2 2 0 0 1 4 0V18h-17zM6 18v2M18 18v2"/></svg><span>佈置</span></button>
+      <button data-play="pets"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="15.5" rx="5" ry="4.2" fill="currentColor" opacity=".85"/><circle cx="6.3" cy="10.3" r="2" fill="currentColor"/><circle cx="9.6" cy="7.2" r="2.1" fill="currentColor"/><circle cx="14.4" cy="7.2" r="2.1" fill="currentColor"/><circle cx="17.7" cy="10.3" r="2" fill="currentColor"/></svg><span>寵物</span></button>
+    </div>
     <button class="timepill" id="timePill"><svg viewBox="0 0 24 24" id="timeIcon"></svg><span id="timeLbl">自動</span></button>
     <svg id="room" viewBox="0 68 390 384" preserveAspectRatio="xMidYMid meet" role="img" aria-label="寵物的房間"><g id="world"></g></svg>
+    <div class="decorbar" id="decorBar"></div>
   </main>
 
   <section class="cards" id="cards"></section>
@@ -55,12 +64,14 @@
     <p class="note2" style="margin-top:8px">按「我去買」讓對方知道你要買了；買到後點左邊的圓圈，會直接打開記一筆。</p>
   </section>
 
+  <section class="view" id="statsView" aria-label="統計"></section>
+
   <nav id="nav">
     <button class="nb on" data-view="room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8.5a1 1 0 0 1-1 1h-4.5V15h-5v5.5H5a1 1 0 0 1-1-1z" fill="currentColor" fill-opacity=".14"/></svg>房間</button>
     <button class="nb" data-view="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>明細</button>
     <button class="plus" id="plusBtn" aria-label="記一筆"><svg viewBox="0 0 24 24" fill="none" stroke="#4A3B33" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="nb" data-view="wish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.4 11.2a2 2 0 0 1-2 1.8H8.4a2 2 0 0 1-2-1.8z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg>待買</button>
-    <button class="nb" data-soon="統計第二階段就會有"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg>統計</button>
+    <button class="nb" data-view="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg>統計</button>
   </nav>
 
   <div class="sheet petsheet" id="petSheet">
@@ -78,6 +89,7 @@
       <div class="stat"><span>健康</span><div class="bar"><i id="bar-hp" style="--v:.8;--c:#7DBB86"></i></div><em class="num" id="v-hp">80</em></div>
     </div>
     <div class="acts" id="acts"></div>
+    <div class="petmore" id="petMore"><button data-pm="wear">👗 換裝</button><button data-pm="badges">🏅 徽章牆</button><button data-pm="diary">📔 日記本</button><button data-pm="pets">🐾 寵物</button></div>
   </div>
 
   <div class="scrim" id="scrim"></div>
@@ -142,6 +154,8 @@
 <script src="js/seed.js"></script>
 <script src="js/store.js"></script>
 <script src="js/sync.js"></script>
+<script src="js/game.js"></script>
+<script src="js/stats.js"></script>
 <script src="js/room.js"></script>
 <script src="js/app.js"></script>
 </body>
