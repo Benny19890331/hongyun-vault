@@ -19,7 +19,7 @@ var Game = (function () {
   /* ───────── 目錄：家具、裝飾、壁紙地板、零食、穿戴、節日限定 ───────── */
   // t: furn 會擋住寵物的家具 | flat 平放地上 | wall 掛牆上 | floorp 地板花色 | wallp 壁紙 | snack 零食 | wear 穿戴
   // art: [圖, 寬, 高]；dirs: 4 方向的圖（沒有就只能左右翻）；sc 縮放；dd 前角深度
-  var R = 'assets/room/', SF = 'assets/sprites/furniture/', SI = 'assets/sprites/items/';
+  var R = 'assets/room/', SF = 'assets/sprites/furniture/', SI = 'assets/sprites/items/', SK = 'assets/sprites/kitchen/', SB = 'assets/sprites/balcony/';
   var ITEMS = {
     sofa:      { n: '沙發', t: 'furn', price: 380, art: [R + 'sofa.png', 480, 401], sc: F, dd: 1.65, dirs: [[SF + 'sofa-front-m.png', 480, 401], [SF + 'sofa-back.png', 480, 378], [SF + 'sofa-back-m.png', 480, 378]] },
     bookshelf: { n: '書櫃', t: 'furn', price: 300, art: [R + 'bookshelf.png', 309, 419], sc: F, dd: 1.1, dirs: [[SF + 'bookshelf-front-m.png', 309, 419], [SF + 'bookshelf-back.png', 334, 472], [SF + 'bookshelf-back-m.png', 334, 472]] },
@@ -42,6 +42,26 @@ var Game = (function () {
     bunting:   { n: '三角旗', t: 'wall', price: 70, art: [R + 'bunting.png', 382, 217], sc: F * .95 },
     clock:     { n: '時鐘', t: 'wall', price: 110, art: [R + 'clock.png', 294, 322], sc: F * .62 },
     wallshelf: { n: '牆上小架', t: 'wall', price: 130, art: [SI + 'wallshelf.png', 349, 424], sc: F * .55 },
+    // 廚房（第 6 批）
+    sink:      { n: '流理台', t: 'furn', price: 300, art: [SK + 'sink-front.png', 473, 410], sc: F * .95, dd: .9, dirs: [[SK + 'sink-front-m.png', 473, 410], [SK + 'sink-back.png', 473, 486], [SK + 'sink-back-m.png', 473, 486]], room: 'kitchen' },
+    fridge:    { n: '小冰箱', t: 'furn', price: 320, art: [SK + 'fridge-front.png', 299, 442], sc: F, dd: .7, dirs: [[SK + 'fridge-front-m.png', 299, 442], [SK + 'fridge-back.png', 331, 484], [SK + 'fridge-back-m.png', 331, 484]], room: 'kitchen' },
+    diningtable:{ n: '小圓餐桌', t: 'furn', price: 260, art: [SK + 'diningtable-front.png', 419, 386], sc: F * .8, dd: .8, room: 'kitchen' },
+    chair:     { n: '木頭餐椅', t: 'furn', price: 120, art: [SK + 'chair-front.png', 304, 441], sc: F * .68, dd: .45, dirs: [[SK + 'chair-front-m.png', 304, 441], [SK + 'chair-back.png', 349, 483], [SK + 'chair-back-m.png', 349, 483]], room: 'kitchen' },
+    stove:     { n: '瓦斯爐台', t: 'furn', price: 260, art: [SK + 'stove-front.png', 375, 430], sc: F * .85, dd: .75, mirror: SK + 'stove-front-m.png', room: 'kitchen' },
+    cart:      { n: '三層小推車', t: 'furn', price: 180, art: [SK + 'cart-front.png', 371, 430], sc: F * .75, dd: .55, dirs: [[SK + 'cart-front-m.png', 371, 430], [SK + 'cart-back.png', 404, 492], [SK + 'cart-back-m.png', 404, 492]], room: 'kitchen' },
+    mugrack:   { n: '馬克杯架', t: 'wall', price: 110, art: [SK + 'mugrack-front.png', 452, 352], sc: F * .5, room: 'kitchen' },
+    veggies:   { n: '蔬果籃', t: 'furn', price: 80, art: [SK + 'veggies-front.png', 348, 328], sc: F * .45, dd: .3, room: 'kitchen' },
+    petmat:    { n: '寵物餐墊', t: 'flat', price: 90, art: [SK + 'petmat-front.png', 454, 259], sc: F * .5, oy: 5, bowl: 1, room: 'kitchen' },
+    // 陽台（第 6 批）
+    dryrack:   { n: '晾衣架', t: 'furn', price: 140, art: [SB + 'dryrack.png', 437, 445], sc: F * .8, dd: .6, mirror: SB + 'dryrack-m.png', room: 'balcony' },
+    plantshelf:{ n: '花架', t: 'furn', price: 200, art: [SB + 'plantshelf.png', 447, 459], sc: F * .8, dd: .6, mirror: SB + 'plantshelf-m.png', room: 'balcony' },
+    swing:     { n: '藤編吊椅', t: 'furn', price: 320, art: [SB + 'swing.png', 335, 472], sc: F * .95, dd: .7, toy: 1, room: 'balcony' },
+    bistro:    { n: '戶外小桌椅', t: 'furn', price: 220, art: [SB + 'bistro.png', 454, 379], sc: F * .75, dd: .7, mirror: SB + 'bistro-m.png', room: 'balcony' },
+    wateringcan:{ n: '澆水壺', t: 'furn', price: 50, art: [SB + 'wateringcan.png', 387, 285], sc: F * .32, dd: .2, mirror: SB + 'wateringcan-m.png', room: 'balcony' },
+    lemontree: { n: '檸檬樹', t: 'furn', price: 180, art: [SB + 'lemontree.png', 387, 425], sc: F * .8, dd: .5, room: 'balcony' },
+    herbs:     { n: '香草花盆', t: 'furn', price: 120, art: [SB + 'herbs.png', 419, 349], sc: F * .55, dd: .4, mirror: SB + 'herbs-m.png', room: 'balcony' },
+    tent:      { n: '寵物小帳篷', t: 'furn', price: 240, art: [SB + 'tent.png', 441, 440], sc: F * .72, dd: .7, mirror: SB + 'tent-m.png', bed: 1, toy: 1, room: 'balcony' },
+    starlights:{ n: '星星小燈', t: 'wall', price: 120, art: [SB + 'starlights.png', 470, 256], sc: F * .7, room: 'balcony' },
     // 節日限定（程式畫的，不在商店賣）
     lantern:   { n: '紅燈籠', t: 'wall', svg: 'lantern', w: 26, h: 40, fest: 1 },
     heartb:    { n: '愛心氣球', t: 'furn', svg: 'heartb', w: 24, h: 52, dd: .2, fest: 1 },
@@ -72,9 +92,10 @@ var Game = (function () {
     e_bib:     { n: '小圍兜', t: 'wear', wear: 'bib', c: '#FFFFFF', evo: 1 },
     e_apron:   { n: '小圍裙', t: 'wear', wear: 'apron', c: '#E9A27C', evo: 1 }
   };
-  var SHOP_TABS = [['furn', '家具'], ['deco', '裝飾'], ['paper', '壁紙地板'], ['snack', '零食'], ['wear', '穿戴']];
+  var SHOP_TABS = [['furn', '家具'], ['deco', '裝飾'], ['kitchen', '廚房'], ['balcony', '陽台'], ['paper', '壁紙地板'], ['snack', '零食'], ['wear', '穿戴']];
   function shopTab(k) {
     var it = ITEMS[k]; if (!it.price) return null;
+    if (it.room) return it.room;
     if (it.t === 'snack') return 'snack';
     if (it.t === 'wear') return 'wear';
     if (it.t === 'wallp' || it.t === 'floorp') return 'paper';
@@ -84,9 +105,9 @@ var Game = (function () {
 
   /* ───────── 房間 ───────── */
   var ROOMS = [
-    { id: 'main', n: '客廳兼臥室', need: 0 },
-    { id: 'kitchen', n: '廚房', need: 100000 },
-    { id: 'balcony', n: '陽台', need: 200000 }
+    { id: 'main', n: '客廳兼臥室', need: 0, art: 'assets/room/room.png' },
+    { id: 'kitchen', n: '廚房', need: 100000, art: 'assets/room/kitchen.png' },
+    { id: 'balcony', n: '陽台', need: 200000, art: 'assets/room/balcony.png' }
   ];
   // 預設佈置：x,y 是房間地板座標（0~6），wall 的 t 是牆上位置、z 是高度
   var DEFAULT_LAYOUT = {
@@ -96,8 +117,10 @@ var Game = (function () {
       { k: 'bowl', x: 4.85, y: 1.95 }, { k: 'yarn', x: 2.35, y: 4.95 },
       { k: 'frame', wall: 'R', t: 1.55, z: 118 }, { k: 'bunting', wall: 'R', t: 2.75, z: 158 }, { k: 'clock', wall: 'R', t: 4.35, z: 132 }
     ],
-    kitchen: [{ k: 'sidetable', x: .8, y: 2.4 }, { k: 'bowl', x: 3.2, y: 2.6 }, { k: 'catbed', x: 4.8, y: 4.2 }],
-    balcony: [{ k: 'monstera', x: .6, y: 1 }, { k: 'catbed', x: 3.5, y: 3.5 }, { k: 'bowl', x: 2, y: 4.5 }]
+    kitchen: [{ k: 'sink', x: 1.4, y: .5 }, { k: 'fridge', x: 3.2, y: .45 }, { k: 'stove', x: .55, y: 2.1 }, { k: 'diningtable', x: 3.6, y: 3.4 },
+      { k: 'chair', x: 4.6, y: 3.6 }, { k: 'petmat', x: 4.8, y: 1.6 }, { k: 'mugrack', wall: 'R', t: 4.6, z: 120 }],
+    balcony: [{ k: 'plantshelf', x: 1.2, y: .5 }, { k: 'lemontree', x: .6, y: 4.4 }, { k: 'bistro', x: 3.6, y: 3 }, { k: 'tent', x: 4.7, y: 4.4 },
+      { k: 'bowl', x: 4.6, y: 1.6 }, { k: 'starlights', wall: 'R', t: 3, z: 150 }]
   };
   function layout(room) {
     var d = Store.get('room-' + room);
@@ -105,7 +128,8 @@ var Game = (function () {
     return { items: DEFAULT_LAYOUT[room].map(function (x, i) { return Object.assign({ u: room + i, r: 0 }, x); }), wallp: '', floorp: '' };
   }
   function saveLayout(room, l) { Store.put({ id: 'room-' + room, kind: 'room', items: l.items, wallp: l.wallp || '', floorp: l.floorp || '' }); }
-  function roomsOpen(saved) { return ROOMS.filter(function (r) { return saved >= r.need; }); }
+  var OPEN = ['main'];
+  function roomsOpen(saved) { var l = ROOMS.filter(function (r) { return saved >= r.need; }); OPEN = l.map(function (r) { return r.id; }); return l; }
 
   /* ───────── 事件與金幣 ───────── */
   function evs() { return Store.all('ev'); }
@@ -125,7 +149,7 @@ var Game = (function () {
     var inv = {};
     var add = function (k, n) { if (k && ITEMS[k]) inv[k] = (inv[k] || 0) + n; };
     // 預設家具：每間已開的房間的預設佈置
-    Object.keys(DEFAULT_LAYOUT).forEach(function (room) { if (room === 'main') DEFAULT_LAYOUT[room].forEach(function (x) { add(x.k, 1); }); });
+    Object.keys(DEFAULT_LAYOUT).forEach(function (room) { if (OPEN.indexOf(room) >= 0) DEFAULT_LAYOUT[room].forEach(function (x) { add(x.k, 1); }); });
     evs().forEach(function (e) {
       if (e.t === 'buy' || e.t === 'gift') add(e.item, e.qty || 1);
       if (e.t === 'gacha' && e.prize && e.prize.type === 'item') add(e.prize.key, 1);
@@ -302,7 +326,11 @@ var Game = (function () {
     ['abyssinian', '阿比西尼亞貓'], ['cat', '橘貓'], ['munchkin-cream', '曼赤肯（奶油白）'], ['munchkin-graywhite', '曼赤肯（灰白）'], ['munchkin-calico', '曼赤肯（三花）'],
     ['shiba', '柴犬'], ['bordercollie', '邊境牧羊犬'], ['hamster', '黃金鼠'], ['djungarian', '三線鼠'], ['cockatiel', '玄鳳鸚鵡'], ['budgie', '虎皮鸚鵡']
   ];
-  var FUTURE = ['黑貓', '布偶貓', '英國短毛貓', '柯基', '黃金獵犬', '天竺鼠', '垂耳兔', '文鳥', '金庫小怪獸'];
+  var RARE = [['blackcat', '黑貓'], ['ragdoll', '布偶貓'], ['british', '英國短毛貓'], ['corgi', '柯基'], ['golden', '黃金獵犬'], ['guineapig', '天竺鼠'], ['lop', '垂耳兔'], ['javasparrow', '文鳥'], ['monster', '金庫小怪獸']];
+  var HAS_ART = function (sp) { var m = window.Room && Room.manifest && Room.manifest(); return !!(m && (m[sp + '/sit-open'] || m[sp + '/sit-front'])); };
+  var FUTURE_ALL = ['黃金獵犬', '天竺鼠', '垂耳兔', '文鳥', '金庫小怪獸'];
+  function future() { return RARE.filter(function (r) { return !HAS_ART(r[0]); }).map(function (r) { return r[1]; }); }
+  function rareReady() { return RARE.filter(function (r) { return r[0] !== 'monster' && HAS_ART(r[0]); }); }
   function pets(S) {
     var list = [];
     if (S && S.pet) list.push(Object.assign({ id: 'main', main: true, active: true }, S.pet));
@@ -355,7 +383,7 @@ var Game = (function () {
     var owned = {}; pets(S).forEach(function (p) { owned[p.species] = 1; });
     var rnd = function (a) { return a[Math.floor(Math.random() * a.length)]; };
     if (kind === 'pet') {
-      var left = SPECIES.filter(function (s) { return !owned[s[0]]; });
+      var left = SPECIES.concat(rareReady()).filter(function (s) { return !owned[s[0]]; });
       prize = left.length ? { type: 'pet', key: rnd(left)[0] } : { type: 'coins', coins: 300, dup: 1 };
     } else if (kind === 'wear') {
       var ws = Object.keys(ITEMS).filter(function (k) { return ITEMS[k].t === 'wear' && ITEMS[k].price; });
@@ -368,7 +396,7 @@ var Game = (function () {
     if (prize.type === 'pet') adopt(prize.key, labelOf(prize.key), 'gacha');
     return prize;
   }
-  function labelOf(sp) { var x = SPECIES.filter(function (s) { return s[0] === sp; })[0]; return x ? x[1].replace(/（.*/, '') : sp; }
+  function labelOf(sp) { var x = SPECIES.concat(RARE).filter(function (s) { return s[0] === sp; })[0]; return x ? x[1].replace(/（.*/, '') : sp; }
 
   /* ───────── 節日 ───────── */
   var LUNAR = { // 過年（大年初一）、中秋
@@ -479,7 +507,7 @@ var Game = (function () {
     ITEMS: ITEMS, SHOP_TABS: SHOP_TABS, shopTab: shopTab, ROOMS: ROOMS, roomsOpen: roomsOpen, layout: layout, saveLayout: saveLayout,
     balance: balance, inventory: inventory, placedCount: placedCount, owns: owns, buy: buy, tickets: tickets, addEv: addEv,
     tasks: tasks, claim: claim, checkAch: checkAch, badges: badges, zeroState: zeroState, zeroCheckin: zeroCheckin, ZERO_COINS: ZERO_COINS,
-    SPECIES: SPECIES, FUTURE: FUTURE, pets: pets, activePets: activePets, savePet: savePet, adopt: adopt, adoptSlots: adoptSlots,
+    SPECIES: SPECIES, RARE: RARE, future: future, rareReady: rareReady, hasArt: HAS_ART, pets: pets, activePets: activePets, savePet: savePet, adopt: adopt, adoptSlots: adoptSlots,
     stage: stage, ageDays: ageDays, EVO: EVO, decideEvo: decideEvo, GACHA_COST: GACHA_COST, ODDS: ODDS, gacha: gacha, labelOf: labelOf,
     festival: festival, awayState: awayState, diary: diary, CATNAME: CATNAME, SVGS: SVGS, wearSvg: wearSvg, itemIcon: itemIcon,
     weekKey: weekKey, addDays: addDays, logEvents: logEvents

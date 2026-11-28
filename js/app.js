@@ -901,6 +901,8 @@ function gameTick() {
   if (!roomsOpen().some(r => r.id === ROOM)) ROOM = 'main';
   const d = Store.get('room-' + ROOM), k = ROOM + ':' + (d ? d.version : 0);
   if (!DECOR_ON && k !== roomKey) { roomKey = k; Room.setLayout(Game.layout(ROOM)); }
+  Room.setRoomArt((Game.ROOMS.find(r => r.id === ROOM) || Game.ROOMS[0]).art);
+  if (Store.get('ach-streak100') && Game.hasArt('monster') && !Game.pets(S).some(p => p.species === 'monster')) { Game.adopt('monster', '金庫小怪獸', 'gacha'); setTimeout(() => { Room.celebrate(true); toast('👾 金庫小怪獸出現了！牠搬進你們家了', { ms: 4000 }); }, 1200); }
   Game.pets(S).forEach(p => Game.decideEvo(p, recs(), S, today()));
   Room.setPets(petList());
   const fe = Game.festival(today(), S); Room.setFestival(fe ? fe.decor : '');
@@ -1056,7 +1058,7 @@ function panelPets() {
     <div class="ctrack"><i style="width:${pct}%"></i></div><p class="note2">已存 $${fmt(sl.saved)}，下一隻在 $${fmt(sl.next)}</p>
     ${sl.left > 0 ? `<button class="btn primary" data-adopt="1">領養一隻（還可以領 ${sl.left} 隻）</button>` : ''}</div>`;
   const owned = {}; ps.forEach(p => owned[p.species] = 1);
-  h += `<div class="group"><h3>圖鑑</h3><div class="dex">${Game.SPECIES.map(([sp, n]) => `<button class="dx${owned[sp] ? '' : ' no'}" data-dex="${owned[sp] ? esc(n) : '還沒遇到，扭蛋或領養就有機會'}"><img src="${petImg(sp)}" alt=""><small>${owned[sp] ? esc(n) : '？？？'}</small></button>`).join('')}${Game.FUTURE.map(n => `<button class="dx soon" data-dex="${esc(n)}還在畫，之後會加進來"><span>？</span><small>即將登場</small></button>`).join('')}</div></div>`;
+  h += `<div class="group"><h3>圖鑑</h3><div class="dex">${Game.SPECIES.map(([sp, n]) => `<button class="dx${owned[sp] ? '' : ' no'}" data-dex="${owned[sp] ? esc(n) : '還沒遇到，扭蛋或領養就有機會'}"><img src="${petImg(sp)}" alt=""><small>${owned[sp] ? esc(n) : '？？？'}</small></button>`).join('')}${Game.rareReady().concat(Game.hasArt('monster') ? [['monster', '金庫小怪獸']] : []).map(([sp, n]) => `<button class="dx${owned[sp] ? '' : ' no'} rare" data-dex="${owned[sp] ? esc(n) : sp === 'monster' ? '連續記帳 100 天就會出現' : '稀有品種，扭蛋才拿得到'}"><img src="${petImg(sp)}" alt=""><small>${owned[sp] ? esc(n) : '稀有'}</small></button>`).join('')}${Game.future().map(n => `<button class="dx soon" data-dex="${esc(n)}還在畫，之後會加進來"><span>？</span><small>即將登場</small></button>`).join('')}</div></div>`;
   $('#panelBody').innerHTML = h;
 }
 async function petDialog(id) {

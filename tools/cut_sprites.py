@@ -11,6 +11,7 @@
 用法：python tools/cut_sprites.py
 """
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -73,7 +74,18 @@ PETS = [
     ("bordercollie", "23-bordercollie-front.png", "24-bordercollie-back.png", 1.15),
     ("djungarian", "25-djungarian-front.png", "26-djungarian-back.png", 0.5),
     ("budgie", "27-budgie-front.png", "28-budgie-back.png", 0.62),
+    # 第 6 批：稀有品種（ChatGPT 白底圖，切之前先去白底）
+    ("blackcat", "56-blackcat-front.png", "57-blackcat-back.png", 1.0),
+    ("ragdoll", "60-ragdoll-front.png", "61-ragdoll-back.png", 1.08),
+    ("british", "64-british-front.png", "65-british-back.png", 1.0),
+    ("corgi", "68-corgi-front.png", "69-corgi-back.png", 0.95),
+    ("golden", "72-golden-front.png", "73-golden-back.png", 1.22),
+    ("guineapig", "76-guineapig-front.png", "77-guineapig-back.png", 0.62),
+    ("lop", "80-lop-front.png", "81-lop-back.png", 0.78),
+    ("javasparrow", "84-javasparrow-front.png", "85-javasparrow-back.png", 0.58),
+    ("monster", "88-monster-front.png", "89-monster-back.png", 0.8),
 ]
+RARE = [("blackcat", 58), ("ragdoll", 62), ("british", 66), ("corgi", 70), ("golden", 74), ("guineapig", 78), ("lop", 82), ("javasparrow", 86), ("monster", 90)]
 for sp, ff, bf, _ in PETS:
     SHEETS.append((ff, 2, 3, FRONT_POSES, "front"))
     SHEETS.append((bf, 2, 3, BACK_POSES, "back"))
@@ -105,7 +117,27 @@ EXTRA = [
     ("50-budgie-daily.png", "budgie", ["stretch", "yawn", "groom", "play", "tilt", "wake"]),
 ]
 
+for sp, k in RARE:
+    EXTRA.append((f"{k}-{sp}-open.png", sp, ["stand-open", "walk1-open", "walk2-open", "sit-open", "lie-open", "meow"]))
+    EXTRA.append((f"{k+1}-{sp}-daily.png", sp, ["stretch", "yawn", "groom", "play", "tilt", "wake"]))
+
+# 廚房、陽台的家具（白底）
+SHEETS += [
+    ("94-kitchen-front.png", 3, 3, [
+        ("sink", True), ("fridge", True), ("diningtable", False),
+        ("chair", True), ("stove", True), ("cart", True),
+        ("mugrack", False), ("veggies", False), ("petmat", False),
+    ], "front"),
+    ("95-kitchen-back.png", 2, 2, [("sink", True), ("fridge", True), ("chair", True), ("cart", True)], "back"),
+    ("96-balcony-items.png", 3, 3, [
+        ("dryrack", True), ("plantshelf", True), ("swing", False),
+        ("bistro", True), ("wateringcan", True), ("lemontree", False),
+        ("herbs", True), ("tent", True), ("starlights", False),
+    ], None),
+]
+
 GROUP = {  # 哪張圖屬於哪個資料夾
+    "94-kitchen-front.png": "kitchen", "95-kitchen-back.png": "kitchen", "96-balcony-items.png": "balcony",
     "02-furniture-front.png": "furniture", "03-furniture-back.png": "furniture",
     "04-small-items.png": "items",
     "05-cat-front.png": "cat", "06-cat-back.png": "cat",
@@ -127,12 +159,38 @@ def clean_alpha(rgba):
     return rgba
 
 
+def white_to_alpha(rgba):
+    """ChatGPT 的白底圖：從四周連到邊的白色、和被圍起來的大塊純白，變透明；邊緣柔化。"""
+    rgb = rgba[..., :3].astype(np.int32)
+    whiteness = rgb.min(axis=2)
+    lab, _ = ndimage.label(whiteness > 232)
+    border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    bg = np.isin(lab, list(border))
+    lab2, n2 = ndimage.label(whiteness > 247)
+    if n2:
+        sizes = ndimage.sum(np.ones_like(whiteness), lab2, range(1, n2 + 1))
+        big = [i + 1 for i, sz in enumerate(sizes) if sz > 900]
+        bg |= np.isin(lab2, big)
+    edge = ndimage.binary_dilation(bg, iterations=2) & ~bg
+    alpha = np.full(whiteness.shape, 255, np.int32)
+    alpha[bg] = 0
+    soft = np.clip((255 - whiteness) * 255 // 40, 0, 255)
+    alpha[edge] = np.minimum(alpha[edge], soft[edge])
+    out = rgba.copy()
+    out[..., 3] = alpha
+    return out
+
+
 def cut_sheet(path, rows, cols):
-    rgba = clean_alpha(np.array(Image.open(path).convert("RGBA")))
+    raw = np.array(Image.open(path).convert("RGBA"))
+    white_bg = raw[..., 3].min() == 255
+    if white_bg:   # 沒有透明背景 → 先去白底
+        raw = white_to_alpha(raw)
+    rgba = clean_alpha(raw)
     h, w = rgba.shape[:2]
     solid = rgba[..., 3] > 0
     # 稍微膨脹，讓同一件東西分開的小零件（燈泡、葉子、毛球）連在一起
-    joined = ndimage.binary_dilation(solid, iterations=6)
+    joined = ndimage.binary_dilation(solid, iterations=2 if white_bg else 6)
     lab, n = ndimage.label(joined)
     sizes = ndimage.sum(solid, lab, range(1, n + 1))
     cells = [[] for _ in range(rows * cols)]
@@ -212,6 +270,14 @@ def main():
         "cat": 300 / size("05-cat-front.png", "sit", 1),
         "abyssinian": 300 / size("05-cat-front.png", "sit", 1),
     }
+    # 廚房陽台的家具：照整張圖的寬度換算成跟客廳家具表一樣的比例
+    W02 = Image.open(ART / "02-furniture-front.png").width
+    for f, g in (("94-kitchen-front.png", "kitchen"), ("96-balcony-items.png", "balcony")):
+        if (ART / f).exists():
+            scale[f] = 1.0
+            out_scale[g] = out_scale["furniture"] * W02 / Image.open(ART / f).width
+    if ("95-kitchen-back.png", "sink") in cut and ("94-kitchen-front.png", "sink") in cut:
+        scale["95-kitchen-back.png"] = size("94-kitchen-front.png", "sink", 0) / size("95-kitchen-back.png", "sink", 0)
     for sp, ff, bf, rel in PETS:
         if (ff, "sit") not in cut or (bf, "pet") not in cut:
             continue
@@ -231,9 +297,14 @@ def main():
         else:
             scale[ef] = size(ff, "stand", 1) / size(ef, names[0], 1)
 
-    manifest = {}
+    # 只重切指定的圖（例：python tools/cut_sprites.py 56 57 94），其他保留原本的
+    only = sys.argv[1:]
+    mf = OUT / "manifest.json"
+    manifest = json.loads(mf.read_text(encoding="utf-8")) if only and mf.exists() else {}
     for (fname, name), (im, directional, view) in cut.items():
         if fname not in scale:
+            continue
+        if only and not any(fname.startswith(o) for o in only):
             continue
         group = GROUP[fname]
         s = scale[fname] * out_scale[group]
@@ -252,6 +323,10 @@ def main():
             **files,
         }
 
+    if only:
+        mf.write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"完成（只切 {' '.join(only)}）：manifest 共 {len(manifest)} 件")
+        return
     room = remove_white_bg(ART / "01-empty-room.png")
     room.save(OUT / "room-empty.png", optimize=True)
     manifest["room-empty"] = {"w": room.width, "h": room.height, "a": "room-empty.png"}

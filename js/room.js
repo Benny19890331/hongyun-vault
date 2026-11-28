@@ -60,7 +60,7 @@ function buildRoom(){
   s += `<ellipse cx="195" cy="262" rx="235" ry="210" fill="url(#halo)"/>
     <g id="twinkles" fill="#F4C25E">${[[38,120,1],[352,112,.8],[22,262,.7],[370,236,1],[60,400,.8],[336,412,.7]].map(([x,y,k],i)=>`<path data-i="${i}" transform="translate(${x} ${y}) scale(${k})" d="M0 -6 Q1 -1 6 0 Q1 1 0 6 Q-1 1 -6 0 Q-1 -1 0 -6Z"/>`).join('')}</g>`;
   s += `<ellipse cx="195" cy="446" rx="176" ry="15" fill="#8C6A55" opacity=".22" filter="url(#soft)"/>`;
-  s += `<image href="assets/room/room.png" x="${R0[0].toFixed(1)}" y="${R0[1].toFixed(1)}" width="${(1244*RX).toFixed(1)}" height="${(1240*RY).toFixed(1)}" preserveAspectRatio="none"/>`;
+  s += `<image id="roomImg" href="assets/room/room.png" x="${R0[0].toFixed(1)}" y="${R0[1].toFixed(1)}" width="${(1244*RX).toFixed(1)}" height="${(1240*RY).toFixed(1)}" preserveAspectRatio="none"/>`;
   // 壁紙、地板花紋：疊在房間圖上（multiply），換了就換
   s += `<g id="paper" style="mix-blend-mode:multiply;pointer-events:none"></g>`;
   s += `<g id="grid" style="display:none;pointer-events:none"></g>`;
@@ -173,7 +173,7 @@ class Pet {
     this.preload();
   }
   preload(){ Object.keys(MAN).forEach(k=>{ if(k.indexOf(this.sp+'/')===0){ const im=new Image(); im.src='assets/sprites/'+MAN[k].a; } }); }
-  file(k){ const e=MAN[this.sp+'/'+POSE_KEY(this.sp,k)]; if(!e) return null; const back=k[0]==='w'&&k[1]==='b'; return {href:'assets/sprites/'+(back&&e.m?e.m:e.a), w:e.w, h:e.h}; }
+  file(k){ let e=MAN[this.sp+'/'+POSE_KEY(this.sp,k)]; if(!e && (k==='wf3'||k==='wb3')) e=MAN[this.sp+'/'+(k==='wf3'?'walk2-open':'walk2-back')]; if(!e) return null; const back=k[0]==='w'&&k[1]==='b'; return {href:'assets/sprites/'+(back&&e.m?e.m:e.a), w:e.w, h:e.h}; }
   setImg(k){
     if(k===this.cur) return; const f=this.file(k)||this.file('sit-open'); if(!f) return; this.cur=k;
     const pk=PK*this.scale, w=f.w*pk, h=f.h*pk;
@@ -447,6 +447,7 @@ window.Room = {
   select(u){ SEL=u; renderItems(); },
   onDecor(f){ onDecor=f; },
   setFestival(d){ renderFest(d); },
+  setRoomArt(src){ const im=$('#roomImg'); if(im && im.getAttribute('href')!==src) im.setAttribute('href',src); },
   setLocks(l){ LOCKS=l||{}; buildActs(); },
   setLow(v){ LOW=!!v; },
   setAway(v){ AWAY=!!v; if(v) exitZoom(); },
