@@ -372,7 +372,11 @@ function renderWorld(){
 const toWorld = e => { const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; return pt.matrixTransform(world.getScreenCTM().inverse()); };
 const toGrid = p => { const a=(p.x-CX)/TW, b=(p.y-TOP)/TH; return [(a+b)/2,(b-a)/2]; };
 let rub=null, drag=null, onDecor=null, pinch=null, pan=null;
-const PTS=new Map();
+const PTS=new Map(), HAS_TOUCH='ontouchstart' in window;
+function cancelOneFinger(){
+  if(drag){ const x=drag.x; Object.assign(x,{x:drag.o.x,y:drag.o.y,t:drag.o.t,z:drag.o.z}); moveEl(x); drag=null; document.querySelectorAll('#world .dragging').forEach(el=>el.classList.remove('dragging')); }
+  rub=null; pan=null;
+}
 const toSvg=(x,y)=>{ const pt=svg.createSVGPoint(); pt.x=x; pt.y=y; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
 function pinchInfo(){ const [a,b]=[...PTS.values()]; const m=toSvg((a.x+b.x)/2,(a.y+b.y)/2); return { d:Math.hypot(a.x-b.x,a.y-b.y), m }; }
 svg.addEventListener('pointerdown',e=>{
@@ -380,8 +384,9 @@ svg.addEventListener('pointerdown',e=>{
   if(PTS.size>=2){
     if(zoomed) return;
     // 第二根手指：開始兩指縮放；正在拖的家具放回原位
-    if(drag){ const x=drag.x; Object.assign(x,{x:drag.o.x,y:drag.o.y,t:drag.o.t,z:drag.o.z}); moveEl(x); drag=null; document.querySelectorAll('#world .dragging').forEach(el=>el.classList.remove('dragging')); }
-    rub=null; pan=null;
+    cancelOneFinger();
+    if(HAS_TOUCH) return;   // 手機用 touch 事件縮放（下面），比較穩
+
     const pi=pinchInfo(), s0=UZ.s.v;
     pinch={ d0:pi.d, s0, q:{x:(pi.m.x-UZ.x.v)/s0, y:(pi.m.y-UZ.y.v)/s0} };
     PTS.forEach((_,id)=>{ try{ svg.setPointerCapture(id); }catch(err){} });
@@ -410,7 +415,7 @@ svg.addEventListener('pointerdown',e=>{
 });
 svg.addEventListener('pointermove',e=>{
   if(PTS.has(e.pointerId)) PTS.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pinch && PTS.size>=2){
+  if(pinch && PTS.size>=2 && !HAS_TOUCH){
     const pi=pinchInfo(), s=clamp(pinch.s0*pi.d/Math.max(1,pinch.d0),1,3);
     const [ox,oy]=clampPan(s, pi.m.x-s*pinch.q.x, pi.m.y-s*pinch.q.y);
     UZ.s.snap(s); UZ.x.snap(ox); UZ.y.snap(oy); return;
@@ -443,16 +448,51 @@ svg.addEventListener('pointermove',e=>{
 const endPtr=e=>{
   PTS.delete(e.pointerId);
   if(pinch){ if(PTS.size<2){ pinch=null; if(UZ.s.v<1.08) resetUserZoom(); } return; }
-  if(pan){ const p0=pan; pan=null; if(!p0.moved) floorTap(p0.e); return; }
+  if(pan){ const p0=pan; pan=null; if(!p0.moved && PTS.size===0) floorTap(p0.e); return; }
   if(drag){ const moved=drag.moved; drag=null; document.querySelectorAll('#world .dragging').forEach(e=>e.classList.remove('dragging')); if(moved){ derive(); if(onDecor) onDecor(LAYOUT.items.find(i=>i.u===SEL),'moved'); } return; }
   if(!rub) return; const tap=rub.dist<10; rub=null; if(tap) doAct('pet');
 };
 svg.addEventListener('pointerup',endPtr); svg.addEventListener('pointercancel',endPtr);
 function floorTap(e){
+  if(Date.now()-pinchDone<400) return;
+  if(doubleTap(e)) return;
   const w=toWorld(e), [gx,gy]=toGrid(w);
   if(gx>0&&gx<NX&&gy>0&&gy<NY&&pets.length&&!AWAY){ const q=pets.reduce((a,b)=>Math.hypot(a.x-gx,a.y-gy)<Math.hypot(b.x-gx,b.y-gy)?a:b); q.wake(); q.walkTo(gx,gy); spawnTapRing(w.x,w.y); }
 }
 $('#zoomReset') && $('#zoomReset').addEventListener('click',resetUserZoom);
+let tp=null;
+const touchInfo=ts=>{ const a=ts[0], b=ts[1], m=toSvg((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2); return { d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY), m }; };
+svg.addEventListener('touchstart',e=>{
+  if(e.touches.length<2) return;
+  e.preventDefault();
+  if(zoomed) return;
+  cancelOneFinger();
+  const ti=touchInfo(e.touches), s0=UZ.s.v;
+  tp={ d0:ti.d, s0, q:{x:(ti.m.x-UZ.x.v)/s0, y:(ti.m.y-UZ.y.v)/s0} };
+},{passive:false});
+svg.addEventListener('touchmove',e=>{
+  if(e.touches.length<2 || !tp) return;
+  e.preventDefault();
+  const ti=touchInfo(e.touches), sc=clamp(tp.s0*ti.d/Math.max(1,tp.d0),1,3);
+  const [ox,oy]=clampPan(sc, ti.m.x-sc*tp.q.x, ti.m.y-sc*tp.q.y);
+  UZ.s.snap(sc); UZ.x.snap(ox); UZ.y.snap(oy);
+},{passive:false});
+const touchEnd=e=>{ if(tp && e.touches.length<2){ tp=null; pinchDone=Date.now(); if(UZ.s.v<1.08) resetUserZoom(); } };
+svg.addEventListener('touchend',touchEnd); svg.addEventListener('touchcancel',touchEnd);
+// Safari 的整頁縮放手勢一律擋掉（房間自己會縮放）
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>{ if(e.target && e.target.closest && e.target.closest('#room')) e.preventDefault(); },{passive:false}));
+// 點兩下：放大到 2 倍（放大中再點兩下就還原）
+let lastTap=null, pinchDone=0;
+function doubleTap(e){
+  const now=Date.now(), pt={x:e.clientX,y:e.clientY};
+  if(lastTap && now-lastTap.t<320 && Math.hypot(pt.x-lastTap.x,pt.y-lastTap.y)<30){
+    lastTap=null;
+    if(UZ.s.v>1.05){ resetUserZoom(); return true; }
+    const m=toSvg(pt.x,pt.y), s0=UZ.s.v, q={x:(m.x-UZ.x.v)/s0,y:(m.y-UZ.y.v)/s0}, s=2, [ox,oy]=clampPan(s,m.x-s*q.x,m.y-s*q.y);
+    UZ.s.to(s); UZ.x.to(ox); UZ.y.to(oy); return true;
+  }
+  lastTap={t:now,x:pt.x,y:pt.y}; return false;
+}
 function spawnTapRing(x,y){ spawn(`<ellipse rx="9" ry="4.5" fill="none" stroke="#fff" stroke-width="2"/>`,{x,y,life:.45,max:.45,s:.6,ds:2.4}); }
 
 /* ───────── pet actions ───────── */
