@@ -682,6 +682,7 @@ window.Room = {
   pulseCoin(){ coinS.vel=RM?0:7; },
   exitZoom(){ exitZoom(); },
   isZoomed(){ return zoomed; },
+  zoomPet(){ const p=cur||pets[0]; if(p && !AWAY) enterZoom(p); },
   manifest(){ return MAN; },
   toys(){ return TOYS; },
   _sim(sec,setPhaseTo){ if(setPhaseTo) setPhase(setPhaseTo,true); const out={perch:0,window:0,sleep:0}; for(let i=0;i<sec*30;i++){ sortFurn(); pets.forEach(p=>{ p.update(1/30,i/30); if(p.state==='perch'&&p.z>40) out.perch++; if(p.pose==='lie-open'&&p.poseT>0&&p.dir===-1) out.window++; if(p.state==='sleep') out.sleep++; }); } return out; }

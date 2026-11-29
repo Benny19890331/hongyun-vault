@@ -937,6 +937,12 @@ function gameTick() {
   const fe = Game.festival(today(), S); Room.setFestival(fe ? fe.decor : '');
   if (fe && localStorage.getItem('hy_fest') !== today()) { localStorage.setItem('hy_fest', today()); setTimeout(() => { Room.celebrate(true); toast(heartIcon() + esc(fe.msg), { ms: 4000 }); }, 900); }
   const aw = Game.awayState(recs(), S, Date.now()); Room.setAway(aw.away);
+  const evNow = Game.currentEvent(today()), eb = $('#playbar .evbtn');
+  if (eb) {
+    eb.style.display = evNow ? '' : 'none';
+    if (evNow) { const st = Game.eventStamps(evNow, recs(), today()), left = st.prac.filter(x => !x[me]).length; eb.querySelector('.evic').textContent = evNow.ic; const bd = eb.querySelector('.bdg'); bd.textContent = left || ''; bd.style.display = left ? '' : 'none'; }
+    if (evNow && !localStorage.getItem('hy_tour_' + evNow.id) && !tourOn && VIEW === 'room' && !DECOR_ON && panelS.t === 0 && calcS.t === 0) setTimeout(() => startTour(evNow), 1200);
+  }
   const pb = $('#playbar'); if (pb) { const T = Game.tasks(recs(), today()), n = T.daily.concat(T.weekly).filter(t => t.done && !t.claimed).length + (T.ticketReady ? 1 : 0); const b = pb.querySelector('[data-play="tasks"] .bdg'); b.textContent = n || ''; b.style.display = n ? '' : 'none'; }
   const evGot = Game.checkEvent(recs(), today());
   evGot.forEach((k, i) => setTimeout(() => { toast(`🎁 活動限定：拿到「${esc(GI[k].n)}」！${GI[k].t === 'wear' ? '到寵物換裝' : '到佈置放進房間'}`, { ms: 3800 }); Room.celebrate(true); }, 600 + i * 4000));
@@ -948,7 +954,8 @@ function gameCards(wide, R, td, day, m) {
   const ev = Game.currentEvent(td);
   if (ev) {
     const st = Game.eventStamps(ev, R, td), nx = ev.rewards.find(r => st.total < r[0]);
-    wide.unshift(`<button class="card wide event" data-play="event"><div class="tx"><b>${ev.ic} ${esc(ev.n)}</b>・已集 <b class="num">${st.total}</b> 章<br><small>${nx ? `再 ${nx[0] - st.total} 章拿「${esc(GI[nx[1]].n)}」` : '限定獎勵全部拿到了！'}</small></div><span class="go">集章</span></button>`);
+    const left = st.prac.filter(x => !x[me]);
+    wide.unshift(`<button class="card wide event" data-play="event"><div class="tx"><b>${ev.ic} ${esc(ev.n)}</b>・已集 <b class="num">${st.total}</b> 章<br><small>${left.length ? `你還有 ${left.length} 個練習沒做：${left.slice(0, 2).map(x => esc(x.n)).join('、')}${left.length > 2 ? '…' : ''}` : nx ? `再 ${nx[0] - st.total} 章拿「${esc(GI[nx[1]].n)}」` : '限定獎勵全部拿到了！'}</small></div><span class="go">${left.length ? '去練習' : '看進度'}</span></button>`);
   }
   const aw = Game.awayState(R, S, Date.now());
   if (aw.away) wide.unshift(`<button class="card wide soft" data-play="away"><div class="tx"><b>${esc(S.pet.name)}回娘家了</b><br><small>兩人加起來再記 ${aw.need} 筆，牠就會回來</small></div><span class="go">記一筆</span></button>`);
@@ -964,7 +971,25 @@ function gameCards(wide, R, td, day, m) {
 }
 
 /* 所有 data-play 的按鈕都在這裡處理 */
+function goPractice(id) {
+  closePanel();
+  setTimeout(() => {
+    if (id === 'exp' || id === 'note') { setView('room'); openCalc(); if (id === 'note') setTimeout(() => toast(penIcW() + '選分類、輸入金額，再在備註寫這筆是做什麼的'), 500); }
+    else if (id === 'dep') { setView('room'); openCalc(Object.assign(blankForm('income'), { cat: '薪水' })); }
+    else if (id === 'wish') { setView('wish'); setTimeout(() => $('#wishIn').focus(), 300); }
+    else if (id === 'search') { setView('list'); setTimeout(() => { $('#q').focus(); toast('在搜尋框打一個字試試看，例如「午餐」'); }, 300); }
+    else if (id === 'stats') setView('stats');
+    else if (id === 'budget') { setView('room'); openPanel('budget'); }
+    else if (id === 'pet') { setView('room'); Room.zoomPet(); setTimeout(() => toast(heartIcon() + '按下面的「摸摸」，或用手指在牠身上滑一滑'), 700); }
+    else if (id === 'wear') { setView('room'); wardrobe(curPet()); }
+    else if (id === 'decor') { startDecor(); toast('點一件家具，按住拖到別的地方'); }
+    else if (id === 'task') openPanel('tasks');
+    else if (id === 'shop') openPanel('shop');
+  }, 350);
+}
 function gameClick(e) {
+  const go = e.target.closest('[data-go],[data-tour]');
+  if (go) { if (go.dataset.go) goPractice(go.dataset.go); else { closePanel(); const ev = Game.currentEvent(today()); setTimeout(() => startTour(ev), 400); } return true; }
   const b = e.target.closest('[data-play],[data-claim2],[data-buy],[data-wear],[data-pet],[data-adopt],[data-dex],[data-diary],[data-cat2],[data-shoptab],[data-spin]');
   if (!b) return false;
   const pl = b.dataset.play;
@@ -1041,6 +1066,56 @@ function panelTasks() {
 }
 
 /* ───────── 商店 ───────── */
+/* ───────── 新手教學（活動開始第一次打開時自動出現，可以跳過、可以重看） ───────── */
+let tourOn = false, tourI = 0, tourSteps = [];
+function tourStepsFor(ev) {
+  const nm = ev ? ev.n : '小金庫';
+  return [
+    { t: `${ev ? ev.ic + ' ' : ''}${esc(nm)}開始了！`, d: ev ? '這次活動不用金幣：每天打開 App、把每個功能玩過一次就能集章，換限定的服飾和家具。我帶你們看一圈，大概 1 分鐘。' : '帶你看一圈 App 的每個地方，大概 1 分鐘。', first: true },
+    { el: '#plusBtn', t: '記一筆', d: '花錢、存錢都從這裡記。記的時候在備註寫上用途，之後看明細才知道錢花去哪。' },
+    { el: '#budgetChip', t: '本月可用', d: '這個月的日常共同開銷還能花多少、每天大概能花多少。點開可以設分類預算。' },
+    { el: '#nav [data-view="list"]', t: '明細', d: '每一筆帳都在這裡，可以換月份、用上面的搜尋找某一筆，點一筆可以修改。' },
+    { el: '#nav [data-view="wish"]', t: '待買清單', d: '要買的東西先記在這，誰要去買按「我去買」；買到了點左邊的圓圈，會直接打開記一筆。' },
+    { el: '#nav [data-view="stats"]', t: '統計', d: '每個月花在哪裡、跟上個月比、兩人各自存了多少，都在這裡。' },
+    { el: '#playbar', t: '遊戲的按鈕', d: '任務、商店、扭蛋、佈置房間、所有寵物都在左上角。記帳拿到的金幣可以在商店買家具。' },
+    { el: '#room', t: '寵物的房間', d: '點寵物可以摸摸、抱抱、餵零食、換裝；點地板牠會走過去；兩指撐開可以放大看房間。' },
+    { el: ev ? '#playbar .evbtn' : '#settingsBtn', t: ev ? '活動進度' : '設定', d: ev ? '這裡看集了幾個章、還有哪些練習沒做，每一項都有「去做」直接帶你過去。數字是你還差幾個。' : '名字、預算、分類都在這裡改。', last: true }
+  ];
+}
+function startTour(ev) {
+  if (tourOn) return;
+  if (Room.isZoomed()) Room.exitZoom(); if (panelS.t > 0) closePanel(); if (calcS.t > 0) closeCalc(); if (VIEW !== 'room') setView('room');
+  tourSteps = tourStepsFor(ev); tourI = 0; tourOn = true; tourEv = ev;
+  $('#tour').classList.add('on'); showTourStep();
+}
+let tourEv = null;
+function endTour() {
+  tourOn = false; $('#tour').classList.remove('on');
+  if (tourEv) localStorage.setItem('hy_tour_' + tourEv.id, '1');
+}
+function showTourStep() {
+  const s = tourSteps[tourI], hole = $('#tourHole'), bub = $('#tourBubble'), ph = $('#phone').getBoundingClientRect();
+  const el = s.el && $(s.el), vis = el && el.offsetParent !== null && el.getBoundingClientRect().width > 0;
+  if (vis) {
+    const r = el.getBoundingClientRect(), pad = 6;
+    Object.assign(hole.style, { display: 'block', left: (r.left - ph.left - pad) + 'px', top: (r.top - ph.top - pad) + 'px', width: (r.width + pad * 2) + 'px', height: (r.height + pad * 2) + 'px' });
+    const below = r.top - ph.top < ph.height * .55;
+    bub.style.top = below ? (r.bottom - ph.top + 14) + 'px' : ''; bub.style.bottom = below ? '' : (ph.bottom - r.top + 14) + 'px';
+    bub.classList.remove('center');
+  } else {
+    hole.style.display = 'none'; bub.style.top = ''; bub.style.bottom = ''; bub.classList.add('center');
+  }
+  bub.innerHTML = `<small>${tourI + 1} / ${tourSteps.length}</small><h3>${s.t}</h3><p>${s.d}</p><div class="tbtns"><button data-tb="skip" class="skip">跳過教學</button>${tourI > 0 ? '<button data-tb="prev">上一步</button>' : ''}<button data-tb="next" class="primary">${s.last ? '完成' : s.first ? '開始' : '下一步'}</button></div>`;
+}
+$('#tour').addEventListener('click', e => {
+  const b = e.target.closest('[data-tb]'); if (!b) return;
+  const a = b.dataset.tb;
+  if (a === 'skip') { endTour(); toast('之後可以在活動畫面「再看一次新手教學」'); return; }
+  if (a === 'prev') { tourI = Math.max(0, tourI - 1); showTourStep(); return; }
+  if (tourI >= tourSteps.length - 1) { endTour(); if (tourEv) toast(`${tourEv.ic} 開始集章吧！左上角「活動」看還有哪些練習`); return; }
+  tourI++; showTourStep();
+});
+
 /* ───────── 活動（集章卡） ───────── */
 function panelEvent() {
   const td = today(), ev = Game.currentEvent(td);
@@ -1051,8 +1126,9 @@ function panelEvent() {
   let h = `<p class="note2" style="padding-top:4px">${+ev.from.slice(5, 7)}/${+ev.from.slice(8)}～${+ev.to.slice(5, 7)}/${+ev.to.slice(8)}・這次活動是為了一起養成每天打開 App 的習慣、把每個功能都玩過一次。不用金幣，拿到的東西只有活動期間拿得到，拿到就永遠是你們的。</p>`;
   h += `<div class="group"><h3>每天登入</h3>
     <div class="task"><div class="tx"><b>今天打開 App</b><small>有人打開 1 章，兩個人都打開再 1 章</small></div>${mark(t && t.h, 'h')}${mark(t && t.w, 'w')}</div></div>`;
-  const pd = st.prac.filter(x => x.h && x.w).length;
-  h += `<div class="group"><h3>操作練習・${pd} / ${st.prac.length} 兩人都完成<small>　每人做完一個 1 章</small></h3>${st.prac.map(x => `<div class="task${x.h && x.w ? ' got' : ''}"><div class="tx"><b>${esc(x.n)}</b><small>${esc(x.how)}</small></div>${mark(x.h, 'h')}${mark(x.w, 'w')}</div>`).join('')}</div>`;
+  const mine = st.prac.filter(x => x[me]).length, order = st.prac.slice().sort((a, b) => (a[me] ? 1 : 0) - (b[me] ? 1 : 0));
+  h += `<div class="group"><h3>操作練習・你做完 ${mine} / ${st.prac.length}<small>　每人做完一個 1 章，還沒做的排在前面</small></h3>${order.map(x => `<div class="task${x[me] ? ' got' : ''}"><div class="tx"><b>${esc(x.n)}</b><small>${esc(x.how)}</small></div>${x[me] ? '' : `<button class="pill" data-go="${x.id}">去做</button>`}${mark(x.h, 'h')}${mark(x.w, 'w')}</div>`).join('')}</div>
+    <button class="btn" data-tour="1">再看一次新手教學</button>`;
   h += `<div class="group"><h3>獎勵・已集 ${st.total} 章</h3><div class="evtrack">${ev.rewards.map(([n, k]) => { const got = st.total >= n; return `<div class="evr${got ? ' got' : ''}"><span class="pic">${Game.itemIcon(k)}</span><b>${esc(GI[k].n)}</b><small>${got ? '已拿到' : n + ' 章'}</small></div>`; }).join('')}</div></div>`;
   h += `<div class="group"><h3>登入集章卡</h3><div class="stamps">${st.days.map(d => `<div class="sd${d.date === td ? ' today' : ''}"><small>${+d.date.slice(8)}</small><span>${'●'.repeat(d.n)}${'○'.repeat(2 - d.n)}</span></div>`).join('')}</div></div>`;
   $('#panelBody').innerHTML = h;

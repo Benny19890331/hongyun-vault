@@ -198,3 +198,22 @@
 .task .pk{width:30px;height:30px;border-radius:50%;flex:none;opacity:.25;filter:grayscale(1)}
 .task .pk img,.task .pk .av{width:30px;height:30px;border-radius:50%}
 .task .pk.on{opacity:1;filter:none;box-shadow:0 0 0 2px #7DBB86}
+
+/* 新手教學 */
+.tour{position:absolute;inset:0;z-index:60;display:none}
+.tour.on{display:block}
+.tour .hole{position:absolute;border-radius:16px;box-shadow:0 0 0 2000px rgba(40,28,20,.58);outline:3px solid #F4B948;pointer-events:none;transition:all .3s cubic-bezier(.2,.9,.3,1)}
+.tour .bubble{position:absolute;left:14px;right:14px;background:#FFFBF4;border-radius:20px;padding:14px 16px 12px;box-shadow:0 14px 40px rgba(0,0,0,.25)}
+.tour .bubble.center{top:50%;transform:translateY(-50%)}
+.tour:not(:has(.hole[style*="block"])) {background:rgba(40,28,20,.58)}
+.tour .bubble small{font-size:11px;color:var(--ink2)}
+.tour .bubble h3{margin:2px 0 4px;font-size:17px;font-weight:800}
+.tour .bubble p{margin:0;font-size:14px;line-height:1.65;color:var(--ink)}
+.tour .tbtns{display:flex;gap:8px;margin-top:12px;align-items:center}
+.tour .tbtns button{height:40px;padding:0 14px;border-radius:12px;background:#F3EBDD;font-weight:800;font-size:14px}
+.tour .tbtns .primary{background:var(--honey);margin-left:auto}
+.tour .tbtns .skip{background:none;color:var(--ink2);font-weight:600;padding:0 4px}
+@media (prefers-reduced-motion: reduce){ .tour .hole{transition:none} }
+@media (prefers-color-scheme: dark){ .tour .bubble{background:#2A231E} .tour .tbtns button{background:#3A3029;color:var(--ink)} .tour .tbtns .primary{background:var(--honey);color:#3A2A14} }
+.playbar .evbtn{background:#FFF1E6}
+.playbar .evic{font-size:18px;line-height:20px}
