@@ -29,6 +29,9 @@ def main(src, sp, ref, out):
     k = m[f"{sp}/{ref}"]["h"] / im.height
     im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
     im.save(S / sp / f"{out}.png")
+    im.transpose(Image.FLIP_LEFT_RIGHT).save(S / sp / f"{out}-m.png")
+    m[f"{sp}/{out}"] = {"w": im.width, "h": im.height, "anchor": [round(im.width / 2), im.height], "a": f"{sp}/{out}.png", "m": f"{sp}/{out}-m.png"}
+    (S / "manifest.json").write_text(json.dumps(m, ensure_ascii=False, indent=1), encoding="utf-8")
     print(sp, out, im.size)
 
 

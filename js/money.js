@@ -130,7 +130,7 @@ var Money = (function () {
   /* 金幣：每人每天前 10 次記帳各 10 枚，之後每次 2 枚；拆帳算一次；還錢、校正、舊帳不給。刪掉就自然扣回。 */
   var COIN_TYPES = { expense: 1, refund: 1, income: 1 };
   function coins(recs) {
-    var seen = {}, perDay = {}, total = 0, byPerson = {};
+    var seen = {}, perDay = {}, total = 0, byPerson = {}, byDay = {};
     live(recs).filter(function (r) { return COIN_TYPES[r.type] && !r.seed; })
       .sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); })
       .forEach(function (r) {
@@ -141,8 +141,9 @@ var Money = (function () {
         var c = perDay[k] <= 10 ? 10 : 2;
         total += c;
         byPerson[r.by] = (byPerson[r.by] || 0) + c;
+        byDay[day] = (byDay[day] || 0) + c;
       });
-    return { total: total, byPerson: byPerson };
+    return { total: total, byPerson: byPerson, byDay: byDay };
   }
   function localDay(ms) {
     var d = new Date(ms || 0);

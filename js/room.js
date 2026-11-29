@@ -23,7 +23,8 @@ class Spring {
 }
 
 /* ───────── isometric helpers ───────── */
-const TW=30, TH=15, CX=195, TOP=250, N=6;
+const TW=30, TH=15, CX=195, TOP=250;
+let NX=6, NY=6, WH=180, WINS=[[.45,3]];   // 地板格數、牆高、窗邊位置（每間房間不同）
 const iso = (x,y,z=0) => [CX+(x-y)*TW, TOP+(x+y)*TH - z];
 const P = pts => pts.map(p => p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
 const onR=(t,z)=>[CX+t*TW, TOP+t*TH-z], onL=(t,z)=>[CX-t*TW, TOP+t*TH-z];
@@ -60,22 +61,39 @@ function buildRoom(){
   s += `<ellipse cx="195" cy="262" rx="235" ry="210" fill="url(#halo)"/>
     <g id="twinkles" fill="#F4C25E">${[[38,120,1],[352,112,.8],[22,262,.7],[370,236,1],[60,400,.8],[336,412,.7]].map(([x,y,k],i)=>`<path data-i="${i}" transform="translate(${x} ${y}) scale(${k})" d="M0 -6 Q1 -1 6 0 Q1 1 0 6 Q-1 1 -6 0 Q-1 -1 0 -6Z"/>`).join('')}</g>`;
   s += `<ellipse cx="195" cy="446" rx="176" ry="15" fill="#8C6A55" opacity=".22" filter="url(#soft)"/>`;
-  s += `<image id="roomImg" href="assets/room/room.png" x="${R0[0].toFixed(1)}" y="${R0[1].toFixed(1)}" width="${(1244*RX).toFixed(1)}" height="${(1240*RY).toFixed(1)}" preserveAspectRatio="none"/>`;
+  s += `<image id="roomImg" href="assets/room/room.png" x="0" y="0" width="1244" height="1240" preserveAspectRatio="none"/>`;
   // 壁紙、地板花紋：疊在房間圖上（multiply），換了就換
   s += `<g id="paper" style="mix-blend-mode:multiply;pointer-events:none"></g>`;
   s += `<g id="grid" style="display:none;pointer-events:none"></g>`;
   s += `<g id="flatL"></g><g id="wallL"></g><g id="festW"></g><g id="furn"></g>`;
-  const sil2=[rp(620,0),rp(1244,280),rp(1244,945),rp(620,1240),rp(0,945),rp(0,280)];
-  s += `<polygon id="nightOv" points="${P(sil2)}" fill="#2E3470" opacity="0" style="mix-blend-mode:multiply;pointer-events:none"/>`;
+  s += `<polygon id="nightOv" points="0,0" fill="#2E3470" opacity="0" style="mix-blend-mode:multiply;pointer-events:none"/>`;
   s += `<g id="glowL" style="mix-blend-mode:screen;pointer-events:none"></g>`;
   s += `<g id="fx" style="pointer-events:none"></g>`;
   $('#world').innerHTML = s;
-  // 格線（佈置模式）
-  let g=''; for(let i=0;i<=N;i++){ g+=`<line x1="${iso(i,0)[0]}" y1="${iso(i,0)[1]}" x2="${iso(i,N)[0]}" y2="${iso(i,N)[1]}"/><line x1="${iso(0,i)[0]}" y1="${iso(0,i)[1]}" x2="${iso(N,i)[0]}" y2="${iso(N,i)[1]}"/>`; }
-  $('#grid').innerHTML = `<g stroke="#fff" stroke-width="1" opacity=".75">${g}</g>`;
+  applyGeom(GEOM);
 }
-const WALL_L=[rp(8,292),rp(620,6),rp(620,612),rp(31,945)], WALL_R=[rp(620,6),rp(1236,292),rp(1209,945),rp(620,612)], FLOOR=[rp(620,612),rp(1209,945),rp(620,1222),rp(31,945)];
+/* 房間的形狀：圖的寬高、地板三個角在圖上的位置（後角、右角、左角）、地板格數 */
+let GEOM={w:1244,h:1240,back:[620,612],right:[1209,917],left:[31,917],nx:6,ny:6,wins:[[.45,3]]};
+function applyGeom(g){
+  GEOM=g; NX=g.nx; NY=g.ny; WINS=g.wins||[[.45,3]];
+  // 圖的像素 → 房間座標：解三個點的仿射轉換
+  const [bx,by]=g.back, [rx,ry]=g.right, [lx,ly]=g.left, B=iso(0,0), Rr=iso(NX,0), L=iso(0,NY);
+  const det=(rx-bx)*(ly-by)-(lx-bx)*(ry-by);
+  const a=((Rr[0]-B[0])*(ly-by)-(L[0]-B[0])*(ry-by))/det, c=((L[0]-B[0])*(rx-bx)-(Rr[0]-B[0])*(lx-bx))/det;
+  const b=((Rr[1]-B[1])*(ly-by)-(L[1]-B[1])*(ry-by))/det, d=((L[1]-B[1])*(rx-bx)-(Rr[1]-B[1])*(lx-bx))/det;
+  const e=B[0]-a*bx-c*by, f=B[1]-b*bx-d*by;
+  const im=$('#roomImg'); im.setAttribute('width',g.w); im.setAttribute('height',g.h); im.setAttribute('transform',`matrix(${[a,b,c,d,e,f].map(v=>v.toFixed(5)).join(' ')})`);
+  WH=d*by;   // 後角從地板到牆頂（圖的最上面）的高度
+  if(!(WH>60&&WH<400)) WH=180;
+  const sil=[iso(0,0,WH),iso(NX,0,WH),iso(NX,0,-6),iso(NX,NY,-6),iso(0,NY,-6),iso(0,NY,WH)];
+  $('#nightOv').setAttribute('points',P(sil));
+  let gl=''; for(let i=0;i<=NX;i++) gl+=`<line x1="${iso(i,0)[0]}" y1="${iso(i,0)[1]}" x2="${iso(i,NY)[0]}" y2="${iso(i,NY)[1]}"/>`;
+  for(let j=0;j<=NY;j++) gl+=`<line x1="${iso(0,j)[0]}" y1="${iso(0,j)[1]}" x2="${iso(NX,j)[0]}" y2="${iso(NX,j)[1]}"/>`;
+  $('#grid').innerHTML = `<g stroke="#fff" stroke-width="1" opacity=".75">${gl}</g>`;
+  WALK.x1=NX-.4; WALK.y1=NY-.5;
+}
 function renderPaper(l){
+  const WALL_L=[iso(0,NY,WH),iso(0,0,WH),iso(0,0),iso(0,NY)], WALL_R=[iso(0,0,WH),iso(NX,0,WH),iso(NX,0),iso(0,0)], FLOOR=[iso(0,0),iso(NX,0),iso(NX,NY),iso(0,NY)];
   let s='';
   if(l.wallp && G().ITEMS[l.wallp]){ s+=`<polygon points="${P(WALL_L)}" fill="url(#pat-${l.wallp}-L)" opacity=".5"/><polygon points="${P(WALL_R)}" fill="url(#pat-${l.wallp}-R)" opacity=".42"/>`; }
   if(l.floorp && G().ITEMS[l.floorp]) s+=`<polygon points="${P(FLOOR)}" fill="url(#pat-${l.floorp}-F)" opacity=".55"/>`;
@@ -83,7 +101,7 @@ function renderPaper(l){
 }
 
 /* ───────── 家具：照佈置畫出來 ───────── */
-let LAYOUT={items:[]}, BED=[5.1,3.85], BOWL=[4.85,1.95], TOYS=0, DECOR=false, SEL=null;
+let LAYOUT={items:[]}, BED=[5.1,3.85], BOWL=[4.85,1.95], TREE=null, TOYS=0, DECOR=false, SEL=null;
 function itemArt(x){
   const it=G().ITEMS[x.k]; if(!it) return null;
   if(it.svg) return {svg:it.svg,w:it.w,h:it.h,flip:x.r%2===1};
@@ -106,11 +124,12 @@ function itemPos(x){
 }
 function renderItems(){
   const I=G().ITEMS; let flat='', wall='', furn='';
-  BED=null; BOWL=null; TOYS=0;
+  BED=null; BOWL=null; TREE=null; TOYS=0;
   LAYOUT.items.forEach(x=>{
     const it=I[x.k]; if(!it) return; const a=itemArt(x); if(!a) return;
     const [px,py]=itemPos(x), sel=DECOR?` data-u="${x.u}" class="ditem${SEL===x.u?' sel':''}"`:'';
     if(it.bed && !BED) BED=[x.x,x.y]; if(it.bowl && !BOWL) BOWL=[x.x,x.y]; if(it.toy) TOYS++;
+    if(x.k==='cattree' && !TREE){ const ar=itemArt(x); TREE=[x.x,x.y,ar.h*.8]; }
     if(it.t==='wall'){
       let m=artMarkup(a,px,py,true);
       if(it.couple){ const tf=x.wall==='L'?'matrix(1,-.5,0,1,0,0)':'matrix(1,.5,0,1,0,0)'; m+=`<g transform="translate(${px+.5} ${py+4.5}) ${tf}"><image href="assets/couple.jpg" x="-13" y="-15" width="26" height="30" preserveAspectRatio="xMidYMid slice"/></g>`; }
@@ -193,6 +212,7 @@ class Pet {
     const happy=this.mood==='happy';
     if(this.state==='walk'){ const up=(this.tx-this.x+this.ty-this.y)<0, f=CYC[Math.floor(this.walkPh/(Math.PI/2))%4]; return (up?'wb':'wf')+f; }
     if(this.state==='pose') return happy?'pet':'sit-open';
+    if(this.state==='perch') return 'sit-open';
     if(happy) return 'sit';
     return this.timer>3?'lie-open':'sit-open';
   }
@@ -207,12 +227,15 @@ class Pet {
       if(this.timer<=0){
         const night=timeState.phase==='night', i=pets.indexOf(this);
         if(Math.random()<(night?.5:.16)){ const bx=BED[0]+(i?(i===1?.7:-.7):0), by=BED[1]+.05+(i?.4:0); this.walkTo(bx,by,()=>{ this.state='sleep'; this.timer=rand(10,18); }); }
+        else if(!night && !LOW && Math.random()<.14 && TREE){ const [tx,ty,th]=TREE; if(pets.every(q=>q===this||q.state!=='perch')) this.walkTo(tx+.45,ty+.45,()=>{ this.state='perch'; this.zT=th; this.timer=rand(6,11); this.dir=1; }); }
+        else if(!night && !LOW && Math.random()<.1 && WINS.length){ const [wx,wy]=WINS[Math.floor(Math.random()*WINS.length)]; this.walkTo(wx+.35,wy,()=>{ this.dir=-1; this.pose='lie-open'; this.poseT=rand(6,9); this.timer=this.poseT+.5; }); }
         else if(LOW && Math.random()<.35){ this.walkTo(BOWL[0]-.25,BOWL[1]+.35,()=>{ this.pose='sit-open'; this.poseT=2.5; setTimeout(()=>{ if(!zoomed) toastSoft(this); },400); }); }
         else if(Math.random()<.45){ const L2=LOW?LOW_ACTS:IDLE_ACTS; const [k,tt]=L2[Math.floor(Math.random()*L2.length)]; this.pose=k; this.poseT=tt; if(k==='meow') this.squash.vel=-2.5; this.timer=tt+rand(1,2.5); }
         else { const [x,y]=this.free(); this.walkTo(x,y); }
       }
     } else if(this.state==='sleep'){ this.timer-=dt; if(this.timer<=0 && timeState.phase!=='night') this.wake(); }
-    if(this.z>0 || this.zv!==0){ this.zv-=900*dt; this.z+=this.zv*dt; if(this.z<=0){ this.z=0; this.zv=0; this.squash.vel=RM?0:-4.5; } }
+    else if(this.state==='perch'){ this.z+=(this.zT-this.z)*Math.min(1,dt*5); this.timer-=dt; if(this.timer<=0){ this.state='idle'; this.timer=rand(2,4); this.zv=60; this.squash.vel=-3; } }
+    if(this.state!=='perch' && (this.z>0 || this.zv!==0)){ this.zv-=900*dt; this.z+=this.zv*dt; if(this.z<=0){ this.z=0; this.zv=0; this.squash.vel=RM?0:-4.5; } }
     this.squash.step(dt);
     if(this.moodT>0){ this.moodT-=dt; if(this.moodT<=0) this.mood=null; }
     if(this.poseT>0) this.poseT-=dt;
@@ -300,7 +323,8 @@ $('#backBtn').addEventListener('click',exitZoom);
 const world=$('#world'), svg=$('#room');
 function renderWorld(){
   const z=zoom.v, p=cur||pets[0], [cx,cy]=p?iso(p.x,p.y):[195,262];
-  const s=1+1.45*z, fx=lerp(195,cx,z), fy=lerp(262,cy-26,z), ax=195, ay=lerp(262,212,z);
+  const base=Math.min(1,12/(NX+NY)), c0=iso(NX/2,NY/2), fx0=c0[0], fy0=c0[1]-78*base-(1-base)*40;
+  const s=lerp(base,2.45,z), fx=lerp(fx0,cx,z), fy=lerp(fy0,cy-26,z), ax=195, ay=lerp(262,212,z);
   world.setAttribute('transform',`translate(${ax.toFixed(2)} ${ay.toFixed(2)}) scale(${s.toFixed(4)}) translate(${(-fx).toFixed(2)} ${(-fy).toFixed(2)})`);
   const ui=1-clamp(z,0,1);
   for(const el of [$('#cards'),$('#nav'),$('#playbar')]){ if(!el) continue; el.style.opacity=ui.toFixed(3); el.style.transform=`translateY(${(z*24).toFixed(1)}px)`; el.style.pointerEvents=z>.5?'none':''; }
@@ -326,7 +350,7 @@ svg.addEventListener('pointerdown',e=>{
   if(!zoomed){
     if(p){ p.squash.vel=-2.5; enterZoom(p); return; }
     const w=toWorld(e), [gx,gy]=toGrid(w);
-    if(gx>0&&gx<N&&gy>0&&gy<N&&pets.length&&!AWAY){ const q=pets.reduce((a,b)=>Math.hypot(a.x-gx,a.y-gy)<Math.hypot(b.x-gx,b.y-gy)?a:b); q.wake(); q.walkTo(gx,gy); spawnTapRing(w.x,w.y); }
+    if(gx>0&&gx<NX&&gy>0&&gy<NY&&pets.length&&!AWAY){ const q=pets.reduce((a,b)=>Math.hypot(a.x-gx,a.y-gy)<Math.hypot(b.x-gx,b.y-gy)?a:b); q.wake(); q.walkTo(gx,gy); spawnTapRing(w.x,w.y); }
     return;
   }
   if(p===cur){ svg.setPointerCapture(e.pointerId); rub={x:e.clientX,y:e.clientY,dist:0,last:0}; }
@@ -340,11 +364,11 @@ svg.addEventListener('pointermove',e=>{
       const dx=p.x-drag.p0.x, dz=-(p.y-drag.p0.y);
       const t=drag.o.t+(x.wall==='L'?-dx:dx)/TW, flip=t<0;
       if(flip){ x.wall=x.wall==='L'?'R':'L'; drag.o.t=-drag.o.t; drag.p0=p; x.t=.3; }
-      else x.t=clamp(Math.round(t*4)/4,.3,5.7);
+      else x.t=clamp(Math.round(t*4)/4,.3,(x.wall==='L'?NY:NX)-.3);
       x.z=clamp(Math.round((drag.o.z+dz-(x.wall===drag.wall?0:0))/4)*4,60,175);
     } else {
       const [g0x,g0y]=toGrid(drag.p0), [gx,gy]=toGrid(p);
-      x.x=clamp(Math.round((drag.o.x+gx-g0x)*4)/4,.3,5.7); x.y=clamp(Math.round((drag.o.y+gy-g0y)*4)/4,.3,5.7);
+      x.x=clamp(Math.round((drag.o.x+gx-g0x)*4)/4,.3,NX-.3); x.y=clamp(Math.round((drag.o.y+gy-g0y)*4)/4,.3,NY-.3);
     }
     renderItems(); return;
   }
@@ -447,7 +471,7 @@ window.Room = {
   select(u){ SEL=u; renderItems(); },
   onDecor(f){ onDecor=f; },
   setFestival(d){ renderFest(d); },
-  setRoomArt(src){ const im=$('#roomImg'); if(im && im.getAttribute('href')!==src) im.setAttribute('href',src); },
+  setRoomArt(src,geom){ const im=$('#roomImg'); if(im && im.getAttribute('href')!==src) im.setAttribute('href',src); if(geom && JSON.stringify(geom)!==JSON.stringify(GEOM)){ applyGeom(geom); renderPaper(LAYOUT); renderItems(); pets.forEach(p=>{ p.x=clamp(p.x,WALK.x0,WALK.x1); p.y=clamp(p.y,WALK.y0,WALK.y1); p.tx=p.x; p.ty=p.y; if(p.state==='walk'||p.state==='perch'){ p.state='idle'; p.z=0; } }); } },
   setLocks(l){ LOCKS=l||{}; buildActs(); },
   setLow(v){ LOW=!!v; },
   setAway(v){ AWAY=!!v; if(v) exitZoom(); },
@@ -461,7 +485,8 @@ window.Room = {
   exitZoom(){ exitZoom(); },
   isZoomed(){ return zoomed; },
   manifest(){ return MAN; },
-  toys(){ return TOYS; }
+  toys(){ return TOYS; },
+  _sim(sec,setPhaseTo){ if(setPhaseTo) setPhase(setPhaseTo,true); const out={perch:0,window:0,sleep:0}; for(let i=0;i<sec*30;i++){ pets.forEach(p=>{ p.update(1/30,i/30); if(p.state==='perch'&&p.z>40) out.perch++; if(p.pose==='lie-open'&&p.poseT>0&&p.dir===-1) out.window++; if(p.state==='sleep') out.sleep++; }); } return out; }
 };
 
 window.Spring=Spring;

@@ -80,7 +80,7 @@ function N(p) {
   if (!p) return '';
   if (p === 'h') return (S && S.names && S.names.h) || '苰栯';
   if (p === 'w') return (S && S.names && S.names.w) || '韻雯';
-  if (p === 'fund') return '基金';
+  if (p === 'fund') return (S && S.fundName) || '基金';
   if (p === 'other') return '其他人';
   if (p === 'shared') return '共同';
   if (String(p).indexOf('o:') === 0) return p.slice(2);
@@ -375,7 +375,10 @@ $('#chips').addEventListener('click', async e => {
 $('#delBtn').addEventListener('click', async () => {
   const o = Store.get(F.id); if (!o) return;
   const kids = o.type === 'expense' ? live().filter(r => r.type === 'refund' && r.refundOf === o.id) : [];
-  if (!await confirmBox('刪除這筆？', `${shortDate(o.date)} $${fmt(o.amount)} ${esc(o.note || '')}` + (kids.length ? `<br>連同它的 ${kids.length} 筆退款也會一起刪除。` : '') + '<br>刪除後 5 秒內可以復原。', '刪除', true)) return;
+  const gone = new Set([o.id].concat(kids.map(k => k.id))), L0 = Money.ledger(recs()), L1 = Money.ledger(recs().filter(r => !gone.has(r.id)));
+  const warn = Object.keys(Object.assign({}, L0.debts, L1.debts)).filter(p => (L1.debts[p] || 0) < 0 && (L1.debts[p] || 0) < (L0.debts[p] || 0))
+    .map(p => `刪掉後，<b>${esc(N(p))}</b> 會變成欠基金 $${fmt(-(L1.debts[p] || 0))}（基金已經把這筆還給${esc(N(p))}了）。`).join('<br>');
+  if (!await confirmBox('刪除這筆？', `${shortDate(o.date)} $${fmt(o.amount)} ${esc(o.note || '')}` + (kids.length ? `<br>連同它的 ${kids.length} 筆退款也會一起刪除。` : '') + (warn ? '<br>' + warn : '') + '<br>刪除後 5 秒內可以復原。', '刪除', true)) return;
   Store.remove(o.id); kids.forEach(k => Store.remove(k.id));
   closeCalc(0, true);
   toast(okIcon() + '刪掉了', { undo: () => { Store.restore(o.id); kids.forEach(k => Store.restore(k.id)); } });
@@ -437,8 +440,18 @@ async function save() {
     const o = Store.get(F.id);
     if (o.by !== me && o.owner !== f.owner && (o.owner === o.by || f.owner === o.by)) { f.ownerProposal = f.owner; f.proposedBy = me; f.owner = o.owner; f.big = o.big; proposal = true; }
   }
+  // 補記的日期比上次對帳早：問是不是那次找不到的差額，是的話自動調整校正
+  let adjFix = null;
+  if (!F.id) {
+    const eff = f.type === 'expense' ? (f.payer === 'fund' ? -amt : 0) : f.type === 'income' ? amt : (f.to === 'fund' ? amt : 0);
+    const adj = live().filter(r => r.type === 'adjust').sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt)[0];
+    if (eff && adj && f.date < adj.date && Math.sign(adj.amount) === Math.sign(eff) && Math.abs(eff) <= Math.abs(adj.amount)) {
+      if (await confirmBox('這筆是上次對帳的差額嗎？', `${shortDate(adj.date)} 對帳時記了一筆校正 ${money(adj.amount)}。如果這筆就是那時候找不到的帳，我會把校正改成 ${money(adj.amount - eff)}，郵局應有才不會重複算。`, '是，調整校正')) adjFix = { id: adj.id, old: adj.amount, amount: adj.amount - eff };
+    }
+  }
   const before = Game.balance(recs());
   let d, undo;
+  if (adjFix) { if (adjFix.amount === 0) Store.remove(adjFix.id); else Store.put({ id: adjFix.id, amount: adjFix.amount }); }
   if (F.id) {
     const prev = F.prev; d = Store.put(Object.assign({ id: F.id }, f));
     undo = () => { const p = Object.assign({}, prev); delete p.version; delete p.updatedAt; delete p.updatedBy; Store.put(p); };
@@ -446,7 +459,7 @@ async function save() {
     if (F.newId && !Store.get(F.newId)) f.id = F.newId;
     d = Store.put(f); const wid = F.wishId;
     if (wid) Store.put({ id: wid, done: true, doneRec: d.id, claim: '', doneAt: Date.now() });
-    undo = () => { Store.remove(d.id); if (wid) Store.put({ id: wid, done: false, doneRec: '' }); };
+    undo = () => { Store.remove(d.id); if (wid) Store.put({ id: wid, done: false, doneRec: '' }); if (adjFix) Store.put({ id: adjFix.id, amount: adjFix.old, deleted: false }); };
   }
   const label = F.type === 'income' ? '存款' : F.type === 'refund' ? '退款' : CAT[F.cat].n;
   afterSave((F.id ? '改好了！' : '記好了！') + `${label} $${fmt(amt)}` + (proposal ? `，已請${N(Store.get(F.id).by)}確認歸屬` : ''), before, undo);
@@ -594,6 +607,10 @@ function panelSettings() {
   let h = `<div class="group"><h3>我們</h3>
     <div class="field">${avatar('h')}<span>名字</span><input type="text" data-set="names.h" value="${esc(N('h'))}" maxlength="8"></div>
     <div class="field">${avatar('w')}<span>名字</span><input type="text" data-set="names.w" value="${esc(N('w'))}" maxlength="8"></div></div>
+  <div class="group"><h3>基金</h3>
+    <div class="field"><span>基金的名字<small>例如：結婚基金、成家基金</small></span><input type="text" data-set="fundName" value="${esc(N('fund'))}" maxlength="8"></div>
+    ${(S.funds || []).length ? `<p class="note2" style="padding-top:6px">以前的基金：${(S.funds || []).map(f => `${esc(f.name)}（${f.from}～${f.to}）`).join('、')}</p>` : ''}
+    <button class="btn" data-act2="archive">封存這個基金、開一個新的</button></div>
   <div class="group"><h3>錢</h3>
     <div class="field"><span>每月預算<small>日常共同開銷，之後每個月的預設</small></span><input type="number" inputmode="numeric" data-set="budget" value="${S.budget || ''}"></div>
     <div class="field"><span>${esc(N('h'))} 每月存<small>存款目標</small></span><input type="number" inputmode="numeric" data-set="targets.h" value="${(S.targets || {}).h || ''}"></div>
@@ -614,7 +631,7 @@ function panelSettings() {
   $('#panelBody').innerHTML = h;
   $$('#panelBody [data-set]').forEach(inp => inp.onchange = () => {
     const path = inp.dataset.set.split('.'), v = inp.type === 'number' ? toInt(inp.value) : inp.value.trim();
-    if (inp.type !== 'number' && !v) { inp.value = path[0] === 'pet' ? S.pet.name : N(path[1]); return; }
+    if (inp.type !== 'number' && !v) { inp.value = path[0] === 'pet' ? S.pet.name : path[0] === 'fundName' ? N('fund') : N(path[1]); return; }
     const patch = {};
     if (path.length === 1) patch[path[0]] = v;
     else { patch[path[0]] = Object.assign({}, Store.settings()[path[0]] || {}); patch[path[0]][path[1]] = v; }
@@ -622,7 +639,16 @@ function panelSettings() {
     toast(okIcon() + '改好了');
   });
 }
+async function archiveFund() {
+  const L = Money.ledger(recs());
+  const x = await dialog(`<h3>封存${esc(N('fund'))}</h3><p>以前的紀錄都會留著，明細和統計還看得到。郵局裡的錢（應有 $${fmt(L.bank)}）和大家之間的欠款，會一起帶到新的基金；寵物、金幣、房間都不變。</p><input name="n" placeholder="新基金的名字，例如 買房基金" maxlength="8">${btns(['取消', ''], ['封存並開新的', 'ok', 'primary'])}`);
+  const nm = (x.vals.n || '').trim(); if (x.v !== 'ok' || !nm) return;
+  const s0 = Store.settings(), funds = (s0.funds || []).concat([{ name: N('fund'), from: s0.fundStart || s0.start, to: today() }]);
+  Store.put({ id: 'settings', funds, fundName: nm, fundStart: today() });
+  toast(okIcon() + `「${esc(nm)}」開始了！`); renderPanel();
+}
 async function settingsAction(a, el) {
+  if (a === 'archive') return archiveFund();
   if (a === 'reconcile') return reconcile();
   if (a === 'mail') {
     const on = !el.classList.contains('on'); const m = Object.assign({}, Store.settings().mail || {}); m[me] = on;
@@ -688,7 +714,7 @@ function setCoins(v) {
 }
 function renderCards() {
   const R = recs(), L = Money.ledger(R), rw = Money.runway(R, today(), L.usable), td = today(), day = +td.slice(8), m = ymOf(td);
-  let h = `<button class="card fund" data-card="fund"><h3>基金可用</h3><b class="num">${money(L.usable)}</b><small>郵局應有 $${fmt(L.bank)}${rw ? `<br>還夠用約 ${rw.months >= 10 ? Math.round(rw.months) : rw.months.toFixed(1)} 個月` : ''}</small></button>`;
+  let h = `<button class="card fund" data-card="fund"><h3>${esc(N('fund'))}可用</h3><b class="num">${money(L.usable)}</b><small>郵局應有 $${fmt(L.bank)}${rw ? `<br>還夠用約 ${rw.months >= 10 ? Math.round(rw.months) : rw.months.toFixed(1)} 個月` : ''}</small></button>`;
   const ks = Object.keys(L.debts).sort((a, b) => Math.abs(L.debts[b]) - Math.abs(L.debts[a]));
   h += `<button class="card settle" data-card="settle"><h3>結算</h3>` + (ks.length ? ks.slice(0, 3).map(p => `<div class="row2">${p === 'h' || p === 'w' ? `<img src="${AV[p]}" alt="">` : ''}<span>${L.debts[p] > 0 ? '基金欠' + esc(N(p)) : esc(N(p)) + '欠基金'}</span><b class="num${L.debts[p] < 0 ? ' neg' : ''}">$${fmt(L.debts[p])}</b></div>`).join('') : '<small>都結清了</small>') + `</button>`;
   const wide = [];
@@ -754,7 +780,7 @@ function renderPet() {
   const days = Math.max(1, Math.round((new Date(td) - new Date(P.born || td)) / 864e5) + 1);
   $('#petName').textContent = P.name; $('#petLv').textContent = 'Lv.' + lv;
   $('#petSub').innerHTML = `${esc(Game.labelOf(P.species))}・${P.evo ? esc(Game.EVO[P.evo].n) : stg.n}・陪你們第 ${days} 天<span class="feed">今天 ${esc(N('h'))} 記 ${act.today.h} 次・${esc(N('w'))} ${act.today.w} 次${act.streak > 1 ? `・連續 ${act.streak} 天` : ''}</span>`;
-  $('#intNum').textContent = act.totalDays * 5 + Math.min(50, Math.floor(coins / 20));
+  $('#intNum').textContent = act.totalDays * 5 + Game.playDays() * 5 + Math.min(50, Math.floor(coins / 20));
   const tot = act.today.h + act.today.w, nm = P.name, L = {};
   if (tot < 3) L.pet = `今天兩人再記 ${3 - tot} 次，就能摸摸${nm}`;
   if (tot < 8) L.hug = `今天兩人再記 ${8 - tot} 次，就能抱抱${nm}`;
@@ -901,7 +927,7 @@ function gameTick() {
   if (!roomsOpen().some(r => r.id === ROOM)) ROOM = 'main';
   const d = Store.get('room-' + ROOM), k = ROOM + ':' + (d ? d.version : 0);
   if (!DECOR_ON && k !== roomKey) { roomKey = k; Room.setLayout(Game.layout(ROOM)); }
-  Room.setRoomArt((Game.ROOMS.find(r => r.id === ROOM) || Game.ROOMS[0]).art);
+  Room.setRoomArt((Game.ROOMS.find(r => r.id === ROOM) || Game.ROOMS[0]).art, Game.geomOf(ROOM));
   if (Store.get('ach-streak100') && Game.hasArt('monster') && !Game.pets(S).some(p => p.species === 'monster')) { Game.adopt('monster', '金庫小怪獸', 'gacha'); setTimeout(() => { Room.celebrate(true); toast('👾 金庫小怪獸出現了！牠搬進你們家了', { ms: 4000 }); }, 1200); }
   Game.pets(S).forEach(p => Game.decideEvo(p, recs(), S, today()));
   Room.setPets(petList());
@@ -964,6 +990,11 @@ $('#petMore').addEventListener('click', e => { const b = e.target.closest('[data
 
 /* 零食：有買零食就用掉一份 */
 function onPetAct(id, pid) {
+  if (id === 'hug' || id === 'play' || id === 'walk') {
+    const b = Game.petBuff(id, today());
+    if (b) setTimeout(() => { toast((b.item ? '🎁 ' : heartIcon()) + esc(b.msg), { ms: 3200 }); Room.pulseCoin(); }, id === 'walk' ? 2600 : 900);
+    return;
+  }
   if (id !== 'snack') return;
   const inv = Game.inventory(), sn = ['sn_cookie', 'sn_fish', 'sn_paste'].find(k => (inv[k] || 0) > 0);
   if (!sn) return true;

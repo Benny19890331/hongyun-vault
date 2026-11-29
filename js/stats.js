@@ -19,9 +19,9 @@ function spendRows(recs) {
   });
   return out;
 }
-function inRange(d, R) { return R.kind === 'all' ? true : R.kind === 'year' ? d.slice(0, 4) === R.key : ym(d) === R.key; }
+function inRange(d, R) { return R.kind === 'all' ? (!R.from || d >= R.from) : R.kind === 'year' ? d.slice(0, 4) === R.key : ym(d) === R.key; }
 function prevRange(R) { return R.kind === 'month' ? { kind: 'month', key: ymAdd(R.key, -1) } : R.kind === 'year' ? { kind: 'year', key: String(+R.key - 1) } : null; }
-function rangeLabel(R) { return R.kind === 'all' ? '從開始到現在' : R.kind === 'year' ? R.key + ' 年' : R.key.slice(0, 4) + ' 年 ' + (+R.key.slice(5)) + ' 月'; }
+function rangeLabel(R) { return R.kind === 'all' ? (R.from ? R.name + '開始到現在' : '從開始到現在') : R.kind === 'year' ? R.key + ' 年' : R.key.slice(0, 4) + ' 年 ' + (+R.key.slice(5)) + ' 月'; }
 
 /* 近 3 個完整月的分類平均（建議預算、異常提醒用） */
 function catAvg(recs, month) {
@@ -103,13 +103,14 @@ let TAB = 'fund', RANGE = null;
 function monthsOf(R, recs, start) {
   if (R.kind === 'year') return Array.from({ length: 12 }, (_, i) => R.key + '-' + ('0' + (i + 1)).slice(-2));
   if (R.kind === 'month') { const out = []; for (let i = 5; i >= 0; i--) out.push(ymAdd(R.key, -i)); return out; }
-  const first = [start ? start.slice(0, 7) : null].concat(recs.filter(r => r.kind === 'rec' && !r.deleted).map(r => ym(r.date))).filter(Boolean).sort()[0] || ym(new Date().toISOString());
+  const first = R.from ? R.from.slice(0, 7) : [start ? start.slice(0, 7) : null].concat(recs.filter(r => r.kind === 'rec' && !r.deleted).map(r => ym(r.date))).filter(Boolean).sort()[0] || ym(new Date().toISOString());
   const out = []; let m = first; const now = ym(Money.localDay(Date.now())); while (m <= now && out.length < 60) { out.push(m); m = ymAdd(m, 1); } return out;
 }
 function render(el, o) {
   const { recs, S, me, other, CAT, N, today } = o;
   if (!RANGE) RANGE = { kind: 'month', key: ym(today) };
-  const R = RANGE, P = prevRange(R), rows = spendRows(recs), months = monthsOf(R, recs, S.start), C = COL();
+  if (RANGE.kind === 'all') { RANGE.from = S.fundStart || ''; RANGE.name = S.fundName || '基金'; }
+  const R = RANGE, P = prevRange(R), rows = spendRows(recs), months = monthsOf(R, recs, S.fundStart || S.start), C = COL();
   let h = `<div class="vhead"><div class="mbar">${R.kind !== 'all' ? '<button class="rbtn" data-rg="prev" aria-label="上一期"><svg viewBox="0 0 24 24" fill="none" stroke="#8E7A6B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' : ''}<h2>${rangeLabel(R)}</h2>${R.kind !== 'all' ? '<button class="rbtn" data-rg="next" aria-label="下一期"><svg viewBox="0 0 24 24" fill="none" stroke="#8E7A6B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' : ''}</div>
     <div class="filters">${[['month', '月'], ['year', '年'], ['all', '從開始到現在']].map(([k, n]) => `<button class="fchip${R.kind === k ? ' on' : ''}" data-rk="${k}">${n}</button>`).join('')}</div>
     <div class="seg2">${[['fund', '基金'], ['mine', '我的'], ['all', '總覽'], ['feed', '動態']].map(([k, n]) => `<button class="${TAB === k ? 'on' : ''}" data-tab="${k}">${n}</button>`).join('')}</div></div>`;

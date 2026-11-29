@@ -104,10 +104,12 @@ var Game = (function () {
   }
 
   /* ───────── 房間 ───────── */
+  var GEOM0 = { w: 1244, h: 1240, back: [620, 612], right: [1209, 917], left: [31, 917], nx: 6, ny: 6, wins: [[.45, 3]] };
   var ROOMS = [
     { id: 'main', n: '客廳兼臥室', need: 0, art: 'assets/room/room.png' },
     { id: 'kitchen', n: '廚房', need: 100000, art: 'assets/room/kitchen.png' },
-    { id: 'balcony', n: '陽台', need: 200000, art: 'assets/room/balcony.png' }
+    { id: 'balcony', n: '陽台', need: 200000, art: 'assets/room/balcony.png' },
+    { id: 'big', n: '大客廳', need: 300000, art: 'assets/room/big.png', geom: { w: 1474, h: 1051, back: [834, 402], right: [1446, 694], left: [27, 748], nx: 6.2, ny: 8.2, wins: [[.45, 2.4], [.45, 5.9]] } }
   ];
   // 預設佈置：x,y 是房間地板座標（0~6），wall 的 t 是牆上位置、z 是高度
   var DEFAULT_LAYOUT = {
@@ -120,7 +122,12 @@ var Game = (function () {
     kitchen: [{ k: 'sink', x: 1.4, y: .5 }, { k: 'fridge', x: 3.2, y: .45 }, { k: 'stove', x: .55, y: 2.1 }, { k: 'diningtable', x: 3.6, y: 3.4 },
       { k: 'chair', x: 4.6, y: 3.6 }, { k: 'petmat', x: 4.8, y: 1.6 }, { k: 'mugrack', wall: 'R', t: 4.6, z: 120 }],
     balcony: [{ k: 'plantshelf', x: 1.2, y: .5 }, { k: 'lemontree', x: .6, y: 4.4 }, { k: 'bistro', x: 3.6, y: 3 }, { k: 'tent', x: 4.7, y: 4.4 },
-      { k: 'bowl', x: 4.6, y: 1.6 }, { k: 'starlights', wall: 'R', t: 3, z: 150 }]
+      { k: 'bowl', x: 4.6, y: 1.6 }, { k: 'starlights', wall: 'R', t: 3, z: 150 }],
+    big: [
+      { k: 'lamp', x: .55, y: .55 }, { k: 'bookshelf', x: 3.3, y: .45 }, { k: 'cattree', x: 5.4, y: .6 }, { k: 'sidetable', x: .7, y: 3.6 },
+      { k: 'sofa', x: .7, y: 4.8 }, { k: 'monstera', x: .55, y: 7.6 }, { k: 'rug', x: 3.4, y: 4.6 }, { k: 'catbed', x: 5.2, y: 6.4 },
+      { k: 'bowl', x: 5.2, y: 2.2 }, { k: 'yarn', x: 2.7, y: 6.8 },
+      { k: 'frame', wall: 'R', t: 1.5, z: 118 }, { k: 'bunting', wall: 'R', t: 3.2, z: 158 }, { k: 'clock', wall: 'R', t: 5.2, z: 132 }]
   };
   function layout(room) {
     var d = Store.get('room-' + room);
@@ -129,6 +136,7 @@ var Game = (function () {
   }
   function saveLayout(room, l) { Store.put({ id: 'room-' + room, kind: 'room', items: l.items, wallp: l.wallp || '', floorp: l.floorp || '' }); }
   var OPEN = ['main'];
+  function geomOf(id) { var r = ROOMS.filter(function (x) { return x.id === id; })[0]; return (r && r.geom) || GEOM0; }
   function roomsOpen(saved) { var l = ROOMS.filter(function (r) { return saved >= r.need; }); OPEN = l.map(function (r) { return r.id; }); return l; }
 
   /* ───────── 事件與金幣 ───────── */
@@ -138,13 +146,26 @@ var Game = (function () {
   }
   var ZERO_COINS = 15;
   function balance(recs) {
-    var c = Money.coins(recs).total;
+    var mc = Money.coins(recs), c = mc.total;
     evs().forEach(function (e) {
       if (e.t === 'zero') { if (zeroValid(e, recs)) c += ZERO_COINS; }
+      else if (e.t === 'hug') c += Math.round((mc.byDay[e.date] || 0) * .2);   // 抱抱：當天記帳的金幣 ×1.2
       else c += +e.coins || 0;
     });
     return c;
   }
+  var WALK_FINDS = ['sn_cookie', 'sn_fish', 'sn_cookie', 'succulent', 'candle', 'flowers', 'yarn', 'pillow'];
+  /* 寵物互動的加成：每天各一次 */
+  function petBuff(id, date) {
+    if (id === 'hug') return addEv('hug-' + date, { t: 'hug', date: date, coins: 0 }) ? { msg: '抱抱加成：今天記帳拿到的金幣 ×1.2' } : null;
+    if (id === 'play') return addEv('play-' + date, { t: 'play', date: date, coins: 0 }) ? { msg: '一起玩：今天的親密度加倍' } : null;
+    if (id === 'walk') {
+      var k = WALK_FINDS[hash(date + 'walk') % WALK_FINDS.length];
+      return addEv('walk-' + date, { t: 'gift', item: k, why: '放風撿到', coins: 0 }) ? { msg: '放風的時候撿到了「' + ITEMS[k].n + '」！', item: k } : null;
+    }
+    return null;
+  }
+  function playDays() { return evs().filter(function (e) { return e.t === 'play'; }).length; }
   function inventory() {
     var inv = {};
     var add = function (k, n) { if (k && ITEMS[k]) inv[k] = (inv[k] || 0) + n; };
@@ -504,9 +525,9 @@ var Game = (function () {
   }
 
   return {
-    ITEMS: ITEMS, SHOP_TABS: SHOP_TABS, shopTab: shopTab, ROOMS: ROOMS, roomsOpen: roomsOpen, layout: layout, saveLayout: saveLayout,
+    ITEMS: ITEMS, SHOP_TABS: SHOP_TABS, geomOf: geomOf, shopTab: shopTab, ROOMS: ROOMS, roomsOpen: roomsOpen, layout: layout, saveLayout: saveLayout,
     balance: balance, inventory: inventory, placedCount: placedCount, owns: owns, buy: buy, tickets: tickets, addEv: addEv,
-    tasks: tasks, claim: claim, checkAch: checkAch, badges: badges, zeroState: zeroState, zeroCheckin: zeroCheckin, ZERO_COINS: ZERO_COINS,
+    tasks: tasks, claim: claim, petBuff: petBuff, playDays: playDays, checkAch: checkAch, badges: badges, zeroState: zeroState, zeroCheckin: zeroCheckin, ZERO_COINS: ZERO_COINS,
     SPECIES: SPECIES, RARE: RARE, future: future, rareReady: rareReady, hasArt: HAS_ART, pets: pets, activePets: activePets, savePet: savePet, adopt: adopt, adoptSlots: adoptSlots,
     stage: stage, ageDays: ageDays, EVO: EVO, decideEvo: decideEvo, GACHA_COST: GACHA_COST, ODDS: ODDS, gacha: gacha, labelOf: labelOf,
     festival: festival, awayState: awayState, diary: diary, CATNAME: CATNAME, SVGS: SVGS, wearSvg: wearSvg, itemIcon: itemIcon,
