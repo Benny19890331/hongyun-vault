@@ -225,9 +225,9 @@ class Pet {
     const list=slots.length?slots:[$('#furn')];
     list.forEach(sl=>{
       const L=document.createElementNS(SVGNS,'g'); L.classList.add('petL'); L.dataset.pid=this.id; L.style.visibility='hidden';
-      L.innerHTML=`<g class="pet" style="cursor:pointer"><ellipse class="sh" rx="13" ry="4.4" fill="#6B4E3A" opacity=".24"/><g class="body"><image class="img"/><g class="wear"></g></g><g class="zzz" opacity="0" fill="#8E7A6B" font-weight="800" font-family="ui-rounded, sans-serif"><text x="14" y="-40" font-size="9">z</text><text x="21" y="-48" font-size="12">Z</text></g></g>`;
+      L.innerHTML=`<g class="pet" style="cursor:pointer"><ellipse class="sh" rx="13" ry="4.4" fill="#6B4E3A" opacity=".24"/><g class="body"><g class="flip"><svg class="img" overflow="hidden" preserveAspectRatio="none"><image class="aimg"/></svg></g><g class="wear"></g></g><g class="zzz" opacity="0" fill="#8E7A6B" font-weight="800" font-family="ui-rounded, sans-serif"><text x="14" y="-40" font-size="9">z</text><text x="21" y="-48" font-size="12">Z</text></g></g>`;
       sl.appendChild(L);
-      this.copies.push({L, g:L.firstChild, body:L.querySelector('.body'), img:L.querySelector('.img'), wg:L.querySelector('.wear'), zzz:L.querySelector('.zzz'), sh:L.querySelector('.sh')});
+      this.copies.push({L, g:L.firstChild, body:L.querySelector('.body'), img:L.querySelector('.img'), aimg:L.querySelector('.aimg'), flip:L.querySelector('.flip'), wg:L.querySelector('.wear'), zzz:L.querySelector('.zzz'), sh:L.querySelector('.sh')});
     });
     this.a=Math.min(this.a,this.copies.length-1);
     const k=this.cur; this.cur=''; if(k) this.setImg(k);
@@ -244,15 +244,22 @@ class Pet {
     n.L.style.visibility=''; o.L.style.visibility='hidden'; this.a=i;
   }
   remove(){ this.copies.forEach(c=>c.L.remove()); this.copies=[]; }
-  preload(){ Object.keys(MAN).forEach(k=>{ if(k.indexOf(this.sp+'/')===0){ const im=new Image(); im.src='assets/sprites/'+MAN[k].a; } }); }
-  file(k){ let e=MAN[this.sp+'/'+POSE_KEY(this.sp,k)]; if(!e && (k==='wf3'||k==='wb3')) e=MAN[this.sp+'/'+(k==='wf3'?'walk2-open':'walk2-back')]; if(!e) return null; const back=k[0]==='w'&&k[1]==='b'; return {href:'assets/sprites/'+(back&&e.m?e.m:e.a), w:e.w, h:e.h}; }
+  preload(){ const at=MAN[this.sp+'/_atlas']; if(at){ const im=new Image(); im.src='assets/sprites/'+at.a; return; } Object.keys(MAN).forEach(k=>{ if(k.indexOf(this.sp+'/')===0){ const im=new Image(); im.src='assets/sprites/'+MAN[k].a; } }); }
+  file(k){ let e=MAN[this.sp+'/'+POSE_KEY(this.sp,k)]; if(!e && (k==='wf3'||k==='wb3')) e=MAN[this.sp+'/'+(k==='wf3'?'walk2-open':'walk2-back')]; if(!e) return null; const back=k[0]==='w'&&k[1]==='b'; return { e, w:e.w, h:e.h, flip:!!(back&&e.m) }; }
   setImg(k){
     if(k===this.cur) return; const f=this.file(k)||this.file('sit-open'); if(!f) return; this.cur=k;
     const pk=PK*this.scale, w=f.w*pk, h=f.h*pk;
     const ws=[this.evoWear,this.wear].filter((v,i,a)=>v&&a.indexOf(v)===i), wear=NO_WEAR[k] ? '' : ws.map(x=>G().wearSvg(x,w,h)).join('');
-    // 每一份都換同一張圖（看不到的那幾份也先載好，切換位置時才不會空白）
-    this.copies.forEach(c=>{ c.img.setAttribute('href',f.href); c.img.setAttribute('width',w.toFixed(1)); c.img.setAttribute('height',h.toFixed(1));
-      c.img.setAttribute('x',(-w/2).toFixed(1)); c.img.setAttribute('y',(-h+1).toFixed(1)); if(c.wg.innerHTML!==wear) c.wg.innerHTML=wear; });
+    // 所有動作都在同一張大圖（atlas）上：換動作只移動顯示的範圍，不換圖片（iPhone 換圖片要重新解碼，會閃）
+    const at=MAN[this.sp+'/_atlas'], r=at&&f.e.r ? f.e.r : [0,0,f.w,f.h];
+    const href='assets/sprites/'+(at&&f.e.r ? at.a : f.e.a), AW=at&&f.e.r ? at.w : f.w, AH=at&&f.e.r ? at.h : f.h;
+    const vb=r.join(' '), fl=f.flip?'scale(-1 1)':'';
+    this.copies.forEach(c=>{
+      if(c.aimg.getAttribute('href')!==href){ c.aimg.setAttribute('href',href); c.aimg.setAttribute('width',AW); c.aimg.setAttribute('height',AH); }
+      c.img.setAttribute('viewBox',vb); c.img.setAttribute('width',w.toFixed(1)); c.img.setAttribute('height',h.toFixed(1));
+      c.img.setAttribute('x',(-w/2).toFixed(1)); c.img.setAttribute('y',(-h+1).toFixed(1));
+      if((c.flip.getAttribute('transform')||'')!==fl) c.flip.setAttribute('transform',fl);
+      if(c.wg.innerHTML!==wear) c.wg.innerHTML=wear; });
   }
   walkTo(x,y,then){ this.tx=clamp(x,WALK.x0,WALK.x1); this.ty=clamp(y,WALK.y0,WALK.y1); this.state='walk'; this.afterArrive=then||null; this.poseT=0; this.pending=null; }
   moodSet(m,s){ this.mood=m; this.moodT=s; }

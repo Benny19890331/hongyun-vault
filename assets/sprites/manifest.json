@@ -242,7 +242,13 @@
    300
   ],
   "a": "cat/stand-front.png",
-  "m": "cat/stand-front-m.png"
+  "m": "cat/stand-front-m.png",
+  "r": [
+   0,
+   306,
+   281,
+   300
+  ]
  },
  "cat/walk1-front": {
   "w": 296,
@@ -252,7 +258,13 @@
    294
   ],
   "a": "cat/walk1-front.png",
-  "m": "cat/walk1-front-m.png"
+  "m": "cat/walk1-front-m.png",
+  "r": [
+   1375,
+   306,
+   296,
+   294
+  ]
  },
  "cat/walk2-front": {
   "w": 294,
@@ -262,7 +274,13 @@
    302
   ],
   "a": "cat/walk2-front.png",
-  "m": "cat/walk2-front-m.png"
+  "m": "cat/walk2-front-m.png",
+  "r": [
+   280,
+   0,
+   294,
+   302
+  ]
  },
  "cat/sit-front": {
   "w": 270,
@@ -272,7 +290,13 @@
    300
   ],
   "a": "cat/sit-front.png",
-  "m": "cat/sit-front-m.png"
+  "m": "cat/sit-front-m.png",
+  "r": [
+   1412,
+   0,
+   270,
+   300
+  ]
  },
  "cat/lie-front": {
   "w": 311,
@@ -282,7 +306,13 @@
    220
   ],
   "a": "cat/lie-front.png",
-  "m": "cat/lie-front-m.png"
+  "m": "cat/lie-front-m.png",
+  "r": [
+   844,
+   903,
+   311,
+   220
+  ]
  },
  "cat/sleep-front": {
   "w": 282,
@@ -292,7 +322,13 @@
    223
   ],
   "a": "cat/sleep-front.png",
-  "m": "cat/sleep-front-m.png"
+  "m": "cat/sleep-front-m.png",
+  "r": [
+   560,
+   903,
+   282,
+   223
+  ]
  },
  "cat/stand-back": {
   "w": 244,
@@ -302,7 +338,13 @@
    264
   ],
   "a": "cat/stand-back.png",
-  "m": "cat/stand-back-m.png"
+  "m": "cat/stand-back-m.png",
+  "r": [
+   0,
+   903,
+   244,
+   264
+  ]
  },
  "cat/walk1-back": {
   "w": 246,
@@ -312,7 +354,13 @@
    265
   ],
   "a": "cat/walk1-back.png",
-  "m": "cat/walk1-back-m.png"
+  "m": "cat/walk1-back-m.png",
+  "r": [
+   1370,
+   608,
+   246,
+   265
+  ]
  },
  "cat/walk2-back": {
   "w": 268,
@@ -322,7 +370,13 @@
    268
   ],
   "a": "cat/walk2-back.png",
-  "m": "cat/walk2-back-m.png"
+  "m": "cat/walk2-back-m.png",
+  "r": [
+   1100,
+   608,
+   268,
+   268
+  ]
  },
  "cat/pet-back": {
   "w": 256,
@@ -332,7 +386,13 @@
    300
   ],
   "a": "cat/pet-back.png",
-  "m": "cat/pet-back-m.png"
+  "m": "cat/pet-back-m.png",
+  "r": [
+   1154,
+   0,
+   256,
+   300
+  ]
  },
  "cat/eat-back": {
   "w": 268,
@@ -342,7 +402,13 @@
    299
   ],
   "a": "cat/eat-back.png",
-  "m": "cat/eat-back-m.png"
+  "m": "cat/eat-back-m.png",
+  "r": [
+   516,
+   306,
+   268,
+   299
+  ]
  },
  "cat/hug-back": {
   "w": 288,
@@ -352,7 +418,13 @@
    300
   ],
   "a": "cat/hug-back.png",
-  "m": "cat/hug-back-m.png"
+  "m": "cat/hug-back-m.png",
+  "r": [
+   864,
+   0,
+   288,
+   300
+  ]
  },
  "abyssinian/stand-front": {
   "w": 268,
@@ -362,7 +434,13 @@
    286
   ],
   "a": "abyssinian/stand-front.png",
-  "m": "abyssinian/stand-front-m.png"
+  "m": "abyssinian/stand-front-m.png",
+  "r": [
+   1657,
+   612,
+   268,
+   286
+  ]
  },
  "abyssinian/walk1-front": {
   "w": 286,
@@ -372,7 +450,13 @@
    284
   ],
   "a": "abyssinian/walk1-front.png",
-  "m": "abyssinian/walk1-front-m.png"
+  "m": "abyssinian/walk1-front-m.png",
+  "r": [
+   0,
+   903,
+   286,
+   284
+  ]
  },
  "abyssinian/walk2-front": {
   "w": 295,
@@ -382,7 +466,13 @@
    292
   ],
   "a": "abyssinian/walk2-front.png",
-  "m": "abyssinian/walk2-front-m.png"
+  "m": "abyssinian/walk2-front-m.png",
+  "r": [
+   1166,
+   314,
+   295,
+   292
+  ]
  },
  "abyssinian/sit-front": {
   "w": 243,
@@ -392,7 +482,13 @@
    300
   ],
   "a": "abyssinian/sit-front.png",
-  "m": "abyssinian/sit-front-m.png"
+  "m": "abyssinian/sit-front-m.png",
+  "r": [
+   1134,
+   0,
+   243,
+   300
+  ]
  },
  "abyssinian/lie-front": {
   "w": 296,
@@ -402,7 +498,13 @@
    221
   ],
   "a": "abyssinian/lie-front.png",
-  "m": "abyssinian/lie-front-m.png"
+  "m": "abyssinian/lie-front-m.png",
+  "r": [
+   602,
+   1189,
+   296,
+   221
+  ]
  },
  "abyssinian/sleep-front": {
   "w": 277,
@@ -412,7 +514,13 @@
    209
   ],
   "a": "abyssinian/sleep-front.png",
-  "m": "abyssinian/sleep-front-m.png"
+  "m": "abyssinian/sleep-front-m.png",
+  "r": [
+   900,
+   1189,
+   277,
+   209
+  ]
  },
  "abyssinian/stand-back": {
   "w": 246,
@@ -422,7 +530,13 @@
    273
   ],
   "a": "abyssinian/stand-back.png",
-  "m": "abyssinian/stand-back-m.png"
+  "m": "abyssinian/stand-back-m.png",
+  "r": [
+   1337,
+   903,
+   246,
+   273
+  ]
  },
  "abyssinian/walk1-back": {
   "w": 262,
@@ -432,7 +546,13 @@
    277
   ],
   "a": "abyssinian/walk1-back.png",
-  "m": "abyssinian/walk1-back-m.png"
+  "m": "abyssinian/walk1-back-m.png",
+  "r": [
+   1073,
+   903,
+   262,
+   277
+  ]
  },
  "abyssinian/walk2-back": {
   "w": 264,
@@ -442,7 +562,13 @@
    269
   ],
   "a": "abyssinian/walk2-back.png",
-  "m": "abyssinian/walk2-back-m.png"
+  "m": "abyssinian/walk2-back-m.png",
+  "r": [
+   1585,
+   903,
+   264,
+   269
+  ]
  },
  "abyssinian/pet-back": {
   "w": 225,
@@ -452,7 +578,13 @@
    300
   ],
   "a": "abyssinian/pet-back.png",
-  "m": "abyssinian/pet-back-m.png"
+  "m": "abyssinian/pet-back-m.png",
+  "r": [
+   907,
+   0,
+   225,
+   300
+  ]
  },
  "abyssinian/eat-back": {
   "w": 229,
@@ -462,7 +594,13 @@
    291
   ],
   "a": "abyssinian/eat-back.png",
-  "m": "abyssinian/eat-back-m.png"
+  "m": "abyssinian/eat-back-m.png",
+  "r": [
+   1463,
+   314,
+   229,
+   291
+  ]
  },
  "abyssinian/hug-back": {
   "w": 247,
@@ -472,7 +610,13 @@
    294
   ],
   "a": "abyssinian/hug-back.png",
-  "m": "abyssinian/hug-back-m.png"
+  "m": "abyssinian/hug-back-m.png",
+  "r": [
+   917,
+   314,
+   247,
+   294
+  ]
  },
  "shiba/stand-front": {
   "w": 248,
@@ -482,7 +626,13 @@
    286
   ],
   "a": "shiba/stand-front.png",
-  "m": "shiba/stand-front-m.png"
+  "m": "shiba/stand-front-m.png",
+  "r": [
+   1386,
+   302,
+   248,
+   286
+  ]
  },
  "shiba/walk1-front": {
   "w": 276,
@@ -492,7 +642,13 @@
    286
   ],
   "a": "shiba/walk1-front.png",
-  "m": "shiba/walk1-front-m.png"
+  "m": "shiba/walk1-front-m.png",
+  "r": [
+   1636,
+   302,
+   276,
+   286
+  ]
  },
  "shiba/walk2-front": {
   "w": 281,
@@ -502,7 +658,13 @@
    289
   ],
   "a": "shiba/walk2-front.png",
-  "m": "shiba/walk2-front-m.png"
+  "m": "shiba/walk2-front-m.png",
+  "r": [
+   808,
+   302,
+   281,
+   289
+  ]
  },
  "shiba/sit-front": {
   "w": 241,
@@ -512,7 +674,13 @@
    300
   ],
   "a": "shiba/sit-front.png",
-  "m": "shiba/sit-front-m.png"
+  "m": "shiba/sit-front-m.png",
+  "r": [
+   242,
+   0,
+   241,
+   300
+  ]
  },
  "shiba/lie-front": {
   "w": 294,
@@ -522,7 +690,13 @@
    227
   ],
   "a": "shiba/lie-front.png",
-  "m": "shiba/lie-front-m.png"
+  "m": "shiba/lie-front-m.png",
+  "r": [
+   312,
+   887,
+   294,
+   227
+  ]
  },
  "shiba/sleep-front": {
   "w": 279,
@@ -532,7 +706,13 @@
    225
   ],
   "a": "shiba/sleep-front.png",
-  "m": "shiba/sleep-front-m.png"
+  "m": "shiba/sleep-front-m.png",
+  "r": [
+   916,
+   887,
+   279,
+   225
+  ]
  },
  "shiba/stand-back": {
   "w": 227,
@@ -542,7 +722,13 @@
    270
   ],
   "a": "shiba/stand-back.png",
-  "m": "shiba/stand-back-m.png"
+  "m": "shiba/stand-back-m.png",
+  "r": [
+   1346,
+   599,
+   227,
+   270
+  ]
  },
  "shiba/walk1-back": {
   "w": 225,
@@ -552,7 +738,13 @@
    279
   ],
   "a": "shiba/walk1-back.png",
-  "m": "shiba/walk1-back-m.png"
+  "m": "shiba/walk1-back-m.png",
+  "r": [
+   599,
+   599,
+   225,
+   279
+  ]
  },
  "shiba/walk2-back": {
   "w": 240,
@@ -562,7 +754,13 @@
    270
   ],
   "a": "shiba/walk2-back.png",
-  "m": "shiba/walk2-back-m.png"
+  "m": "shiba/walk2-back-m.png",
+  "r": [
+   1575,
+   599,
+   240,
+   270
+  ]
  },
  "shiba/pet-back": {
   "w": 240,
@@ -572,7 +770,13 @@
    300
   ],
   "a": "shiba/pet-back.png",
-  "m": "shiba/pet-back-m.png"
+  "m": "shiba/pet-back-m.png",
+  "r": [
+   0,
+   0,
+   240,
+   300
+  ]
  },
  "shiba/eat-back": {
   "w": 245,
@@ -582,7 +786,13 @@
    295
   ],
   "a": "shiba/eat-back.png",
-  "m": "shiba/eat-back-m.png"
+  "m": "shiba/eat-back-m.png",
+  "r": [
+   0,
+   302,
+   245,
+   295
+  ]
  },
  "shiba/hug-back": {
   "w": 261,
@@ -592,7 +802,13 @@
    299
   ],
   "a": "shiba/hug-back.png",
-  "m": "shiba/hug-back-m.png"
+  "m": "shiba/hug-back-m.png",
+  "r": [
+   979,
+   0,
+   261,
+   299
+  ]
  },
  "hamster/stand-front": {
   "w": 189,
@@ -602,7 +818,13 @@
    145
   ],
   "a": "hamster/stand-front.png",
-  "m": "hamster/stand-front-m.png"
+  "m": "hamster/stand-front-m.png",
+  "r": [
+   1621,
+   182,
+   189,
+   145
+  ]
  },
  "hamster/walk1-front": {
   "w": 184,
@@ -612,7 +834,13 @@
    151
   ],
   "a": "hamster/walk1-front.png",
-  "m": "hamster/walk1-front-m.png"
+  "m": "hamster/walk1-front-m.png",
+  "r": [
+   706,
+   182,
+   184,
+   151
+  ]
  },
  "hamster/walk2-front": {
   "w": 187,
@@ -622,7 +850,13 @@
    153
   ],
   "a": "hamster/walk2-front.png",
-  "m": "hamster/walk2-front-m.png"
+  "m": "hamster/walk2-front-m.png",
+  "r": [
+   517,
+   182,
+   187,
+   153
+  ]
  },
  "hamster/sit-front": {
   "w": 147,
@@ -632,7 +866,13 @@
    180
   ],
   "a": "hamster/sit-front.png",
-  "m": "hamster/sit-front-m.png"
+  "m": "hamster/sit-front-m.png",
+  "r": [
+   152,
+   0,
+   147,
+   180
+  ]
  },
  "hamster/lie-front": {
   "w": 189,
@@ -642,7 +882,13 @@
    128
   ],
   "a": "hamster/lie-front.png",
-  "m": "hamster/lie-front-m.png"
+  "m": "hamster/lie-front-m.png",
+  "r": [
+   373,
+   341,
+   189,
+   128
+  ]
  },
  "hamster/sleep-front": {
   "w": 163,
@@ -652,7 +898,13 @@
    147
   ],
   "a": "hamster/sleep-front.png",
-  "m": "hamster/sleep-front-m.png"
+  "m": "hamster/sleep-front-m.png",
+  "r": [
+   1456,
+   182,
+   163,
+   147
+  ]
  },
  "hamster/stand-back": {
   "w": 156,
@@ -662,7 +914,13 @@
    166
   ],
   "a": "hamster/stand-back.png",
-  "m": "hamster/stand-back-m.png"
+  "m": "hamster/stand-back-m.png",
+  "r": [
+   1417,
+   0,
+   156,
+   166
+  ]
  },
  "hamster/walk1-back": {
   "w": 161,
@@ -672,7 +930,13 @@
    172
   ],
   "a": "hamster/walk1-back.png",
-  "m": "hamster/walk1-back-m.png"
+  "m": "hamster/walk1-back-m.png",
+  "r": [
+   924,
+   0,
+   161,
+   172
+  ]
  },
  "hamster/walk2-back": {
   "w": 173,
@@ -682,7 +946,13 @@
    165
   ],
   "a": "hamster/walk2-back.png",
-  "m": "hamster/walk2-back-m.png"
+  "m": "hamster/walk2-back-m.png",
+  "r": [
+   1575,
+   0,
+   173,
+   165
+  ]
  },
  "hamster/pet-back": {
   "w": 150,
@@ -692,7 +962,13 @@
    180
   ],
   "a": "hamster/pet-back.png",
-  "m": "hamster/pet-back-m.png"
+  "m": "hamster/pet-back-m.png",
+  "r": [
+   0,
+   0,
+   150,
+   180
+  ]
  },
  "hamster/eat-back": {
   "w": 165,
@@ -702,7 +978,13 @@
    173
   ],
   "a": "hamster/eat-back.png",
-  "m": "hamster/eat-back-m.png"
+  "m": "hamster/eat-back-m.png",
+  "r": [
+   757,
+   0,
+   165,
+   173
+  ]
  },
  "hamster/hug-back": {
   "w": 164,
@@ -712,7 +994,13 @@
    179
   ],
   "a": "hamster/hug-back.png",
-  "m": "hamster/hug-back-m.png"
+  "m": "hamster/hug-back-m.png",
+  "r": [
+   591,
+   0,
+   164,
+   179
+  ]
  },
  "cockatiel/stand-front": {
   "w": 206,
@@ -722,7 +1010,13 @@
    204
   ],
   "a": "cockatiel/stand-front.png",
-  "m": "cockatiel/stand-front-m.png"
+  "m": "cockatiel/stand-front-m.png",
+  "r": [
+   0,
+   461,
+   206,
+   204
+  ]
  },
  "cockatiel/walk1-front": {
   "w": 202,
@@ -732,7 +1026,13 @@
    190
   ],
   "a": "cockatiel/walk1-front.png",
-  "m": "cockatiel/walk1-front-m.png"
+  "m": "cockatiel/walk1-front-m.png",
+  "r": [
+   1033,
+   461,
+   202,
+   190
+  ]
  },
  "cockatiel/walk2-front": {
   "w": 201,
@@ -742,7 +1042,13 @@
    206
   ],
   "a": "cockatiel/walk2-front.png",
-  "m": "cockatiel/walk2-front-m.png"
+  "m": "cockatiel/walk2-front-m.png",
+  "r": [
+   1569,
+   234,
+   201,
+   206
+  ]
  },
  "cockatiel/sit-front": {
   "w": 196,
@@ -752,7 +1058,13 @@
    225
   ],
   "a": "cockatiel/sit-front.png",
-  "m": "cockatiel/sit-front-m.png"
+  "m": "cockatiel/sit-front-m.png",
+  "r": [
+   1339,
+   0,
+   196,
+   225
+  ]
  },
  "cockatiel/lie-front": {
   "w": 213,
@@ -762,7 +1074,13 @@
    192
   ],
   "a": "cockatiel/lie-front.png",
-  "m": "cockatiel/lie-front-m.png"
+  "m": "cockatiel/lie-front-m.png",
+  "r": [
+   623,
+   461,
+   213,
+   192
+  ]
  },
  "cockatiel/sleep-front": {
   "w": 190,
@@ -772,7 +1090,13 @@
    181
   ],
   "a": "cockatiel/sleep-front.png",
-  "m": "cockatiel/sleep-front-m.png"
+  "m": "cockatiel/sleep-front-m.png",
+  "r": [
+   1237,
+   461,
+   190,
+   181
+  ]
  },
  "cockatiel/stand-back": {
   "w": 200,
@@ -782,7 +1106,13 @@
    219
   ],
   "a": "cockatiel/stand-back.png",
-  "m": "cockatiel/stand-back-m.png"
+  "m": "cockatiel/stand-back-m.png",
+  "r": [
+   382,
+   234,
+   200,
+   219
+  ]
  },
  "cockatiel/walk1-back": {
   "w": 185,
@@ -792,7 +1122,13 @@
    211
   ],
   "a": "cockatiel/walk1-back.png",
-  "m": "cockatiel/walk1-back-m.png"
+  "m": "cockatiel/walk1-back-m.png",
+  "r": [
+   782,
+   234,
+   185,
+   211
+  ]
  },
  "cockatiel/walk2-back": {
   "w": 196,
@@ -802,7 +1138,13 @@
    214
   ],
   "a": "cockatiel/walk2-back.png",
-  "m": "cockatiel/walk2-back-m.png"
+  "m": "cockatiel/walk2-back-m.png",
+  "r": [
+   584,
+   234,
+   196,
+   214
+  ]
  },
  "cockatiel/pet-back": {
   "w": 181,
@@ -812,7 +1154,13 @@
    225
   ],
   "a": "cockatiel/pet-back.png",
-  "m": "cockatiel/pet-back-m.png"
+  "m": "cockatiel/pet-back-m.png",
+  "r": [
+   1156,
+   0,
+   181,
+   225
+  ]
  },
  "cockatiel/eat-back": {
   "w": 184,
@@ -822,7 +1170,13 @@
    219
   ],
   "a": "cockatiel/eat-back.png",
-  "m": "cockatiel/eat-back-m.png"
+  "m": "cockatiel/eat-back-m.png",
+  "r": [
+   196,
+   234,
+   184,
+   219
+  ]
  },
  "cockatiel/hug-back": {
   "w": 225,
@@ -832,7 +1186,13 @@
    225
   ],
   "a": "cockatiel/hug-back.png",
-  "m": "cockatiel/hug-back-m.png"
+  "m": "cockatiel/hug-back-m.png",
+  "r": [
+   929,
+   0,
+   225,
+   225
+  ]
  },
  "munchkin-cream/stand-front": {
   "w": 264,
@@ -842,7 +1202,13 @@
    246
   ],
   "a": "munchkin-cream/stand-front.png",
-  "m": "munchkin-cream/stand-front-m.png"
+  "m": "munchkin-cream/stand-front-m.png",
+  "r": [
+   788,
+   530,
+   264,
+   246
+  ]
  },
  "munchkin-cream/walk1-front": {
   "w": 277,
@@ -852,7 +1218,13 @@
    260
   ],
   "a": "munchkin-cream/walk1-front.png",
-  "m": "munchkin-cream/walk1-front-m.png"
+  "m": "munchkin-cream/walk1-front-m.png",
+  "r": [
+   810,
+   0,
+   277,
+   260
+  ]
  },
  "munchkin-cream/walk2-front": {
   "w": 287,
@@ -862,7 +1234,13 @@
    258
   ],
   "a": "munchkin-cream/walk2-front.png",
-  "m": "munchkin-cream/walk2-front-m.png"
+  "m": "munchkin-cream/walk2-front-m.png",
+  "r": [
+   297,
+   269,
+   287,
+   258
+  ]
  },
  "munchkin-cream/sit-front": {
   "w": 241,
@@ -872,7 +1250,13 @@
    255
   ],
   "a": "munchkin-cream/sit-front.png",
-  "m": "munchkin-cream/sit-front-m.png"
+  "m": "munchkin-cream/sit-front-m.png",
+  "r": [
+   1134,
+   269,
+   241,
+   255
+  ]
  },
  "munchkin-cream/lie-front": {
   "w": 296,
@@ -882,7 +1266,13 @@
    193
   ],
   "a": "munchkin-cream/lie-front.png",
-  "m": "munchkin-cream/lie-front-m.png"
+  "m": "munchkin-cream/lie-front-m.png",
+  "r": [
+   281,
+   787,
+   296,
+   193
+  ]
  },
  "munchkin-cream/sleep-front": {
   "w": 256,
@@ -892,7 +1282,13 @@
    186
   ],
   "a": "munchkin-cream/sleep-front.png",
-  "m": "munchkin-cream/sleep-front-m.png"
+  "m": "munchkin-cream/sleep-front-m.png",
+  "r": [
+   1148,
+   787,
+   256,
+   186
+  ]
  },
  "munchkin-cream/stand-back": {
   "w": 268,
@@ -902,7 +1298,13 @@
    248
   ],
   "a": "munchkin-cream/stand-back.png",
-  "m": "munchkin-cream/stand-back-m.png"
+  "m": "munchkin-cream/stand-back-m.png",
+  "r": [
+   518,
+   530,
+   268,
+   248
+  ]
  },
  "munchkin-cream/walk1-back": {
   "w": 270,
@@ -912,7 +1314,13 @@
    261
   ],
   "a": "munchkin-cream/walk1-back.png",
-  "m": "munchkin-cream/walk1-back-m.png"
+  "m": "munchkin-cream/walk1-back-m.png",
+  "r": [
+   262,
+   0,
+   270,
+   261
+  ]
  },
  "munchkin-cream/walk2-back": {
   "w": 277,
@@ -922,7 +1330,13 @@
    255
   ],
   "a": "munchkin-cream/walk2-back.png",
-  "m": "munchkin-cream/walk2-back-m.png"
+  "m": "munchkin-cream/walk2-back-m.png",
+  "r": [
+   0,
+   530,
+   277,
+   255
+  ]
  },
  "munchkin-cream/pet-back": {
   "w": 264,
@@ -932,7 +1346,13 @@
    255
   ],
   "a": "munchkin-cream/pet-back.png",
-  "m": "munchkin-cream/pet-back-m.png"
+  "m": "munchkin-cream/pet-back-m.png",
+  "r": [
+   868,
+   269,
+   264,
+   255
+  ]
  },
  "munchkin-cream/eat-back": {
   "w": 315,
@@ -942,7 +1362,13 @@
    227
   ],
   "a": "munchkin-cream/eat-back.png",
-  "m": "munchkin-cream/eat-back-m.png"
+  "m": "munchkin-cream/eat-back-m.png",
+  "r": [
+   1578,
+   530,
+   315,
+   227
+  ]
  },
  "munchkin-cream/hug-back": {
   "w": 280,
@@ -952,7 +1378,13 @@
    255
   ],
   "a": "munchkin-cream/hug-back.png",
-  "m": "munchkin-cream/hug-back-m.png"
+  "m": "munchkin-cream/hug-back-m.png",
+  "r": [
+   586,
+   269,
+   280,
+   255
+  ]
  },
  "munchkin-graywhite/stand-front": {
   "w": 260,
@@ -962,7 +1394,13 @@
    242
   ],
   "a": "munchkin-graywhite/stand-front.png",
-  "m": "munchkin-graywhite/stand-front-m.png"
+  "m": "munchkin-graywhite/stand-front-m.png",
+  "r": [
+   1104,
+   527,
+   260,
+   242
+  ]
  },
  "munchkin-graywhite/walk1-front": {
   "w": 277,
@@ -972,7 +1410,13 @@
    253
   ],
   "a": "munchkin-graywhite/walk1-front.png",
-  "m": "munchkin-graywhite/walk1-front-m.png"
+  "m": "munchkin-graywhite/walk1-front-m.png",
+  "r": [
+   0,
+   527,
+   277,
+   253
+  ]
  },
  "munchkin-graywhite/walk2-front": {
   "w": 287,
@@ -982,7 +1426,13 @@
    249
   ],
   "a": "munchkin-graywhite/walk2-front.png",
-  "m": "munchkin-graywhite/walk2-front-m.png"
+  "m": "munchkin-graywhite/walk2-front-m.png",
+  "r": [
+   815,
+   527,
+   287,
+   249
+  ]
  },
  "munchkin-graywhite/sit-front": {
   "w": 237,
@@ -992,7 +1442,13 @@
    255
   ],
   "a": "munchkin-graywhite/sit-front.png",
-  "m": "munchkin-graywhite/sit-front-m.png"
+  "m": "munchkin-graywhite/sit-front-m.png",
+  "r": [
+   1072,
+   268,
+   237,
+   255
+  ]
  },
  "munchkin-graywhite/lie-front": {
   "w": 289,
@@ -1002,7 +1458,13 @@
    189
   ],
   "a": "munchkin-graywhite/lie-front.png",
-  "m": "munchkin-graywhite/lie-front-m.png"
+  "m": "munchkin-graywhite/lie-front-m.png",
+  "r": [
+   855,
+   782,
+   289,
+   189
+  ]
  },
  "munchkin-graywhite/sleep-front": {
   "w": 258,
@@ -1012,7 +1474,13 @@
    185
   ],
   "a": "munchkin-graywhite/sleep-front.png",
-  "m": "munchkin-graywhite/sleep-front-m.png"
+  "m": "munchkin-graywhite/sleep-front-m.png",
+  "r": [
+   1146,
+   782,
+   258,
+   185
+  ]
  },
  "munchkin-graywhite/stand-back": {
   "w": 262,
@@ -1022,7 +1490,13 @@
    249
   ],
   "a": "munchkin-graywhite/stand-back.png",
-  "m": "munchkin-graywhite/stand-back-m.png"
+  "m": "munchkin-graywhite/stand-back-m.png",
+  "r": [
+   551,
+   527,
+   262,
+   249
+  ]
  },
  "munchkin-graywhite/walk1-back": {
   "w": 262,
@@ -1032,7 +1506,13 @@
    266
   ],
   "a": "munchkin-graywhite/walk1-back.png",
-  "m": "munchkin-graywhite/walk1-back-m.png"
+  "m": "munchkin-graywhite/walk1-back-m.png",
+  "r": [
+   0,
+   0,
+   262,
+   266
+  ]
  },
  "munchkin-graywhite/walk2-back": {
   "w": 265,
@@ -1042,7 +1522,13 @@
    261
   ],
   "a": "munchkin-graywhite/walk2-back.png",
-  "m": "munchkin-graywhite/walk2-back-m.png"
+  "m": "munchkin-graywhite/walk2-back-m.png",
+  "r": [
+   800,
+   0,
+   265,
+   261
+  ]
  },
  "munchkin-graywhite/pet-back": {
   "w": 264,
@@ -1052,7 +1538,13 @@
    255
   ],
   "a": "munchkin-graywhite/pet-back.png",
-  "m": "munchkin-graywhite/pet-back-m.png"
+  "m": "munchkin-graywhite/pet-back-m.png",
+  "r": [
+   806,
+   268,
+   264,
+   255
+  ]
  },
  "munchkin-graywhite/eat-back": {
   "w": 321,
@@ -1062,7 +1554,13 @@
    229
   ],
   "a": "munchkin-graywhite/eat-back.png",
-  "m": "munchkin-graywhite/eat-back-m.png"
+  "m": "munchkin-graywhite/eat-back-m.png",
+  "r": [
+   1622,
+   527,
+   321,
+   229
+  ]
  },
  "munchkin-graywhite/hug-back": {
   "w": 285,
@@ -1072,7 +1570,13 @@
    256
   ],
   "a": "munchkin-graywhite/hug-back.png",
-  "m": "munchkin-graywhite/hug-back-m.png"
+  "m": "munchkin-graywhite/hug-back-m.png",
+  "r": [
+   519,
+   268,
+   285,
+   256
+  ]
  },
  "munchkin-calico/stand-front": {
   "w": 251,
@@ -1082,7 +1586,13 @@
    234
   ],
   "a": "munchkin-calico/stand-front.png",
-  "m": "munchkin-calico/stand-front-m.png"
+  "m": "munchkin-calico/stand-front-m.png",
+  "r": [
+   1347,
+   534,
+   251,
+   234
+  ]
  },
  "munchkin-calico/walk1-front": {
   "w": 264,
@@ -1092,7 +1602,13 @@
    242
   ],
   "a": "munchkin-calico/walk1-front.png",
-  "m": "munchkin-calico/walk1-front-m.png"
+  "m": "munchkin-calico/walk1-front-m.png",
+  "r": [
+   283,
+   534,
+   264,
+   242
+  ]
  },
  "munchkin-calico/walk2-front": {
   "w": 274,
@@ -1102,7 +1618,13 @@
    239
   ],
   "a": "munchkin-calico/walk2-front.png",
-  "m": "munchkin-calico/walk2-front-m.png"
+  "m": "munchkin-calico/walk2-front-m.png",
+  "r": [
+   810,
+   534,
+   274,
+   239
+  ]
  },
  "munchkin-calico/sit-front": {
   "w": 220,
@@ -1112,7 +1634,13 @@
    255
   ],
   "a": "munchkin-calico/sit-front.png",
-  "m": "munchkin-calico/sit-front-m.png"
+  "m": "munchkin-calico/sit-front-m.png",
+  "r": [
+   0,
+   277,
+   220,
+   255
+  ]
  },
  "munchkin-calico/lie-front": {
   "w": 280,
@@ -1122,7 +1650,13 @@
    194
   ],
   "a": "munchkin-calico/lie-front.png",
-  "m": "munchkin-calico/lie-front-m.png"
+  "m": "munchkin-calico/lie-front-m.png",
+  "r": [
+   268,
+   782,
+   280,
+   194
+  ]
  },
  "munchkin-calico/sleep-front": {
   "w": 248,
@@ -1132,7 +1666,13 @@
    182
   ],
   "a": "munchkin-calico/sleep-front.png",
-  "m": "munchkin-calico/sleep-front-m.png"
+  "m": "munchkin-calico/sleep-front-m.png",
+  "r": [
+   1114,
+   782,
+   248,
+   182
+  ]
  },
  "munchkin-calico/stand-back": {
   "w": 271,
@@ -1142,7 +1682,13 @@
    258
   ],
   "a": "munchkin-calico/stand-back.png",
-  "m": "munchkin-calico/stand-back-m.png"
+  "m": "munchkin-calico/stand-back-m.png",
+  "r": [
+   1096,
+   0,
+   271,
+   258
+  ]
  },
  "munchkin-calico/walk1-back": {
   "w": 272,
@@ -1152,7 +1698,13 @@
    275
   ],
   "a": "munchkin-calico/walk1-back.png",
-  "m": "munchkin-calico/walk1-back-m.png"
+  "m": "munchkin-calico/walk1-back-m.png",
+  "r": [
+   0,
+   0,
+   272,
+   275
+  ]
  },
  "munchkin-calico/walk2-back": {
   "w": 281,
@@ -1162,7 +1714,13 @@
    266
   ],
   "a": "munchkin-calico/walk2-back.png",
-  "m": "munchkin-calico/walk2-back-m.png"
+  "m": "munchkin-calico/walk2-back-m.png",
+  "r": [
+   557,
+   0,
+   281,
+   266
+  ]
  },
  "munchkin-calico/pet-back": {
   "w": 274,
@@ -1172,7 +1730,13 @@
    255
   ],
   "a": "munchkin-calico/pet-back.png",
-  "m": "munchkin-calico/pet-back-m.png"
+  "m": "munchkin-calico/pet-back-m.png",
+  "r": [
+   1647,
+   0,
+   274,
+   255
+  ]
  },
  "munchkin-calico/eat-back": {
   "w": 333,
@@ -1182,7 +1746,13 @@
    232
   ],
   "a": "munchkin-calico/eat-back.png",
-  "m": "munchkin-calico/eat-back-m.png"
+  "m": "munchkin-calico/eat-back-m.png",
+  "r": [
+   1600,
+   534,
+   333,
+   232
+  ]
  },
  "munchkin-calico/hug-back": {
   "w": 318,
@@ -1192,7 +1762,13 @@
    252
   ],
   "a": "munchkin-calico/hug-back.png",
-  "m": "munchkin-calico/hug-back-m.png"
+  "m": "munchkin-calico/hug-back-m.png",
+  "r": [
+   709,
+   277,
+   318,
+   252
+  ]
  },
  "bordercollie/stand-front": {
   "w": 322,
@@ -1202,7 +1778,13 @@
    290
   ],
   "a": "bordercollie/stand-front.png",
-  "m": "bordercollie/stand-front-m.png"
+  "m": "bordercollie/stand-front-m.png",
+  "r": [
+   992,
+   679,
+   322,
+   290
+  ]
  },
  "bordercollie/walk1-front": {
   "w": 344,
@@ -1212,7 +1794,13 @@
    294
   ],
   "a": "bordercollie/walk1-front.png",
-  "m": "bordercollie/walk1-front-m.png"
+  "m": "bordercollie/walk1-front-m.png",
+  "r": [
+   355,
+   679,
+   344,
+   294
+  ]
  },
  "bordercollie/walk2-front": {
   "w": 353,
@@ -1222,7 +1810,13 @@
    296
   ],
   "a": "bordercollie/walk2-front.png",
-  "m": "bordercollie/walk2-front-m.png"
+  "m": "bordercollie/walk2-front-m.png",
+  "r": [
+   0,
+   679,
+   353,
+   296
+  ]
  },
  "bordercollie/sit-front": {
   "w": 275,
@@ -1232,7 +1826,13 @@
    345
   ],
   "a": "bordercollie/sit-front.png",
-  "m": "bordercollie/sit-front-m.png"
+  "m": "bordercollie/sit-front-m.png",
+  "r": [
+   242,
+   0,
+   275,
+   345
+  ]
  },
  "bordercollie/lie-front": {
   "w": 355,
@@ -1242,7 +1842,13 @@
    265
   ],
   "a": "bordercollie/lie-front.png",
-  "m": "bordercollie/lie-front-m.png"
+  "m": "bordercollie/lie-front-m.png",
+  "r": [
+   1000,
+   977,
+   355,
+   265
+  ]
  },
  "bordercollie/sleep-front": {
   "w": 337,
@@ -1252,7 +1858,13 @@
    236
   ],
   "a": "bordercollie/sleep-front.png",
-  "m": "bordercollie/sleep-front-m.png"
+  "m": "bordercollie/sleep-front-m.png",
+  "r": [
+   367,
+   1267,
+   337,
+   236
+  ]
  },
  "bordercollie/stand-back": {
   "w": 259,
@@ -1262,7 +1874,13 @@
    297
   ],
   "a": "bordercollie/stand-back.png",
-  "m": "bordercollie/stand-back-m.png"
+  "m": "bordercollie/stand-back-m.png",
+  "r": [
+   973,
+   347,
+   259,
+   297
+  ]
  },
  "bordercollie/walk1-back": {
   "w": 281,
@@ -1272,7 +1890,13 @@
    297
   ],
   "a": "bordercollie/walk1-back.png",
-  "m": "bordercollie/walk1-back-m.png"
+  "m": "bordercollie/walk1-back-m.png",
+  "r": [
+   1234,
+   347,
+   281,
+   297
+  ]
  },
  "bordercollie/walk2-back": {
   "w": 289,
@@ -1282,7 +1906,13 @@
    293
   ],
   "a": "bordercollie/walk2-back.png",
-  "m": "bordercollie/walk2-back-m.png"
+  "m": "bordercollie/walk2-back-m.png",
+  "r": [
+   701,
+   679,
+   289,
+   293
+  ]
  },
  "bordercollie/pet-back": {
   "w": 240,
@@ -1292,7 +1922,13 @@
    345
   ],
   "a": "bordercollie/pet-back.png",
-  "m": "bordercollie/pet-back-m.png"
+  "m": "bordercollie/pet-back-m.png",
+  "r": [
+   0,
+   0,
+   240,
+   345
+  ]
  },
  "bordercollie/eat-back": {
   "w": 247,
@@ -1302,7 +1938,13 @@
    340
   ],
   "a": "bordercollie/eat-back.png",
-  "m": "bordercollie/eat-back-m.png"
+  "m": "bordercollie/eat-back-m.png",
+  "r": [
+   1334,
+   0,
+   247,
+   340
+  ]
  },
  "bordercollie/hug-back": {
   "w": 264,
@@ -1312,7 +1954,13 @@
    344
   ],
   "a": "bordercollie/hug-back.png",
-  "m": "bordercollie/hug-back-m.png"
+  "m": "bordercollie/hug-back-m.png",
+  "r": [
+   1068,
+   0,
+   264,
+   344
+  ]
  },
  "djungarian/stand-front": {
   "w": 149,
@@ -1322,7 +1970,13 @@
    122
   ],
   "a": "djungarian/stand-front.png",
-  "m": "djungarian/stand-front-m.png"
+  "m": "djungarian/stand-front-m.png",
+  "r": [
+   894,
+   158,
+   149,
+   122
+  ]
  },
  "djungarian/walk1-front": {
   "w": 163,
@@ -1332,7 +1986,13 @@
    127
   ],
   "a": "djungarian/walk1-front.png",
-  "m": "djungarian/walk1-front-m.png"
+  "m": "djungarian/walk1-front-m.png",
+  "r": [
+   304,
+   158,
+   163,
+   127
+  ]
  },
  "djungarian/walk2-front": {
   "w": 165,
@@ -1342,7 +2002,13 @@
    129
   ],
   "a": "djungarian/walk2-front.png",
-  "m": "djungarian/walk2-front-m.png"
+  "m": "djungarian/walk2-front-m.png",
+  "r": [
+   137,
+   158,
+   165,
+   129
+  ]
  },
  "djungarian/sit-front": {
   "w": 121,
@@ -1352,7 +2018,13 @@
    150
   ],
   "a": "djungarian/sit-front.png",
-  "m": "djungarian/sit-front-m.png"
+  "m": "djungarian/sit-front-m.png",
+  "r": [
+   479,
+   0,
+   121,
+   150
+  ]
  },
  "djungarian/lie-front": {
   "w": 161,
@@ -1362,7 +2034,13 @@
    109
   ],
   "a": "djungarian/lie-front.png",
-  "m": "djungarian/lie-front-m.png"
+  "m": "djungarian/lie-front-m.png",
+  "r": [
+   1811,
+   158,
+   161,
+   109
+  ]
  },
  "djungarian/sleep-front": {
   "w": 129,
@@ -1372,7 +2050,13 @@
    115
   ],
   "a": "djungarian/sleep-front.png",
-  "m": "djungarian/sleep-front-m.png"
+  "m": "djungarian/sleep-front-m.png",
+  "r": [
+   1519,
+   158,
+   129,
+   115
+  ]
  },
  "djungarian/stand-back": {
   "w": 126,
@@ -1382,7 +2066,13 @@
    126
   ],
   "a": "djungarian/stand-back.png",
-  "m": "djungarian/stand-back-m.png"
+  "m": "djungarian/stand-back-m.png",
+  "r": [
+   607,
+   158,
+   126,
+   126
+  ]
  },
  "djungarian/walk1-back": {
   "w": 131,
@@ -1392,7 +2082,13 @@
    134
   ],
   "a": "djungarian/walk1-back.png",
-  "m": "djungarian/walk1-back-m.png"
+  "m": "djungarian/walk1-back-m.png",
+  "r": [
+   1854,
+   0,
+   131,
+   134
+  ]
  },
  "djungarian/walk2-back": {
   "w": 136,
@@ -1402,7 +2098,13 @@
    127
   ],
   "a": "djungarian/walk2-back.png",
-  "m": "djungarian/walk2-back-m.png"
+  "m": "djungarian/walk2-back-m.png",
+  "r": [
+   469,
+   158,
+   136,
+   127
+  ]
  },
  "djungarian/pet-back": {
   "w": 124,
@@ -1412,7 +2114,13 @@
    150
   ],
   "a": "djungarian/pet-back.png",
-  "m": "djungarian/pet-back-m.png"
+  "m": "djungarian/pet-back-m.png",
+  "r": [
+   353,
+   0,
+   124,
+   150
+  ]
  },
  "djungarian/eat-back": {
   "w": 140,
@@ -1422,7 +2130,13 @@
    134
   ],
   "a": "djungarian/eat-back.png",
-  "m": "djungarian/eat-back-m.png"
+  "m": "djungarian/eat-back-m.png",
+  "r": [
+   1712,
+   0,
+   140,
+   134
+  ]
  },
  "djungarian/hug-back": {
   "w": 137,
@@ -1432,7 +2146,13 @@
    146
   ],
   "a": "djungarian/hug-back.png",
-  "m": "djungarian/hug-back-m.png"
+  "m": "djungarian/hug-back-m.png",
+  "r": [
+   1393,
+   0,
+   137,
+   146
+  ]
  },
  "budgie/stand-front": {
   "w": 210,
@@ -1442,7 +2162,13 @@
    182
   ],
   "a": "budgie/stand-front.png",
-  "m": "budgie/stand-front-m.png"
+  "m": "budgie/stand-front-m.png",
+  "r": [
+   0,
+   418,
+   210,
+   182
+  ]
  },
  "budgie/walk1-front": {
   "w": 210,
@@ -1452,7 +2178,13 @@
    167
   ],
   "a": "budgie/walk1-front.png",
-  "m": "budgie/walk1-front-m.png"
+  "m": "budgie/walk1-front-m.png",
+  "r": [
+   1506,
+   418,
+   210,
+   167
+  ]
  },
  "budgie/walk2-front": {
   "w": 205,
@@ -1462,7 +2194,13 @@
    184
   ],
   "a": "budgie/walk2-front.png",
-  "m": "budgie/walk2-front-m.png"
+  "m": "budgie/walk2-front-m.png",
+  "r": [
+   1298,
+   230,
+   205,
+   184
+  ]
  },
  "budgie/sit-front": {
   "w": 198,
@@ -1472,7 +2210,13 @@
    186
   ],
   "a": "budgie/sit-front.png",
-  "m": "budgie/sit-front-m.png"
+  "m": "budgie/sit-front-m.png",
+  "r": [
+   181,
+   230,
+   198,
+   186
+  ]
  },
  "budgie/lie-front": {
   "w": 220,
@@ -1482,7 +2226,13 @@
    174
   ],
   "a": "budgie/lie-front.png",
-  "m": "budgie/lie-front-m.png"
+  "m": "budgie/lie-front-m.png",
+  "r": [
+   1071,
+   418,
+   220,
+   174
+  ]
  },
  "budgie/sleep-front": {
   "w": 211,
@@ -1492,7 +2242,13 @@
    168
   ],
   "a": "budgie/sleep-front.png",
-  "m": "budgie/sleep-front-m.png"
+  "m": "budgie/sleep-front-m.png",
+  "r": [
+   1293,
+   418,
+   211,
+   168
+  ]
  },
  "budgie/stand-back": {
   "w": 185,
@@ -1502,7 +2258,13 @@
    193
   ],
   "a": "budgie/stand-back.png",
-  "m": "budgie/stand-back-m.png"
+  "m": "budgie/stand-back-m.png",
+  "r": [
+   493,
+   0,
+   185,
+   193
+  ]
  },
  "budgie/walk1-back": {
   "w": 186,
@@ -1512,7 +2274,13 @@
    189
   ],
   "a": "budgie/walk1-back.png",
-  "m": "budgie/walk1-back-m.png"
+  "m": "budgie/walk1-back-m.png",
+  "r": [
+   1327,
+   0,
+   186,
+   189
+  ]
  },
  "budgie/walk2-back": {
   "w": 204,
@@ -1522,7 +2290,13 @@
    191
   ],
   "a": "budgie/walk2-back.png",
-  "m": "budgie/walk2-back-m.png"
+  "m": "budgie/walk2-back-m.png",
+  "r": [
+   903,
+   0,
+   204,
+   191
+  ]
  },
  "budgie/pet-back": {
   "w": 179,
@@ -1532,7 +2306,13 @@
    186
   ],
   "a": "budgie/pet-back.png",
-  "m": "budgie/pet-back-m.png"
+  "m": "budgie/pet-back-m.png",
+  "r": [
+   0,
+   230,
+   179,
+   186
+  ]
  },
  "budgie/eat-back": {
   "w": 191,
@@ -1542,7 +2322,13 @@
    179
   ],
   "a": "budgie/eat-back.png",
-  "m": "budgie/eat-back-m.png"
+  "m": "budgie/eat-back-m.png",
+  "r": [
+   652,
+   418,
+   191,
+   179
+  ]
  },
  "budgie/hug-back": {
   "w": 221,
@@ -1552,7 +2338,13 @@
    184
   ],
   "a": "budgie/hug-back.png",
-  "m": "budgie/hug-back-m.png"
+  "m": "budgie/hug-back-m.png",
+  "r": [
+   1075,
+   230,
+   221,
+   184
+  ]
  },
  "abyssinian/stand-open": {
   "w": 249,
@@ -1562,7 +2354,13 @@
    277
   ],
   "a": "abyssinian/stand-open.png",
-  "m": "abyssinian/stand-open-m.png"
+  "m": "abyssinian/stand-open-m.png",
+  "r": [
+   822,
+   903,
+   249,
+   277
+  ]
  },
  "abyssinian/walk1-open": {
   "w": 264,
@@ -1572,7 +2370,13 @@
    278
   ],
   "a": "abyssinian/walk1-open.png",
-  "m": "abyssinian/walk1-open-m.png"
+  "m": "abyssinian/walk1-open-m.png",
+  "r": [
+   288,
+   903,
+   264,
+   278
+  ]
  },
  "abyssinian/walk2-open": {
   "w": 266,
@@ -1582,7 +2386,13 @@
    278
   ],
   "a": "abyssinian/walk2-open.png",
-  "m": "abyssinian/walk2-open-m.png"
+  "m": "abyssinian/walk2-open-m.png",
+  "r": [
+   554,
+   903,
+   266,
+   278
+  ]
  },
  "abyssinian/sit-open": {
   "w": 230,
@@ -1592,7 +2402,13 @@
    311
   ],
   "a": "abyssinian/sit-open.png",
-  "m": "abyssinian/sit-open-m.png"
+  "m": "abyssinian/sit-open-m.png",
+  "r": [
+   221,
+   0,
+   230,
+   311
+  ]
  },
  "abyssinian/lie-open": {
   "w": 285,
@@ -1602,7 +2418,13 @@
    228
   ],
   "a": "abyssinian/lie-open.png",
-  "m": "abyssinian/lie-open-m.png"
+  "m": "abyssinian/lie-open-m.png",
+  "r": [
+   315,
+   1189,
+   285,
+   228
+  ]
  },
  "abyssinian/meow": {
   "w": 219,
@@ -1612,7 +2434,13 @@
    312
   ],
   "a": "abyssinian/meow.png",
-  "m": "abyssinian/meow-m.png"
+  "m": "abyssinian/meow-m.png",
+  "r": [
+   0,
+   0,
+   219,
+   312
+  ]
  },
  "abyssinian/stretch": {
   "w": 287,
@@ -1622,7 +2450,13 @@
    296
   ],
   "a": "abyssinian/stretch.png",
-  "m": "abyssinian/stretch-m.png"
+  "m": "abyssinian/stretch-m.png",
+  "r": [
+   0,
+   314,
+   287,
+   296
+  ]
  },
  "abyssinian/yawn": {
   "w": 293,
@@ -1632,7 +2466,13 @@
    289
   ],
   "a": "abyssinian/yawn.png",
-  "m": "abyssinian/yawn-m.png"
+  "m": "abyssinian/yawn-m.png",
+  "r": [
+   558,
+   612,
+   293,
+   289
+  ]
  },
  "abyssinian/groom": {
   "w": 241,
@@ -1642,7 +2482,13 @@
    291
   ],
   "a": "abyssinian/groom.png",
-  "m": "abyssinian/groom-m.png"
+  "m": "abyssinian/groom-m.png",
+  "r": [
+   1694,
+   314,
+   241,
+   291
+  ]
  },
  "abyssinian/play": {
   "w": 313,
@@ -1652,7 +2498,13 @@
    249
   ],
   "a": "abyssinian/play.png",
-  "m": "abyssinian/play-m.png"
+  "m": "abyssinian/play-m.png",
+  "r": [
+   0,
+   1189,
+   313,
+   249
+  ]
  },
  "abyssinian/tilt": {
   "w": 220,
@@ -1662,7 +2514,13 @@
    311
   ],
   "a": "abyssinian/tilt.png",
-  "m": "abyssinian/tilt-m.png"
+  "m": "abyssinian/tilt-m.png",
+  "r": [
+   453,
+   0,
+   220,
+   311
+  ]
  },
  "abyssinian/wake": {
   "w": 230,
@@ -1672,7 +2530,13 @@
    309
   ],
   "a": "abyssinian/wake.png",
-  "m": "abyssinian/wake-m.png"
+  "m": "abyssinian/wake-m.png",
+  "r": [
+   675,
+   0,
+   230,
+   309
+  ]
  },
  "abyssinian/wf1": {
   "w": 304,
@@ -1682,7 +2546,13 @@
    296
   ],
   "a": "abyssinian/wf1.png",
-  "m": "abyssinian/wf1-m.png"
+  "m": "abyssinian/wf1-m.png",
+  "r": [
+   289,
+   314,
+   304,
+   296
+  ]
  },
  "abyssinian/wf2": {
   "w": 272,
@@ -1692,7 +2562,13 @@
    288
   ],
   "a": "abyssinian/wf2.png",
-  "m": "abyssinian/wf2-m.png"
+  "m": "abyssinian/wf2-m.png",
+  "r": [
+   1383,
+   612,
+   272,
+   288
+  ]
  },
  "abyssinian/wf3": {
   "w": 310,
@@ -1702,7 +2578,13 @@
    299
   ],
   "a": "abyssinian/wf3.png",
-  "m": "abyssinian/wf3-m.png"
+  "m": "abyssinian/wf3-m.png",
+  "r": [
+   1379,
+   0,
+   310,
+   299
+  ]
  },
  "abyssinian/wb1": {
   "w": 280,
@@ -1712,7 +2594,13 @@
    289
   ],
   "a": "abyssinian/wb1.png",
-  "m": "abyssinian/wb1-m.png"
+  "m": "abyssinian/wb1-m.png",
+  "r": [
+   0,
+   612,
+   280,
+   289
+  ]
  },
  "abyssinian/wb2": {
   "w": 259,
@@ -1722,7 +2610,13 @@
    288
   ],
   "a": "abyssinian/wb2.png",
-  "m": "abyssinian/wb2-m.png"
+  "m": "abyssinian/wb2-m.png",
+  "r": [
+   853,
+   612,
+   259,
+   288
+  ]
  },
  "abyssinian/wb3": {
   "w": 299,
@@ -1732,7 +2626,13 @@
    297
   ],
   "a": "abyssinian/wb3.png",
-  "m": "abyssinian/wb3-m.png"
+  "m": "abyssinian/wb3-m.png",
+  "r": [
+   1691,
+   0,
+   299,
+   297
+  ]
  },
  "cat/stand-open": {
   "w": 284,
@@ -1742,7 +2642,13 @@
    298
   ],
   "a": "cat/stand-open.png",
-  "m": "cat/stand-open-m.png"
+  "m": "cat/stand-open-m.png",
+  "r": [
+   786,
+   306,
+   284,
+   298
+  ]
  },
  "cat/walk1-open": {
   "w": 302,
@@ -1752,7 +2658,13 @@
    293
   ],
   "a": "cat/walk1-open.png",
-  "m": "cat/walk1-open-m.png"
+  "m": "cat/walk1-open-m.png",
+  "r": [
+   1673,
+   306,
+   302,
+   293
+  ]
  },
  "cat/walk2-open": {
   "w": 301,
@@ -1762,7 +2674,13 @@
    298
   ],
   "a": "cat/walk2-open.png",
-  "m": "cat/walk2-open-m.png"
+  "m": "cat/walk2-open-m.png",
+  "r": [
+   1072,
+   306,
+   301,
+   298
+  ]
  },
  "cat/sit-open": {
   "w": 277,
@@ -1772,7 +2690,13 @@
    300
   ],
   "a": "cat/sit-open.png",
-  "m": "cat/sit-open-m.png"
+  "m": "cat/sit-open-m.png",
+  "r": [
+   1684,
+   0,
+   277,
+   300
+  ]
  },
  "cat/lie-open": {
   "w": 320,
@@ -1782,7 +2706,13 @@
    219
   ],
   "a": "cat/lie-open.png",
-  "m": "cat/lie-open-m.png"
+  "m": "cat/lie-open-m.png",
+  "r": [
+   1157,
+   903,
+   320,
+   219
+  ]
  },
  "cat/meow": {
   "w": 278,
@@ -1792,7 +2722,13 @@
    304
   ],
   "a": "cat/meow.png",
-  "m": "cat/meow-m.png"
+  "m": "cat/meow-m.png",
+  "r": [
+   0,
+   0,
+   278,
+   304
+  ]
  },
  "cat/stretch": {
   "w": 286,
@@ -1802,7 +2738,13 @@
    301
   ],
   "a": "cat/stretch.png",
-  "m": "cat/stretch-m.png"
+  "m": "cat/stretch-m.png",
+  "r": [
+   576,
+   0,
+   286,
+   301
+  ]
  },
  "cat/yawn": {
   "w": 271,
@@ -1812,7 +2754,13 @@
    287
   ],
   "a": "cat/yawn.png",
-  "m": "cat/yawn-m.png"
+  "m": "cat/yawn-m.png",
+  "r": [
+   579,
+   608,
+   271,
+   287
+  ]
  },
  "cat/groom": {
   "w": 246,
@@ -1822,7 +2770,13 @@
    283
   ],
   "a": "cat/groom.png",
-  "m": "cat/groom-m.png"
+  "m": "cat/groom-m.png",
+  "r": [
+   852,
+   608,
+   246,
+   283
+  ]
  },
  "cat/play": {
   "w": 312,
@@ -1832,7 +2786,13 @@
    251
   ],
   "a": "cat/play.png",
-  "m": "cat/play-m.png"
+  "m": "cat/play-m.png",
+  "r": [
+   246,
+   903,
+   312,
+   251
+  ]
  },
  "cat/tilt": {
   "w": 231,
@@ -1842,7 +2802,13 @@
    300
   ],
   "a": "cat/tilt.png",
-  "m": "cat/tilt-m.png"
+  "m": "cat/tilt-m.png",
+  "r": [
+   283,
+   306,
+   231,
+   300
+  ]
  },
  "cat/wake": {
   "w": 250,
@@ -1852,7 +2818,13 @@
    288
   ],
   "a": "cat/wake.png",
-  "m": "cat/wake-m.png"
+  "m": "cat/wake-m.png",
+  "r": [
+   327,
+   608,
+   250,
+   288
+  ]
  },
  "munchkin-cream/stand-open": {
   "w": 264,
@@ -1862,7 +2834,13 @@
    246
   ],
   "a": "munchkin-cream/stand-open.png",
-  "m": "munchkin-cream/stand-open-m.png"
+  "m": "munchkin-cream/stand-open-m.png",
+  "r": [
+   1054,
+   530,
+   264,
+   246
+  ]
  },
  "munchkin-cream/walk1-open": {
   "w": 279,
@@ -1872,7 +2850,13 @@
    259
   ],
   "a": "munchkin-cream/walk1-open.png",
-  "m": "munchkin-cream/walk1-open-m.png"
+  "m": "munchkin-cream/walk1-open-m.png",
+  "r": [
+   1361,
+   0,
+   279,
+   259
+  ]
  },
  "munchkin-cream/walk2-open": {
   "w": 284,
@@ -1882,7 +2866,13 @@
    259
   ],
   "a": "munchkin-cream/walk2-open.png",
-  "m": "munchkin-cream/walk2-open-m.png"
+  "m": "munchkin-cream/walk2-open-m.png",
+  "r": [
+   1642,
+   0,
+   284,
+   259
+  ]
  },
  "munchkin-cream/sit-open": {
   "w": 247,
@@ -1892,7 +2882,13 @@
    255
   ],
   "a": "munchkin-cream/sit-open.png",
-  "m": "munchkin-cream/sit-open-m.png"
+  "m": "munchkin-cream/sit-open-m.png",
+  "r": [
+   1377,
+   269,
+   247,
+   255
+  ]
  },
  "munchkin-cream/lie-open": {
   "w": 296,
@@ -1902,7 +2898,13 @@
    191
   ],
   "a": "munchkin-cream/lie-open.png",
-  "m": "munchkin-cream/lie-open-m.png"
+  "m": "munchkin-cream/lie-open-m.png",
+  "r": [
+   850,
+   787,
+   296,
+   191
+  ]
  },
  "munchkin-cream/meow": {
   "w": 269,
@@ -1912,7 +2914,13 @@
    193
   ],
   "a": "munchkin-cream/meow.png",
-  "m": "munchkin-cream/meow-m.png"
+  "m": "munchkin-cream/meow-m.png",
+  "r": [
+   579,
+   787,
+   269,
+   193
+  ]
  },
  "munchkin-cream/stretch": {
   "w": 260,
@@ -1922,7 +2930,13 @@
    267
   ],
   "a": "munchkin-cream/stretch.png",
-  "m": "munchkin-cream/stretch-m.png"
+  "m": "munchkin-cream/stretch-m.png",
+  "r": [
+   0,
+   0,
+   260,
+   267
+  ]
  },
  "munchkin-cream/yawn": {
   "w": 270,
@@ -1932,7 +2946,13 @@
    260
   ],
   "a": "munchkin-cream/yawn.png",
-  "m": "munchkin-cream/yawn-m.png"
+  "m": "munchkin-cream/yawn-m.png",
+  "r": [
+   1089,
+   0,
+   270,
+   260
+  ]
  },
  "munchkin-cream/groom": {
   "w": 237,
@@ -1942,7 +2962,13 @@
    254
   ],
   "a": "munchkin-cream/groom.png",
-  "m": "munchkin-cream/groom-m.png"
+  "m": "munchkin-cream/groom-m.png",
+  "r": [
+   279,
+   530,
+   237,
+   254
+  ]
  },
  "munchkin-cream/play": {
   "w": 279,
@@ -1952,7 +2978,13 @@
    201
   ],
   "a": "munchkin-cream/play.png",
-  "m": "munchkin-cream/play-m.png"
+  "m": "munchkin-cream/play-m.png",
+  "r": [
+   0,
+   787,
+   279,
+   201
+  ]
  },
  "munchkin-cream/tilt": {
   "w": 234,
@@ -1962,7 +2994,13 @@
    255
   ],
   "a": "munchkin-cream/tilt.png",
-  "m": "munchkin-cream/tilt-m.png"
+  "m": "munchkin-cream/tilt-m.png",
+  "r": [
+   1626,
+   269,
+   234,
+   255
+  ]
  },
  "munchkin-cream/wake": {
   "w": 256,
@@ -1972,7 +3010,13 @@
    239
   ],
   "a": "munchkin-cream/wake.png",
-  "m": "munchkin-cream/wake-m.png"
+  "m": "munchkin-cream/wake-m.png",
+  "r": [
+   1320,
+   530,
+   256,
+   239
+  ]
  },
  "munchkin-graywhite/stand-open": {
   "w": 270,
@@ -1982,7 +3026,13 @@
    252
   ],
   "a": "munchkin-graywhite/stand-open.png",
-  "m": "munchkin-graywhite/stand-open-m.png"
+  "m": "munchkin-graywhite/stand-open-m.png",
+  "r": [
+   279,
+   527,
+   270,
+   252
+  ]
  },
  "munchkin-graywhite/walk1-open": {
   "w": 282,
@@ -1992,7 +3042,13 @@
    259
   ],
   "a": "munchkin-graywhite/walk1-open.png",
-  "m": "munchkin-graywhite/walk1-open-m.png"
+  "m": "munchkin-graywhite/walk1-open-m.png",
+  "r": [
+   1367,
+   0,
+   282,
+   259
+  ]
  },
  "munchkin-graywhite/walk2-open": {
   "w": 298,
@@ -2002,7 +3058,13 @@
    260
   ],
   "a": "munchkin-graywhite/walk2-open.png",
-  "m": "munchkin-graywhite/walk2-open-m.png"
+  "m": "munchkin-graywhite/walk2-open-m.png",
+  "r": [
+   1067,
+   0,
+   298,
+   260
+  ]
  },
  "munchkin-graywhite/sit-open": {
   "w": 246,
@@ -2012,7 +3074,13 @@
    255
   ],
   "a": "munchkin-graywhite/sit-open.png",
-  "m": "munchkin-graywhite/sit-open-m.png"
+  "m": "munchkin-graywhite/sit-open-m.png",
+  "r": [
+   1311,
+   268,
+   246,
+   255
+  ]
  },
  "munchkin-graywhite/lie-open": {
   "w": 302,
@@ -2022,7 +3090,13 @@
    192
   ],
   "a": "munchkin-graywhite/lie-open.png",
-  "m": "munchkin-graywhite/lie-open-m.png"
+  "m": "munchkin-graywhite/lie-open-m.png",
+  "r": [
+   551,
+   782,
+   302,
+   192
+  ]
  },
  "munchkin-graywhite/meow": {
   "w": 276,
@@ -2032,7 +3106,13 @@
    200
   ],
   "a": "munchkin-graywhite/meow.png",
-  "m": "munchkin-graywhite/meow-m.png"
+  "m": "munchkin-graywhite/meow-m.png",
+  "r": [
+   273,
+   782,
+   276,
+   200
+  ]
  },
  "munchkin-graywhite/stretch": {
   "w": 267,
@@ -2042,7 +3122,13 @@
    265
   ],
   "a": "munchkin-graywhite/stretch.png",
-  "m": "munchkin-graywhite/stretch-m.png"
+  "m": "munchkin-graywhite/stretch-m.png",
+  "r": [
+   531,
+   0,
+   267,
+   265
+  ]
  },
  "munchkin-graywhite/yawn": {
   "w": 275,
@@ -2052,7 +3138,13 @@
    257
   ],
   "a": "munchkin-graywhite/yawn.png",
-  "m": "munchkin-graywhite/yawn-m.png"
+  "m": "munchkin-graywhite/yawn-m.png",
+  "r": [
+   0,
+   268,
+   275,
+   257
+  ]
  },
  "munchkin-graywhite/groom": {
   "w": 240,
@@ -2062,7 +3154,13 @@
    256
   ],
   "a": "munchkin-graywhite/groom.png",
-  "m": "munchkin-graywhite/groom-m.png"
+  "m": "munchkin-graywhite/groom-m.png",
+  "r": [
+   277,
+   268,
+   240,
+   256
+  ]
  },
  "munchkin-graywhite/play": {
   "w": 271,
@@ -2072,7 +3170,13 @@
    209
   ],
   "a": "munchkin-graywhite/play.png",
-  "m": "munchkin-graywhite/play-m.png"
+  "m": "munchkin-graywhite/play-m.png",
+  "r": [
+   0,
+   782,
+   271,
+   209
+  ]
  },
  "munchkin-graywhite/tilt": {
   "w": 241,
@@ -2082,7 +3186,13 @@
    255
   ],
   "a": "munchkin-graywhite/tilt.png",
-  "m": "munchkin-graywhite/tilt-m.png"
+  "m": "munchkin-graywhite/tilt-m.png",
+  "r": [
+   1559,
+   268,
+   241,
+   255
+  ]
  },
  "munchkin-graywhite/wake": {
   "w": 254,
@@ -2092,7 +3202,13 @@
    236
   ],
   "a": "munchkin-graywhite/wake.png",
-  "m": "munchkin-graywhite/wake-m.png"
+  "m": "munchkin-graywhite/wake-m.png",
+  "r": [
+   1366,
+   527,
+   254,
+   236
+  ]
  },
  "munchkin-calico/stand-open": {
   "w": 259,
@@ -2102,7 +3218,13 @@
    240
   ],
   "a": "munchkin-calico/stand-open.png",
-  "m": "munchkin-calico/stand-open-m.png"
+  "m": "munchkin-calico/stand-open-m.png",
+  "r": [
+   549,
+   534,
+   259,
+   240
+  ]
  },
  "munchkin-calico/walk1-open": {
   "w": 275,
@@ -2112,7 +3234,13 @@
    250
   ],
   "a": "munchkin-calico/walk1-open.png",
-  "m": "munchkin-calico/walk1-open-m.png"
+  "m": "munchkin-calico/walk1-open-m.png",
+  "r": [
+   1282,
+   277,
+   275,
+   250
+  ]
  },
  "munchkin-calico/walk2-open": {
   "w": 281,
@@ -2122,7 +3250,13 @@
    246
   ],
   "a": "munchkin-calico/walk2-open.png",
-  "m": "munchkin-calico/walk2-open-m.png"
+  "m": "munchkin-calico/walk2-open-m.png",
+  "r": [
+   0,
+   534,
+   281,
+   246
+  ]
  },
  "munchkin-calico/sit-open": {
   "w": 237,
@@ -2132,7 +3266,13 @@
    255
   ],
   "a": "munchkin-calico/sit-open.png",
-  "m": "munchkin-calico/sit-open-m.png"
+  "m": "munchkin-calico/sit-open-m.png",
+  "r": [
+   222,
+   277,
+   237,
+   255
+  ]
  },
  "munchkin-calico/lie-open": {
   "w": 292,
@@ -2142,7 +3282,13 @@
    194
   ],
   "a": "munchkin-calico/lie-open.png",
-  "m": "munchkin-calico/lie-open-m.png"
+  "m": "munchkin-calico/lie-open-m.png",
+  "r": [
+   550,
+   782,
+   292,
+   194
+  ]
  },
  "munchkin-calico/meow": {
   "w": 268,
@@ -2152,7 +3298,13 @@
    193
   ],
   "a": "munchkin-calico/meow.png",
-  "m": "munchkin-calico/meow-m.png"
+  "m": "munchkin-calico/meow-m.png",
+  "r": [
+   844,
+   782,
+   268,
+   193
+  ]
  },
  "munchkin-calico/stretch": {
   "w": 254,
@@ -2162,7 +3314,13 @@
    262
   ],
   "a": "munchkin-calico/stretch.png",
-  "m": "munchkin-calico/stretch-m.png"
+  "m": "munchkin-calico/stretch-m.png",
+  "r": [
+   840,
+   0,
+   254,
+   262
+  ]
  },
  "munchkin-calico/yawn": {
   "w": 276,
@@ -2172,7 +3330,13 @@
    256
   ],
   "a": "munchkin-calico/yawn.png",
-  "m": "munchkin-calico/yawn-m.png"
+  "m": "munchkin-calico/yawn-m.png",
+  "r": [
+   1369,
+   0,
+   276,
+   256
+  ]
  },
  "munchkin-calico/groom": {
   "w": 251,
@@ -2182,7 +3346,13 @@
    251
   ],
   "a": "munchkin-calico/groom.png",
-  "m": "munchkin-calico/groom-m.png"
+  "m": "munchkin-calico/groom-m.png",
+  "r": [
+   1029,
+   277,
+   251,
+   251
+  ]
  },
  "munchkin-calico/play": {
   "w": 266,
@@ -2192,7 +3362,13 @@
    213
   ],
   "a": "munchkin-calico/play.png",
-  "m": "munchkin-calico/play-m.png"
+  "m": "munchkin-calico/play-m.png",
+  "r": [
+   0,
+   782,
+   266,
+   213
+  ]
  },
  "munchkin-calico/tilt": {
   "w": 246,
@@ -2202,7 +3378,13 @@
    255
   ],
   "a": "munchkin-calico/tilt.png",
-  "m": "munchkin-calico/tilt-m.png"
+  "m": "munchkin-calico/tilt-m.png",
+  "r": [
+   461,
+   277,
+   246,
+   255
+  ]
  },
  "munchkin-calico/wake": {
   "w": 259,
@@ -2212,7 +3394,13 @@
    235
   ],
   "a": "munchkin-calico/wake.png",
-  "m": "munchkin-calico/wake-m.png"
+  "m": "munchkin-calico/wake-m.png",
+  "r": [
+   1086,
+   534,
+   259,
+   235
+  ]
  },
  "shiba/stand-open": {
   "w": 262,
@@ -2222,7 +3410,13 @@
    289
   ],
   "a": "shiba/stand-open.png",
-  "m": "shiba/stand-open-m.png"
+  "m": "shiba/stand-open-m.png",
+  "r": [
+   544,
+   302,
+   262,
+   289
+  ]
  },
  "shiba/walk1-open": {
   "w": 285,
@@ -2232,7 +3426,13 @@
    286
   ],
   "a": "shiba/walk1-open.png",
-  "m": "shiba/walk1-open-m.png"
+  "m": "shiba/walk1-open-m.png",
+  "r": [
+   0,
+   599,
+   285,
+   286
+  ]
  },
  "shiba/walk2-open": {
   "w": 295,
@@ -2242,7 +3442,13 @@
    291
   ],
   "a": "shiba/walk2-open.png",
-  "m": "shiba/walk2-open-m.png"
+  "m": "shiba/walk2-open-m.png",
+  "r": [
+   247,
+   302,
+   295,
+   291
+  ]
  },
  "shiba/sit-open": {
   "w": 248,
@@ -2252,7 +3458,13 @@
    300
   ],
   "a": "shiba/sit-open.png",
-  "m": "shiba/sit-open-m.png"
+  "m": "shiba/sit-open-m.png",
+  "r": [
+   485,
+   0,
+   248,
+   300
+  ]
  },
  "shiba/lie-open": {
   "w": 306,
@@ -2262,7 +3474,13 @@
    227
   ],
   "a": "shiba/lie-open.png",
-  "m": "shiba/lie-open-m.png"
+  "m": "shiba/lie-open-m.png",
+  "r": [
+   608,
+   887,
+   306,
+   227
+  ]
  },
  "shiba/meow": {
   "w": 273,
@@ -2272,7 +3490,13 @@
    218
   ],
   "a": "shiba/meow.png",
-  "m": "shiba/meow-m.png"
+  "m": "shiba/meow-m.png",
+  "r": [
+   1197,
+   887,
+   273,
+   218
+  ]
  },
  "shiba/stretch": {
   "w": 300,
@@ -2282,7 +3506,13 @@
    297
   ],
   "a": "shiba/stretch.png",
-  "m": "shiba/stretch-m.png"
+  "m": "shiba/stretch-m.png",
+  "r": [
+   1242,
+   0,
+   300,
+   297
+  ]
  },
  "shiba/yawn": {
   "w": 293,
@@ -2292,7 +3522,13 @@
    289
   ],
   "a": "shiba/yawn.png",
-  "m": "shiba/yawn-m.png"
+  "m": "shiba/yawn-m.png",
+  "r": [
+   1091,
+   302,
+   293,
+   289
+  ]
  },
  "shiba/groom": {
   "w": 278,
@@ -2302,7 +3538,13 @@
    276
   ],
   "a": "shiba/groom.png",
-  "m": "shiba/groom-m.png"
+  "m": "shiba/groom-m.png",
+  "r": [
+   1066,
+   599,
+   278,
+   276
+  ]
  },
  "shiba/play": {
   "w": 310,
@@ -2312,7 +3554,13 @@
    242
   ],
   "a": "shiba/play.png",
-  "m": "shiba/play-m.png"
+  "m": "shiba/play-m.png",
+  "r": [
+   0,
+   887,
+   310,
+   242
+  ]
  },
  "shiba/tilt": {
   "w": 242,
@@ -2322,7 +3570,13 @@
    300
   ],
   "a": "shiba/tilt.png",
-  "m": "shiba/tilt-m.png"
+  "m": "shiba/tilt-m.png",
+  "r": [
+   735,
+   0,
+   242,
+   300
+  ]
  },
  "shiba/wake": {
   "w": 260,
@@ -2332,7 +3586,13 @@
    297
   ],
   "a": "shiba/wake.png",
-  "m": "shiba/wake-m.png"
+  "m": "shiba/wake-m.png",
+  "r": [
+   1544,
+   0,
+   260,
+   297
+  ]
  },
  "bordercollie/stand-open": {
   "w": 323,
@@ -2342,7 +3602,13 @@
    288
   ],
   "a": "bordercollie/stand-open.png",
-  "m": "bordercollie/stand-open-m.png"
+  "m": "bordercollie/stand-open-m.png",
+  "r": [
+   0,
+   977,
+   323,
+   288
+  ]
  },
  "bordercollie/walk1-open": {
   "w": 343,
@@ -2352,7 +3618,13 @@
    289
   ],
   "a": "bordercollie/walk1-open.png",
-  "m": "bordercollie/walk1-open-m.png"
+  "m": "bordercollie/walk1-open-m.png",
+  "r": [
+   1316,
+   679,
+   343,
+   289
+  ]
  },
  "bordercollie/walk2-open": {
   "w": 355,
@@ -2362,7 +3634,13 @@
    286
   ],
   "a": "bordercollie/walk2-open.png",
-  "m": "bordercollie/walk2-open-m.png"
+  "m": "bordercollie/walk2-open-m.png",
+  "r": [
+   325,
+   977,
+   355,
+   286
+  ]
  },
  "bordercollie/sit-open": {
   "w": 275,
@@ -2372,7 +3650,13 @@
    345
   ],
   "a": "bordercollie/sit-open.png",
-  "m": "bordercollie/sit-open-m.png"
+  "m": "bordercollie/sit-open-m.png",
+  "r": [
+   519,
+   0,
+   275,
+   345
+  ]
  },
  "bordercollie/lie-open": {
   "w": 355,
@@ -2382,7 +3666,13 @@
    264
   ],
   "a": "bordercollie/lie-open.png",
-  "m": "bordercollie/lie-open-m.png"
+  "m": "bordercollie/lie-open-m.png",
+  "r": [
+   1357,
+   977,
+   355,
+   264
+  ]
  },
  "bordercollie/meow": {
   "w": 316,
@@ -2392,7 +3682,13 @@
    274
   ],
   "a": "bordercollie/meow.png",
-  "m": "bordercollie/meow-m.png"
+  "m": "bordercollie/meow-m.png",
+  "r": [
+   682,
+   977,
+   316,
+   274
+  ]
  },
  "bordercollie/stretch": {
   "w": 342,
@@ -2402,7 +3698,13 @@
    330
   ],
   "a": "bordercollie/stretch.png",
-  "m": "bordercollie/stretch-m.png"
+  "m": "bordercollie/stretch-m.png",
+  "r": [
+   0,
+   347,
+   342,
+   330
+  ]
  },
  "bordercollie/yawn": {
   "w": 317,
@@ -2412,7 +3714,13 @@
    322
   ],
   "a": "bordercollie/yawn.png",
-  "m": "bordercollie/yawn-m.png"
+  "m": "bordercollie/yawn-m.png",
+  "r": [
+   344,
+   347,
+   317,
+   322
+  ]
  },
  "bordercollie/groom": {
   "w": 308,
@@ -2422,7 +3730,13 @@
    304
   ],
   "a": "bordercollie/groom.png",
-  "m": "bordercollie/groom-m.png"
+  "m": "bordercollie/groom-m.png",
+  "r": [
+   663,
+   347,
+   308,
+   304
+  ]
  },
  "bordercollie/play": {
   "w": 365,
@@ -2432,7 +3746,13 @@
    258
   ],
   "a": "bordercollie/play.png",
-  "m": "bordercollie/play-m.png"
+  "m": "bordercollie/play-m.png",
+  "r": [
+   0,
+   1267,
+   365,
+   258
+  ]
  },
  "bordercollie/tilt": {
   "w": 270,
@@ -2442,7 +3762,13 @@
    345
   ],
   "a": "bordercollie/tilt.png",
-  "m": "bordercollie/tilt-m.png"
+  "m": "bordercollie/tilt-m.png",
+  "r": [
+   796,
+   0,
+   270,
+   345
+  ]
  },
  "bordercollie/wake": {
   "w": 291,
@@ -2452,7 +3778,13 @@
    339
   ],
   "a": "bordercollie/wake.png",
-  "m": "bordercollie/wake-m.png"
+  "m": "bordercollie/wake-m.png",
+  "r": [
+   1583,
+   0,
+   291,
+   339
+  ]
  },
  "hamster/stand-open": {
   "w": 186,
@@ -2462,7 +3794,13 @@
    145
   ],
   "a": "hamster/stand-open.png",
-  "m": "hamster/stand-open-m.png"
+  "m": "hamster/stand-open-m.png",
+  "r": [
+   1812,
+   182,
+   186,
+   145
+  ]
  },
  "hamster/walk1-open": {
   "w": 188,
@@ -2472,7 +3810,13 @@
    151
   ],
   "a": "hamster/walk1-open.png",
-  "m": "hamster/walk1-open-m.png"
+  "m": "hamster/walk1-open-m.png",
+  "r": [
+   892,
+   182,
+   188,
+   151
+  ]
  },
  "hamster/walk2-open": {
   "w": 185,
@@ -2482,7 +3826,13 @@
    156
   ],
   "a": "hamster/walk2-open.png",
-  "m": "hamster/walk2-open-m.png"
+  "m": "hamster/walk2-open-m.png",
+  "r": [
+   144,
+   182,
+   185,
+   156
+  ]
  },
  "hamster/sit-open": {
   "w": 146,
@@ -2492,7 +3842,13 @@
    180
   ],
   "a": "hamster/sit-open.png",
-  "m": "hamster/sit-open-m.png"
+  "m": "hamster/sit-open-m.png",
+  "r": [
+   301,
+   0,
+   146,
+   180
+  ]
  },
  "hamster/lie-open": {
   "w": 188,
@@ -2502,7 +3858,13 @@
    129
   ],
   "a": "hamster/lie-open.png",
-  "m": "hamster/lie-open-m.png"
+  "m": "hamster/lie-open-m.png",
+  "r": [
+   183,
+   341,
+   188,
+   129
+  ]
  },
  "hamster/meow": {
   "w": 165,
@@ -2512,7 +3874,13 @@
    148
   ],
   "a": "hamster/meow.png",
-  "m": "hamster/meow-m.png"
+  "m": "hamster/meow-m.png",
+  "r": [
+   1289,
+   182,
+   165,
+   148
+  ]
  },
  "hamster/stretch": {
   "w": 180,
@@ -2522,7 +3890,13 @@
    160
   ],
   "a": "hamster/stretch.png",
-  "m": "hamster/stretch-m.png"
+  "m": "hamster/stretch-m.png",
+  "r": [
+   1750,
+   0,
+   180,
+   160
+  ]
  },
  "hamster/yawn": {
   "w": 181,
@@ -2532,7 +3906,13 @@
    140
   ],
   "a": "hamster/yawn.png",
-  "m": "hamster/yawn-m.png"
+  "m": "hamster/yawn-m.png",
+  "r": [
+   0,
+   341,
+   181,
+   140
+  ]
  },
  "hamster/groom": {
   "w": 142,
@@ -2542,7 +3922,13 @@
    157
   ],
   "a": "hamster/groom.png",
-  "m": "hamster/groom-m.png"
+  "m": "hamster/groom-m.png",
+  "r": [
+   0,
+   182,
+   142,
+   157
+  ]
  },
  "hamster/play": {
   "w": 184,
@@ -2552,7 +3938,13 @@
    155
   ],
   "a": "hamster/play.png",
-  "m": "hamster/play-m.png"
+  "m": "hamster/play-m.png",
+  "r": [
+   331,
+   182,
+   184,
+   155
+  ]
  },
  "hamster/tilt": {
   "w": 140,
@@ -2562,7 +3954,13 @@
    180
   ],
   "a": "hamster/tilt.png",
-  "m": "hamster/tilt-m.png"
+  "m": "hamster/tilt-m.png",
+  "r": [
+   449,
+   0,
+   140,
+   180
+  ]
  },
  "hamster/wake": {
   "w": 150,
@@ -2572,7 +3970,13 @@
    171
   ],
   "a": "hamster/wake.png",
-  "m": "hamster/wake-m.png"
+  "m": "hamster/wake-m.png",
+  "r": [
+   1265,
+   0,
+   150,
+   171
+  ]
  },
  "djungarian/stand-open": {
   "w": 146,
@@ -2582,7 +3986,13 @@
    118
   ],
   "a": "djungarian/stand-open.png",
-  "m": "djungarian/stand-open-m.png"
+  "m": "djungarian/stand-open-m.png",
+  "r": [
+   1371,
+   158,
+   146,
+   118
+  ]
  },
  "djungarian/walk1-open": {
   "w": 153,
@@ -2592,7 +4002,13 @@
    122
   ],
   "a": "djungarian/walk1-open.png",
-  "m": "djungarian/walk1-open-m.png"
+  "m": "djungarian/walk1-open-m.png",
+  "r": [
+   1045,
+   158,
+   153,
+   122
+  ]
  },
  "djungarian/walk2-open": {
   "w": 157,
@@ -2602,7 +4018,13 @@
    123
   ],
   "a": "djungarian/walk2-open.png",
-  "m": "djungarian/walk2-open-m.png"
+  "m": "djungarian/walk2-open-m.png",
+  "r": [
+   735,
+   158,
+   157,
+   123
+  ]
  },
  "djungarian/sit-open": {
   "w": 123,
@@ -2612,7 +4034,13 @@
    150
   ],
   "a": "djungarian/sit-open.png",
-  "m": "djungarian/sit-open-m.png"
+  "m": "djungarian/sit-open-m.png",
+  "r": [
+   602,
+   0,
+   123,
+   150
+  ]
  },
  "djungarian/lie-open": {
   "w": 159,
@@ -2622,7 +4050,13 @@
    111
   ],
   "a": "djungarian/lie-open.png",
-  "m": "djungarian/lie-open-m.png"
+  "m": "djungarian/lie-open-m.png",
+  "r": [
+   1650,
+   158,
+   159,
+   111
+  ]
  },
  "djungarian/meow": {
   "w": 124,
@@ -2632,7 +4066,13 @@
    148
   ],
   "a": "djungarian/meow.png",
-  "m": "djungarian/meow-m.png"
+  "m": "djungarian/meow-m.png",
+  "r": [
+   1067,
+   0,
+   124,
+   148
+  ]
  },
  "djungarian/stretch": {
   "w": 186,
@@ -2642,7 +4082,13 @@
    156
   ],
   "a": "djungarian/stretch.png",
-  "m": "djungarian/stretch-m.png"
+  "m": "djungarian/stretch-m.png",
+  "r": [
+   0,
+   0,
+   186,
+   156
+  ]
  },
  "djungarian/yawn": {
   "w": 178,
@@ -2652,7 +4098,13 @@
    142
   ],
   "a": "djungarian/yawn.png",
-  "m": "djungarian/yawn-m.png"
+  "m": "djungarian/yawn-m.png",
+  "r": [
+   1532,
+   0,
+   178,
+   142
+  ]
  },
  "djungarian/groom": {
   "w": 169,
@@ -2662,7 +4114,13 @@
    148
   ],
   "a": "djungarian/groom.png",
-  "m": "djungarian/groom-m.png"
+  "m": "djungarian/groom-m.png",
+  "r": [
+   896,
+   0,
+   169,
+   148
+  ]
  },
  "djungarian/play": {
   "w": 198,
@@ -2672,7 +4130,13 @@
    148
   ],
   "a": "djungarian/play.png",
-  "m": "djungarian/play-m.png"
+  "m": "djungarian/play-m.png",
+  "r": [
+   1193,
+   0,
+   198,
+   148
+  ]
  },
  "djungarian/tilt": {
   "w": 167,
@@ -2682,7 +4146,13 @@
    150
   ],
   "a": "djungarian/tilt.png",
-  "m": "djungarian/tilt-m.png"
+  "m": "djungarian/tilt-m.png",
+  "r": [
+   727,
+   0,
+   167,
+   150
+  ]
  },
  "djungarian/wake": {
   "w": 163,
@@ -2692,7 +4162,13 @@
    152
   ],
   "a": "djungarian/wake.png",
-  "m": "djungarian/wake-m.png"
+  "m": "djungarian/wake-m.png",
+  "r": [
+   188,
+   0,
+   163,
+   152
+  ]
  },
  "cockatiel/stand-open": {
   "w": 210,
@@ -2702,7 +4178,13 @@
    210
   ],
   "a": "cockatiel/stand-open.png",
-  "m": "cockatiel/stand-open-m.png"
+  "m": "cockatiel/stand-open-m.png",
+  "r": [
+   1153,
+   234,
+   210,
+   210
+  ]
  },
  "cockatiel/walk1-open": {
   "w": 203,
@@ -2712,7 +4194,13 @@
    201
   ],
   "a": "cockatiel/walk1-open.png",
-  "m": "cockatiel/walk1-open-m.png"
+  "m": "cockatiel/walk1-open-m.png",
+  "r": [
+   208,
+   461,
+   203,
+   201
+  ]
  },
  "cockatiel/walk2-open": {
   "w": 202,
@@ -2722,7 +4210,13 @@
    207
   ],
   "a": "cockatiel/walk2-open.png",
-  "m": "cockatiel/walk2-open-m.png"
+  "m": "cockatiel/walk2-open-m.png",
+  "r": [
+   1365,
+   234,
+   202,
+   207
+  ]
  },
  "cockatiel/sit-open": {
   "w": 201,
@@ -2732,7 +4226,13 @@
    225
   ],
   "a": "cockatiel/sit-open.png",
-  "m": "cockatiel/sit-open-m.png"
+  "m": "cockatiel/sit-open-m.png",
+  "r": [
+   1537,
+   0,
+   201,
+   225
+  ]
  },
  "cockatiel/lie-open": {
   "w": 221,
@@ -2742,7 +4242,13 @@
    204
   ],
   "a": "cockatiel/lie-open.png",
-  "m": "cockatiel/lie-open-m.png"
+  "m": "cockatiel/lie-open-m.png",
+  "r": [
+   1772,
+   234,
+   221,
+   204
+  ]
  },
  "cockatiel/meow": {
   "w": 193,
@@ -2752,7 +4258,13 @@
    190
   ],
   "a": "cockatiel/meow.png",
-  "m": "cockatiel/meow-m.png"
+  "m": "cockatiel/meow-m.png",
+  "r": [
+   838,
+   461,
+   193,
+   190
+  ]
  },
  "cockatiel/stretch": {
   "w": 253,
@@ -2762,7 +4274,13 @@
    232
   ],
   "a": "cockatiel/stretch.png",
-  "m": "cockatiel/stretch-m.png"
+  "m": "cockatiel/stretch-m.png",
+  "r": [
+   0,
+   0,
+   253,
+   232
+  ]
  },
  "cockatiel/yawn": {
   "w": 194,
@@ -2772,7 +4290,13 @@
    225
   ],
   "a": "cockatiel/yawn.png",
-  "m": "cockatiel/yawn-m.png"
+  "m": "cockatiel/yawn-m.png",
+  "r": [
+   0,
+   234,
+   194,
+   225
+  ]
  },
  "cockatiel/groom": {
   "w": 214,
@@ -2782,7 +4306,13 @@
    228
   ],
   "a": "cockatiel/groom.png",
-  "m": "cockatiel/groom-m.png"
+  "m": "cockatiel/groom-m.png",
+  "r": [
+   495,
+   0,
+   214,
+   228
+  ]
  },
  "cockatiel/play": {
   "w": 238,
@@ -2792,7 +4322,13 @@
    231
   ],
   "a": "cockatiel/play.png",
-  "m": "cockatiel/play-m.png"
+  "m": "cockatiel/play-m.png",
+  "r": [
+   255,
+   0,
+   238,
+   231
+  ]
  },
  "cockatiel/tilt": {
   "w": 205,
@@ -2802,7 +4338,13 @@
    225
   ],
   "a": "cockatiel/tilt.png",
-  "m": "cockatiel/tilt-m.png"
+  "m": "cockatiel/tilt-m.png",
+  "r": [
+   1740,
+   0,
+   205,
+   225
+  ]
  },
  "cockatiel/wake": {
   "w": 216,
@@ -2812,7 +4354,13 @@
    226
   ],
   "a": "cockatiel/wake.png",
-  "m": "cockatiel/wake-m.png"
+  "m": "cockatiel/wake-m.png",
+  "r": [
+   711,
+   0,
+   216,
+   226
+  ]
  },
  "budgie/stand-open": {
   "w": 213,
@@ -2822,7 +4370,13 @@
    183
   ],
   "a": "budgie/stand-open.png",
-  "m": "budgie/stand-open-m.png"
+  "m": "budgie/stand-open-m.png",
+  "r": [
+   1717,
+   230,
+   213,
+   183
+  ]
  },
  "budgie/walk1-open": {
   "w": 214,
@@ -2832,7 +4386,13 @@
    180
   ],
   "a": "budgie/walk1-open.png",
-  "m": "budgie/walk1-open-m.png"
+  "m": "budgie/walk1-open-m.png",
+  "r": [
+   212,
+   418,
+   214,
+   180
+  ]
  },
  "budgie/walk2-open": {
   "w": 210,
@@ -2842,7 +4402,13 @@
    184
   ],
   "a": "budgie/walk2-open.png",
-  "m": "budgie/walk2-open-m.png"
+  "m": "budgie/walk2-open-m.png",
+  "r": [
+   1505,
+   230,
+   210,
+   184
+  ]
  },
  "budgie/sit-open": {
   "w": 202,
@@ -2852,7 +4418,13 @@
    186
   ],
   "a": "budgie/sit-open.png",
-  "m": "budgie/sit-open-m.png"
+  "m": "budgie/sit-open-m.png",
+  "r": [
+   381,
+   230,
+   202,
+   186
+  ]
  },
  "budgie/lie-open": {
   "w": 224,
@@ -2862,7 +4434,13 @@
    176
   ],
   "a": "budgie/lie-open.png",
-  "m": "budgie/lie-open-m.png"
+  "m": "budgie/lie-open-m.png",
+  "r": [
+   845,
+   418,
+   224,
+   176
+  ]
  },
  "budgie/meow": {
   "w": 247,
@@ -2872,7 +4450,13 @@
    228
   ],
   "a": "budgie/meow.png",
-  "m": "budgie/meow-m.png"
+  "m": "budgie/meow-m.png",
+  "r": [
+   0,
+   0,
+   247,
+   228
+  ]
  },
  "budgie/stretch": {
   "w": 259,
@@ -2882,7 +4466,13 @@
    185
   ],
   "a": "budgie/stretch.png",
-  "m": "budgie/stretch-m.png"
+  "m": "budgie/stretch-m.png",
+  "r": [
+   814,
+   230,
+   259,
+   185
+  ]
  },
  "budgie/yawn": {
   "w": 206,
@@ -2892,7 +4482,13 @@
    188
   ],
   "a": "budgie/yawn.png",
-  "m": "budgie/yawn-m.png"
+  "m": "budgie/yawn-m.png",
+  "r": [
+   1706,
+   0,
+   206,
+   188
+  ]
  },
  "budgie/groom": {
   "w": 216,
@@ -2902,7 +4498,13 @@
    189
   ],
   "a": "budgie/groom.png",
-  "m": "budgie/groom-m.png"
+  "m": "budgie/groom-m.png",
+  "r": [
+   1109,
+   0,
+   216,
+   189
+  ]
  },
  "budgie/play": {
   "w": 242,
@@ -2912,7 +4514,13 @@
    199
   ],
   "a": "budgie/play.png",
-  "m": "budgie/play-m.png"
+  "m": "budgie/play-m.png",
+  "r": [
+   249,
+   0,
+   242,
+   199
+  ]
  },
  "budgie/tilt": {
   "w": 227,
@@ -2922,7 +4530,13 @@
    186
   ],
   "a": "budgie/tilt.png",
-  "m": "budgie/tilt-m.png"
+  "m": "budgie/tilt-m.png",
+  "r": [
+   585,
+   230,
+   227,
+   186
+  ]
  },
  "budgie/wake": {
   "w": 221,
@@ -2932,7 +4546,13 @@
    191
   ],
   "a": "budgie/wake.png",
-  "m": "budgie/wake-m.png"
+  "m": "budgie/wake-m.png",
+  "r": [
+   680,
+   0,
+   221,
+   191
+  ]
  },
  "room-empty": {
   "w": 1244,
@@ -2947,7 +4567,13 @@
    265
   ],
   "a": "cat/wb3.png",
-  "m": "cat/wb3-m.png"
+  "m": "cat/wb3-m.png",
+  "r": [
+   1618,
+   608,
+   255,
+   265
+  ]
  },
  "cat/wf3": {
   "w": 325,
@@ -2957,7 +4583,13 @@
    293
   ],
   "a": "cat/wf3.png",
-  "m": "cat/wf3-m.png"
+  "m": "cat/wf3-m.png",
+  "r": [
+   0,
+   608,
+   325,
+   293
+  ]
  },
  "abyssinian/wb2b": {
   "w": 267,
@@ -2967,7 +4599,13 @@
    288
   ],
   "a": "abyssinian/wb2b.png",
-  "m": "abyssinian/wb2b-m.png"
+  "m": "abyssinian/wb2b-m.png",
+  "r": [
+   1114,
+   612,
+   267,
+   288
+  ]
  },
  "abyssinian/wb3b": {
   "w": 274,
@@ -2977,7 +4615,13 @@
    289
   ],
   "a": "abyssinian/wb3b.png",
-  "m": "abyssinian/wb3b-m.png"
+  "m": "abyssinian/wb3b-m.png",
+  "r": [
+   282,
+   612,
+   274,
+   289
+  ]
  },
  "abyssinian/wf3c": {
   "w": 320,
@@ -2987,7 +4631,13 @@
    296
   ],
   "a": "abyssinian/wf3c.png",
-  "m": "abyssinian/wf3c-m.png"
+  "m": "abyssinian/wf3c-m.png",
+  "r": [
+   595,
+   314,
+   320,
+   296
+  ]
  },
  "munchkin-cream/wb3": {
   "w": 274,
@@ -2997,7 +4647,13 @@
    261
   ],
   "a": "munchkin-cream/wb3.png",
-  "m": "munchkin-cream/wb3-m.png"
+  "m": "munchkin-cream/wb3-m.png",
+  "r": [
+   534,
+   0,
+   274,
+   261
+  ]
  },
  "munchkin-cream/wf3": {
   "w": 295,
@@ -3007,7 +4663,13 @@
    259
   ],
   "a": "munchkin-cream/wf3.png",
-  "m": "munchkin-cream/wf3-m.png"
+  "m": "munchkin-cream/wf3-m.png",
+  "r": [
+   0,
+   269,
+   295,
+   259
+  ]
  },
  "munchkin-graywhite/wb3": {
   "w": 265,
@@ -3017,7 +4679,13 @@
    266
   ],
   "a": "munchkin-graywhite/wb3.png",
-  "m": "munchkin-graywhite/wb3-m.png"
+  "m": "munchkin-graywhite/wb3-m.png",
+  "r": [
+   264,
+   0,
+   265,
+   266
+  ]
  },
  "munchkin-graywhite/wf3": {
   "w": 293,
@@ -3027,7 +4695,13 @@
    259
   ],
   "a": "munchkin-graywhite/wf3.png",
-  "m": "munchkin-graywhite/wf3-m.png"
+  "m": "munchkin-graywhite/wf3-m.png",
+  "r": [
+   1651,
+   0,
+   293,
+   259
+  ]
  },
  "munchkin-calico/wb3": {
   "w": 281,
@@ -3037,7 +4711,13 @@
    275
   ],
   "a": "munchkin-calico/wb3.png",
-  "m": "munchkin-calico/wb3-m.png"
+  "m": "munchkin-calico/wb3-m.png",
+  "r": [
+   274,
+   0,
+   281,
+   275
+  ]
  },
  "munchkin-calico/wf3": {
   "w": 284,
@@ -3047,7 +4727,13 @@
    250
   ],
   "a": "munchkin-calico/wf3.png",
-  "m": "munchkin-calico/wf3-m.png"
+  "m": "munchkin-calico/wf3-m.png",
+  "r": [
+   1559,
+   277,
+   284,
+   250
+  ]
  },
  "shiba/wb3": {
   "w": 238,
@@ -3057,7 +4743,13 @@
    279
   ],
   "a": "shiba/wb3.png",
-  "m": "shiba/wb3-m.png"
+  "m": "shiba/wb3-m.png",
+  "r": [
+   826,
+   599,
+   238,
+   279
+  ]
  },
  "shiba/wf3": {
   "w": 310,
@@ -3067,7 +4759,13 @@
    286
   ],
   "a": "shiba/wf3.png",
-  "m": "shiba/wf3-m.png"
+  "m": "shiba/wf3-m.png",
+  "r": [
+   287,
+   599,
+   310,
+   286
+  ]
  },
  "bordercollie/wb3": {
   "w": 286,
@@ -3077,7 +4775,13 @@
    297
   ],
   "a": "bordercollie/wb3.png",
-  "m": "bordercollie/wb3-m.png"
+  "m": "bordercollie/wb3-m.png",
+  "r": [
+   1517,
+   347,
+   286,
+   297
+  ]
  },
  "bordercollie/wf3": {
   "w": 378,
@@ -3087,7 +4791,13 @@
    289
   ],
   "a": "bordercollie/wf3.png",
-  "m": "bordercollie/wf3-m.png"
+  "m": "bordercollie/wf3-m.png",
+  "r": [
+   1661,
+   679,
+   378,
+   289
+  ]
  },
  "hamster/wb3": {
   "w": 176,
@@ -3097,7 +4807,13 @@
    172
   ],
   "a": "hamster/wb3.png",
-  "m": "hamster/wb3-m.png"
+  "m": "hamster/wb3-m.png",
+  "r": [
+   1087,
+   0,
+   176,
+   172
+  ]
  },
  "hamster/wf3": {
   "w": 205,
@@ -3107,7 +4823,13 @@
    151
   ],
   "a": "hamster/wf3.png",
-  "m": "hamster/wf3-m.png"
+  "m": "hamster/wf3-m.png",
+  "r": [
+   1082,
+   182,
+   205,
+   151
+  ]
  },
  "djungarian/wb3": {
   "w": 135,
@@ -3117,7 +4839,13 @@
    134
   ],
   "a": "djungarian/wb3.png",
-  "m": "djungarian/wb3-m.png"
+  "m": "djungarian/wb3-m.png",
+  "r": [
+   0,
+   158,
+   135,
+   134
+  ]
  },
  "djungarian/wf3": {
   "w": 169,
@@ -3127,7 +4855,13 @@
    122
   ],
   "a": "djungarian/wf3.png",
-  "m": "djungarian/wf3-m.png"
+  "m": "djungarian/wf3-m.png",
+  "r": [
+   1200,
+   158,
+   169,
+   122
+  ]
  },
  "cockatiel/wb3": {
   "w": 182,
@@ -3137,7 +4871,13 @@
    211
   ],
   "a": "cockatiel/wb3.png",
-  "m": "cockatiel/wb3-m.png"
+  "m": "cockatiel/wb3-m.png",
+  "r": [
+   969,
+   234,
+   182,
+   211
+  ]
  },
  "cockatiel/wf3": {
   "w": 208,
@@ -3147,7 +4887,13 @@
    201
   ],
   "a": "cockatiel/wf3.png",
-  "m": "cockatiel/wf3-m.png"
+  "m": "cockatiel/wf3-m.png",
+  "r": [
+   413,
+   461,
+   208,
+   201
+  ]
  },
  "budgie/wb3": {
   "w": 189,
@@ -3157,7 +4903,13 @@
    189
   ],
   "a": "budgie/wb3.png",
-  "m": "budgie/wb3-m.png"
+  "m": "budgie/wb3-m.png",
+  "r": [
+   1515,
+   0,
+   189,
+   189
+  ]
  },
  "budgie/wf3": {
   "w": 222,
@@ -3167,7 +4919,13 @@
    180
   ],
   "a": "budgie/wf3.png",
-  "m": "budgie/wf3-m.png"
+  "m": "budgie/wf3-m.png",
+  "r": [
+   428,
+   418,
+   222,
+   180
+  ]
  },
  "blackcat/stand-front": {
   "w": 268,
@@ -3177,7 +4935,13 @@
    286
   ],
   "a": "blackcat/stand-front.png",
-  "m": "blackcat/stand-front-m.png"
+  "m": "blackcat/stand-front-m.png",
+  "r": [
+   819,
+   308,
+   268,
+   286
+  ]
  },
  "blackcat/walk1-front": {
   "w": 284,
@@ -3187,7 +4951,13 @@
    283
   ],
   "a": "blackcat/walk1-front.png",
-  "m": "blackcat/walk1-front-m.png"
+  "m": "blackcat/walk1-front-m.png",
+  "r": [
+   1640,
+   308,
+   284,
+   283
+  ]
  },
  "blackcat/walk2-front": {
   "w": 293,
@@ -3197,7 +4967,13 @@
    285
   ],
   "a": "blackcat/walk2-front.png",
-  "m": "blackcat/walk2-front-m.png"
+  "m": "blackcat/walk2-front-m.png",
+  "r": [
+   1089,
+   308,
+   293,
+   285
+  ]
  },
  "blackcat/sit-front": {
   "w": 247,
@@ -3207,7 +4983,13 @@
    300
   ],
   "a": "blackcat/sit-front.png",
-  "m": "blackcat/sit-front-m.png"
+  "m": "blackcat/sit-front-m.png",
+  "r": [
+   1070,
+   0,
+   247,
+   300
+  ]
  },
  "blackcat/lie-front": {
   "w": 300,
@@ -3217,7 +4999,13 @@
    218
   ],
   "a": "blackcat/lie-front.png",
-  "m": "blackcat/lie-front-m.png"
+  "m": "blackcat/lie-front-m.png",
+  "r": [
+   535,
+   891,
+   300,
+   218
+  ]
  },
  "blackcat/sleep-front": {
   "w": 281,
@@ -3227,7 +5015,13 @@
    206
   ],
   "a": "blackcat/sleep-front.png",
-  "m": "blackcat/sleep-front-m.png"
+  "m": "blackcat/sleep-front-m.png",
+  "r": [
+   1141,
+   891,
+   281,
+   206
+  ]
  },
  "blackcat/stand-back": {
   "w": 266,
@@ -3237,7 +5031,13 @@
    279
   ],
   "a": "blackcat/stand-back.png",
-  "m": "blackcat/stand-back-m.png"
+  "m": "blackcat/stand-back-m.png",
+  "r": [
+   879,
+   606,
+   266,
+   279
+  ]
  },
  "blackcat/walk1-back": {
   "w": 268,
@@ -3247,7 +5047,13 @@
    273
   ],
   "a": "blackcat/walk1-back.png",
-  "m": "blackcat/walk1-back-m.png"
+  "m": "blackcat/walk1-back-m.png",
+  "r": [
+   1421,
+   606,
+   268,
+   273
+  ]
  },
  "blackcat/walk2-back": {
   "w": 272,
@@ -3257,7 +5063,13 @@
    274
   ],
   "a": "blackcat/walk2-back.png",
-  "m": "blackcat/walk2-back-m.png"
+  "m": "blackcat/walk2-back-m.png",
+  "r": [
+   1147,
+   606,
+   272,
+   274
+  ]
  },
  "blackcat/pet-back": {
   "w": 234,
@@ -3267,7 +5079,13 @@
    300
   ],
   "a": "blackcat/pet-back.png",
-  "m": "blackcat/pet-back-m.png"
+  "m": "blackcat/pet-back-m.png",
+  "r": [
+   834,
+   0,
+   234,
+   300
+  ]
  },
  "blackcat/eat-back": {
   "w": 289,
@@ -3277,7 +5095,13 @@
    237
   ],
   "a": "blackcat/eat-back.png",
-  "m": "blackcat/eat-back-m.png"
+  "m": "blackcat/eat-back-m.png",
+  "r": [
+   244,
+   891,
+   289,
+   237
+  ]
  },
  "blackcat/hug-back": {
   "w": 269,
@@ -3287,7 +5111,13 @@
    303
   ],
   "a": "blackcat/hug-back.png",
-  "m": "blackcat/hug-back-m.png"
+  "m": "blackcat/hug-back-m.png",
+  "r": [
+   312,
+   0,
+   269,
+   303
+  ]
  },
  "kitchen/sink-front": {
   "w": 473,
@@ -3510,7 +5340,13 @@
    289
   ],
   "a": "blackcat/stand-open.png",
-  "m": "blackcat/stand-open-m.png"
+  "m": "blackcat/stand-open-m.png",
+  "r": [
+   544,
+   308,
+   273,
+   289
+  ]
  },
  "blackcat/walk1-open": {
   "w": 289,
@@ -3520,7 +5356,13 @@
    282
   ],
   "a": "blackcat/walk1-open.png",
-  "m": "blackcat/walk1-open-m.png"
+  "m": "blackcat/walk1-open-m.png",
+  "r": [
+   298,
+   606,
+   289,
+   282
+  ]
  },
  "blackcat/sit-open": {
   "w": 246,
@@ -3530,7 +5372,13 @@
    300
   ],
   "a": "blackcat/sit-open.png",
-  "m": "blackcat/sit-open-m.png"
+  "m": "blackcat/sit-open-m.png",
+  "r": [
+   1319,
+   0,
+   246,
+   300
+  ]
  },
  "blackcat/lie-open": {
   "w": 302,
@@ -3540,7 +5388,13 @@
    218
   ],
   "a": "blackcat/lie-open.png",
-  "m": "blackcat/lie-open-m.png"
+  "m": "blackcat/lie-open-m.png",
+  "r": [
+   837,
+   891,
+   302,
+   218
+  ]
  },
  "blackcat/meow": {
   "w": 243,
@@ -3550,7 +5404,13 @@
    296
   ],
   "a": "blackcat/meow.png",
-  "m": "blackcat/meow-m.png"
+  "m": "blackcat/meow-m.png",
+  "r": [
+   0,
+   308,
+   243,
+   296
+  ]
  },
  "blackcat/stretch": {
   "w": 297,
@@ -3560,7 +5420,13 @@
    296
   ],
   "a": "blackcat/stretch.png",
-  "m": "blackcat/stretch-m.png"
+  "m": "blackcat/stretch-m.png",
+  "r": [
+   245,
+   308,
+   297,
+   296
+  ]
  },
  "blackcat/yawn": {
   "w": 254,
@@ -3570,7 +5436,13 @@
    285
   ],
   "a": "blackcat/yawn.png",
-  "m": "blackcat/yawn-m.png"
+  "m": "blackcat/yawn-m.png",
+  "r": [
+   1384,
+   308,
+   254,
+   285
+  ]
  },
  "blackcat/groom": {
   "w": 242,
@@ -3580,7 +5452,13 @@
    269
   ],
   "a": "blackcat/groom.png",
-  "m": "blackcat/groom-m.png"
+  "m": "blackcat/groom-m.png",
+  "r": [
+   0,
+   891,
+   242,
+   269
+  ]
  },
  "blackcat/play": {
   "w": 310,
@@ -3590,7 +5468,13 @@
    306
   ],
   "a": "blackcat/play.png",
-  "m": "blackcat/play-m.png"
+  "m": "blackcat/play-m.png",
+  "r": [
+   0,
+   0,
+   310,
+   306
+  ]
  },
  "blackcat/tilt": {
   "w": 251,
@@ -3600,7 +5484,13 @@
    300
   ],
   "a": "blackcat/tilt.png",
-  "m": "blackcat/tilt-m.png"
+  "m": "blackcat/tilt-m.png",
+  "r": [
+   1567,
+   0,
+   251,
+   300
+  ]
  },
  "blackcat/wake": {
   "w": 249,
@@ -3610,7 +5500,13 @@
    301
   ],
   "a": "blackcat/wake.png",
-  "m": "blackcat/wake-m.png"
+  "m": "blackcat/wake-m.png",
+  "r": [
+   583,
+   0,
+   249,
+   301
+  ]
  },
  "blackcat/walk2-open": {
   "w": 296,
@@ -3620,7 +5516,13 @@
    283
   ],
   "a": "blackcat/walk2-open.png",
-  "m": "blackcat/walk2-open-m.png"
+  "m": "blackcat/walk2-open-m.png",
+  "r": [
+   0,
+   606,
+   296,
+   283
+  ]
  },
  "ragdoll/stand-front": {
   "w": 319,
@@ -3630,7 +5532,13 @@
    321
   ],
   "a": "ragdoll/stand-front.png",
-  "m": "ragdoll/stand-front-m.png"
+  "m": "ragdoll/stand-front-m.png",
+  "r": [
+   0,
+   661,
+   319,
+   321
+  ]
  },
  "ragdoll/walk1-front": {
   "w": 334,
@@ -3640,7 +5548,13 @@
    323
   ],
   "a": "ragdoll/walk1-front.png",
-  "m": "ragdoll/walk1-front-m.png"
+  "m": "ragdoll/walk1-front-m.png",
+  "r": [
+   0,
+   336,
+   334,
+   323
+  ]
  },
  "ragdoll/walk2-front": {
   "w": 336,
@@ -3650,7 +5564,13 @@
    323
   ],
   "a": "ragdoll/walk2-front.png",
-  "m": "ragdoll/walk2-front-m.png"
+  "m": "ragdoll/walk2-front-m.png",
+  "r": [
+   336,
+   336,
+   336,
+   323
+  ]
  },
  "ragdoll/sit-front": {
   "w": 302,
@@ -3660,7 +5580,13 @@
    324
   ],
   "a": "ragdoll/sit-front.png",
-  "m": "ragdoll/sit-front-m.png"
+  "m": "ragdoll/sit-front-m.png",
+  "r": [
+   631,
+   0,
+   302,
+   324
+  ]
  },
  "ragdoll/lie-front": {
   "w": 358,
@@ -3670,7 +5596,13 @@
    251
   ],
   "a": "ragdoll/lie-front.png",
-  "m": "ragdoll/lie-front-m.png"
+  "m": "ragdoll/lie-front-m.png",
+  "r": [
+   1292,
+   984,
+   358,
+   251
+  ]
  },
  "ragdoll/sleep-front": {
   "w": 323,
@@ -3680,7 +5612,13 @@
    246
   ],
   "a": "ragdoll/sleep-front.png",
-  "m": "ragdoll/sleep-front-m.png"
+  "m": "ragdoll/sleep-front-m.png",
+  "r": [
+   349,
+   1284,
+   323,
+   246
+  ]
  },
  "ragdoll/stand-back": {
   "w": 301,
@@ -3690,7 +5628,13 @@
    278
   ],
   "a": "ragdoll/stand-back.png",
-  "m": "ragdoll/stand-back-m.png"
+  "m": "ragdoll/stand-back-m.png",
+  "r": [
+   989,
+   984,
+   301,
+   278
+  ]
  },
  "ragdoll/walk1-back": {
   "w": 314,
@@ -3700,7 +5644,13 @@
    289
   ],
   "a": "ragdoll/walk1-back.png",
-  "m": "ragdoll/walk1-back-m.png"
+  "m": "ragdoll/walk1-back-m.png",
+  "r": [
+   329,
+   984,
+   314,
+   289
+  ]
  },
  "ragdoll/walk2-back": {
   "w": 327,
@@ -3710,7 +5660,13 @@
    298
   ],
   "a": "ragdoll/walk2-back.png",
-  "m": "ragdoll/walk2-back-m.png"
+  "m": "ragdoll/walk2-back-m.png",
+  "r": [
+   0,
+   984,
+   327,
+   298
+  ]
  },
  "ragdoll/pet-back": {
   "w": 277,
@@ -3720,7 +5676,13 @@
    324
   ],
   "a": "ragdoll/pet-back.png",
-  "m": "ragdoll/pet-back-m.png"
+  "m": "ragdoll/pet-back-m.png",
+  "r": [
+   352,
+   0,
+   277,
+   324
+  ]
  },
  "ragdoll/eat-back": {
   "w": 347,
@@ -3730,7 +5692,13 @@
    250
   ],
   "a": "ragdoll/eat-back.png",
-  "m": "ragdoll/eat-back-m.png"
+  "m": "ragdoll/eat-back-m.png",
+  "r": [
+   0,
+   1284,
+   347,
+   250
+  ]
  },
  "ragdoll/hug-back": {
   "w": 315,
@@ -3740,7 +5708,13 @@
    322
   ],
   "a": "ragdoll/hug-back.png",
-  "m": "ragdoll/hug-back-m.png"
+  "m": "ragdoll/hug-back-m.png",
+  "r": [
+   674,
+   336,
+   315,
+   322
+  ]
  },
  "british/stand-front": {
   "w": 290,
@@ -3750,7 +5724,13 @@
    301
   ],
   "a": "british/stand-front.png",
-  "m": "british/stand-front-m.png"
+  "m": "british/stand-front-m.png",
+  "r": [
+   1476,
+   0,
+   290,
+   301
+  ]
  },
  "british/walk1-front": {
   "w": 301,
@@ -3760,7 +5740,13 @@
    301
   ],
   "a": "british/walk1-front.png",
-  "m": "british/walk1-front-m.png"
+  "m": "british/walk1-front-m.png",
+  "r": [
+   310,
+   311,
+   301,
+   301
+  ]
  },
  "british/walk2-front": {
   "w": 306,
@@ -3770,7 +5756,13 @@
    309
   ],
   "a": "british/walk2-front.png",
-  "m": "british/walk2-front-m.png"
+  "m": "british/walk2-front-m.png",
+  "r": [
+   0,
+   0,
+   306,
+   309
+  ]
  },
  "british/sit-front": {
   "w": 266,
@@ -3780,7 +5772,13 @@
    300
   ],
   "a": "british/sit-front.png",
-  "m": "british/sit-front-m.png"
+  "m": "british/sit-front-m.png",
+  "r": [
+   872,
+   311,
+   266,
+   300
+  ]
  },
  "british/lie-front": {
   "w": 315,
@@ -3790,7 +5788,13 @@
    233
   ],
   "a": "british/lie-front.png",
-  "m": "british/lie-front-m.png"
+  "m": "british/lie-front-m.png",
+  "r": [
+   1097,
+   913,
+   315,
+   233
+  ]
  },
  "british/sleep-front": {
   "w": 290,
@@ -3800,7 +5804,13 @@
    237
   ],
   "a": "british/sleep-front.png",
-  "m": "british/sleep-front-m.png"
+  "m": "british/sleep-front-m.png",
+  "r": [
+   805,
+   913,
+   290,
+   237
+  ]
  },
  "british/stand-back": {
   "w": 254,
@@ -3810,7 +5820,13 @@
    262
   ],
   "a": "british/stand-back.png",
-  "m": "british/stand-back-m.png"
+  "m": "british/stand-back-m.png",
+  "r": [
+   549,
+   913,
+   254,
+   262
+  ]
  },
  "british/walk1-back": {
   "w": 254,
@@ -3820,7 +5836,13 @@
    269
   ],
   "a": "british/walk1-back.png",
-  "m": "british/walk1-back-m.png"
+  "m": "british/walk1-back-m.png",
+  "r": [
+   1763,
+   614,
+   254,
+   269
+  ]
  },
  "british/walk2-back": {
   "w": 266,
@@ -3830,7 +5852,13 @@
    266
   ],
   "a": "british/walk2-back.png",
-  "m": "british/walk2-back-m.png"
+  "m": "british/walk2-back-m.png",
+  "r": [
+   281,
+   913,
+   266,
+   266
+  ]
  },
  "british/pet-back": {
   "w": 257,
@@ -3840,7 +5868,13 @@
    300
   ],
   "a": "british/pet-back.png",
-  "m": "british/pet-back-m.png"
+  "m": "british/pet-back-m.png",
+  "r": [
+   613,
+   311,
+   257,
+   300
+  ]
  },
  "british/eat-back": {
   "w": 274,
@@ -3850,7 +5884,13 @@
    291
   ],
   "a": "british/eat-back.png",
-  "m": "british/eat-back-m.png"
+  "m": "british/eat-back-m.png",
+  "r": [
+   914,
+   614,
+   274,
+   291
+  ]
  },
  "british/hug-back": {
   "w": 296,
@@ -3860,7 +5900,13 @@
    302
   ],
   "a": "british/hug-back.png",
-  "m": "british/hug-back-m.png"
+  "m": "british/hug-back-m.png",
+  "r": [
+   573,
+   0,
+   296,
+   302
+  ]
  },
  "ragdoll/stand-open": {
   "w": 308,
@@ -3870,7 +5916,13 @@
    317
   ],
   "a": "ragdoll/stand-open.png",
-  "m": "ragdoll/stand-open-m.png"
+  "m": "ragdoll/stand-open-m.png",
+  "r": [
+   657,
+   661,
+   308,
+   317
+  ]
  },
  "ragdoll/walk1-open": {
   "w": 320,
@@ -3880,7 +5932,13 @@
    322
   ],
   "a": "ragdoll/walk1-open.png",
-  "m": "ragdoll/walk1-open-m.png"
+  "m": "ragdoll/walk1-open-m.png",
+  "r": [
+   991,
+   336,
+   320,
+   322
+  ]
  },
  "ragdoll/walk2-open": {
   "w": 321,
@@ -3890,7 +5948,13 @@
    322
   ],
   "a": "ragdoll/walk2-open.png",
-  "m": "ragdoll/walk2-open-m.png"
+  "m": "ragdoll/walk2-open-m.png",
+  "r": [
+   1313,
+   336,
+   321,
+   322
+  ]
  },
  "ragdoll/sit-open": {
   "w": 294,
@@ -3900,7 +5964,13 @@
    324
   ],
   "a": "ragdoll/sit-open.png",
-  "m": "ragdoll/sit-open-m.png"
+  "m": "ragdoll/sit-open-m.png",
+  "r": [
+   935,
+   0,
+   294,
+   324
+  ]
  },
  "ragdoll/lie-open": {
   "w": 350,
@@ -3910,7 +5980,13 @@
    251
   ],
   "a": "ragdoll/lie-open.png",
-  "m": "ragdoll/lie-open-m.png"
+  "m": "ragdoll/lie-open-m.png",
+  "r": [
+   1652,
+   984,
+   350,
+   251
+  ]
  },
  "ragdoll/meow": {
   "w": 288,
@@ -3920,7 +5996,13 @@
    314
   ],
   "a": "ragdoll/meow.png",
-  "m": "ragdoll/meow-m.png"
+  "m": "ragdoll/meow-m.png",
+  "r": [
+   967,
+   661,
+   288,
+   314
+  ]
  },
  "ragdoll/stretch": {
   "w": 334,
@@ -3930,7 +6012,13 @@
    318
   ],
   "a": "ragdoll/stretch.png",
-  "m": "ragdoll/stretch-m.png"
+  "m": "ragdoll/stretch-m.png",
+  "r": [
+   321,
+   661,
+   334,
+   318
+  ]
  },
  "ragdoll/yawn": {
   "w": 316,
@@ -3940,7 +6028,13 @@
    308
   ],
   "a": "ragdoll/yawn.png",
-  "m": "ragdoll/yawn-m.png"
+  "m": "ragdoll/yawn-m.png",
+  "r": [
+   1257,
+   661,
+   316,
+   308
+  ]
  },
  "ragdoll/groom": {
   "w": 298,
@@ -3950,7 +6044,13 @@
    306
   ],
   "a": "ragdoll/groom.png",
-  "m": "ragdoll/groom-m.png"
+  "m": "ragdoll/groom-m.png",
+  "r": [
+   1575,
+   661,
+   298,
+   306
+  ]
  },
  "ragdoll/play": {
   "w": 350,
@@ -3960,7 +6060,13 @@
    334
   ],
   "a": "ragdoll/play.png",
-  "m": "ragdoll/play-m.png"
+  "m": "ragdoll/play-m.png",
+  "r": [
+   0,
+   0,
+   350,
+   334
+  ]
  },
  "ragdoll/tilt": {
   "w": 278,
@@ -3970,7 +6076,13 @@
    324
   ],
   "a": "ragdoll/tilt.png",
-  "m": "ragdoll/tilt-m.png"
+  "m": "ragdoll/tilt-m.png",
+  "r": [
+   1231,
+   0,
+   278,
+   324
+  ]
  },
  "ragdoll/wake": {
   "w": 296,
@@ -3980,7 +6092,13 @@
    323
   ],
   "a": "ragdoll/wake.png",
-  "m": "ragdoll/wake-m.png"
+  "m": "ragdoll/wake-m.png",
+  "r": [
+   1511,
+   0,
+   296,
+   323
+  ]
  },
  "british/stand-open": {
   "w": 289,
@@ -3990,7 +6108,13 @@
    297
   ],
   "a": "british/stand-open.png",
-  "m": "british/stand-open-m.png"
+  "m": "british/stand-open-m.png",
+  "r": [
+   0,
+   614,
+   289,
+   297
+  ]
  },
  "british/walk1-open": {
   "w": 299,
@@ -4000,7 +6124,13 @@
    294
   ],
   "a": "british/walk1-open.png",
-  "m": "british/walk1-open-m.png"
+  "m": "british/walk1-open-m.png",
+  "r": [
+   291,
+   614,
+   299,
+   294
+  ]
  },
  "british/walk2-open": {
   "w": 303,
@@ -4010,7 +6140,13 @@
    302
   ],
   "a": "british/walk2-open.png",
-  "m": "british/walk2-open-m.png"
+  "m": "british/walk2-open-m.png",
+  "r": [
+   1171,
+   0,
+   303,
+   302
+  ]
  },
  "british/sit-open": {
   "w": 263,
@@ -4020,7 +6156,13 @@
    300
   ],
   "a": "british/sit-open.png",
-  "m": "british/sit-open-m.png"
+  "m": "british/sit-open-m.png",
+  "r": [
+   1140,
+   311,
+   263,
+   300
+  ]
  },
  "british/lie-open": {
   "w": 318,
@@ -4030,7 +6172,13 @@
    231
   ],
   "a": "british/lie-open.png",
-  "m": "british/lie-open-m.png"
+  "m": "british/lie-open-m.png",
+  "r": [
+   1414,
+   913,
+   318,
+   231
+  ]
  },
  "british/meow": {
   "w": 263,
@@ -4040,7 +6188,13 @@
    303
   ],
   "a": "british/meow.png",
-  "m": "british/meow-m.png"
+  "m": "british/meow-m.png",
+  "r": [
+   308,
+   0,
+   263,
+   303
+  ]
  },
  "british/stretch": {
   "w": 308,
@@ -4050,7 +6204,13 @@
    301
   ],
   "a": "british/stretch.png",
-  "m": "british/stretch-m.png"
+  "m": "british/stretch-m.png",
+  "r": [
+   0,
+   311,
+   308,
+   301
+  ]
  },
  "british/yawn": {
   "w": 286,
@@ -4060,7 +6220,13 @@
    300
   ],
   "a": "british/yawn.png",
-  "m": "british/yawn-m.png"
+  "m": "british/yawn-m.png",
+  "r": [
+   1660,
+   311,
+   286,
+   300
+  ]
  },
  "british/groom": {
   "w": 286,
@@ -4070,7 +6236,13 @@
    279
   ],
   "a": "british/groom.png",
-  "m": "british/groom-m.png"
+  "m": "british/groom-m.png",
+  "r": [
+   1475,
+   614,
+   286,
+   279
+  ]
  },
  "british/play": {
   "w": 298,
@@ -4080,7 +6252,13 @@
    302
   ],
   "a": "british/play.png",
-  "m": "british/play-m.png"
+  "m": "british/play-m.png",
+  "r": [
+   871,
+   0,
+   298,
+   302
+  ]
  },
  "british/tilt": {
   "w": 253,
@@ -4090,7 +6268,13 @@
    300
   ],
   "a": "british/tilt.png",
-  "m": "british/tilt-m.png"
+  "m": "british/tilt-m.png",
+  "r": [
+   1405,
+   311,
+   253,
+   300
+  ]
  },
  "british/wake": {
   "w": 283,
@@ -4100,7 +6284,13 @@
    283
   ],
   "a": "british/wake.png",
-  "m": "british/wake-m.png"
+  "m": "british/wake-m.png",
+  "r": [
+   1190,
+   614,
+   283,
+   283
+  ]
  },
  "corgi/stand-front": {
   "w": 258,
@@ -4110,7 +6300,13 @@
    252
   ],
   "a": "corgi/stand-front.png",
-  "m": "corgi/stand-front-m.png"
+  "m": "corgi/stand-front-m.png",
+  "r": [
+   1464,
+   287,
+   258,
+   252
+  ]
  },
  "corgi/walk1-front": {
   "w": 260,
@@ -4120,7 +6316,13 @@
    254
   ],
   "a": "corgi/walk1-front.png",
-  "m": "corgi/walk1-front-m.png"
+  "m": "corgi/walk1-front-m.png",
+  "r": [
+   973,
+   287,
+   260,
+   254
+  ]
  },
  "corgi/walk2-front": {
   "w": 265,
@@ -4130,7 +6332,13 @@
    262
   ],
   "a": "corgi/walk2-front.png",
-  "m": "corgi/walk2-front-m.png"
+  "m": "corgi/walk2-front-m.png",
+  "r": [
+   0,
+   287,
+   265,
+   262
+  ]
  },
  "corgi/sit-front": {
   "w": 224,
@@ -4140,7 +6348,13 @@
    285
   ],
   "a": "corgi/sit-front.png",
-  "m": "corgi/sit-front-m.png"
+  "m": "corgi/sit-front-m.png",
+  "r": [
+   215,
+   0,
+   224,
+   285
+  ]
  },
  "corgi/lie-front": {
   "w": 287,
@@ -4150,7 +6364,13 @@
    229
   ],
   "a": "corgi/lie-front.png",
-  "m": "corgi/lie-front-m.png"
+  "m": "corgi/lie-front-m.png",
+  "r": [
+   1533,
+   551,
+   287,
+   229
+  ]
  },
  "corgi/sleep-front": {
   "w": 272,
@@ -4160,7 +6380,13 @@
    196
   ],
   "a": "corgi/sleep-front.png",
-  "m": "corgi/sleep-front-m.png"
+  "m": "corgi/sleep-front-m.png",
+  "r": [
+   535,
+   804,
+   272,
+   196
+  ]
  },
  "corgi/stand-back": {
   "w": 214,
@@ -4170,7 +6396,13 @@
    254
   ],
   "a": "corgi/stand-back.png",
-  "m": "corgi/stand-back-m.png"
+  "m": "corgi/stand-back-m.png",
+  "r": [
+   757,
+   287,
+   214,
+   254
+  ]
  },
  "corgi/walk1-back": {
   "w": 229,
@@ -4180,7 +6412,13 @@
    251
   ],
   "a": "corgi/walk1-back.png",
-  "m": "corgi/walk1-back-m.png"
+  "m": "corgi/walk1-back-m.png",
+  "r": [
+   0,
+   551,
+   229,
+   251
+  ]
  },
  "corgi/walk2-back": {
   "w": 227,
@@ -4190,7 +6428,13 @@
    253
   ],
   "a": "corgi/walk2-back.png",
-  "m": "corgi/walk2-back-m.png"
+  "m": "corgi/walk2-back-m.png",
+  "r": [
+   1235,
+   287,
+   227,
+   253
+  ]
  },
  "corgi/pet-back": {
   "w": 213,
@@ -4200,7 +6444,13 @@
    285
   ],
   "a": "corgi/pet-back.png",
-  "m": "corgi/pet-back-m.png"
+  "m": "corgi/pet-back-m.png",
+  "r": [
+   0,
+   0,
+   213,
+   285
+  ]
  },
  "corgi/eat-back": {
   "w": 250,
@@ -4210,7 +6460,13 @@
    225
   ],
   "a": "corgi/eat-back.png",
-  "m": "corgi/eat-back-m.png"
+  "m": "corgi/eat-back-m.png",
+  "r": [
+   0,
+   804,
+   250,
+   225
+  ]
  },
  "corgi/hug-back": {
   "w": 241,
@@ -4220,7 +6476,13 @@
    281
   ],
   "a": "corgi/hug-back.png",
-  "m": "corgi/hug-back-m.png"
+  "m": "corgi/hug-back-m.png",
+  "r": [
+   867,
+   0,
+   241,
+   281
+  ]
  },
  "golden/stand-front": {
   "w": 339,
@@ -4230,7 +6492,13 @@
    309
   ],
   "a": "golden/stand-front.png",
-  "m": "golden/stand-front-m.png"
+  "m": "golden/stand-front-m.png",
+  "r": [
+   1110,
+   1078,
+   339,
+   309
+  ]
  },
  "golden/walk1-front": {
   "w": 374,
@@ -4240,7 +6508,13 @@
    313
   ],
   "a": "golden/walk1-front.png",
-  "m": "golden/walk1-front-m.png"
+  "m": "golden/walk1-front-m.png",
+  "r": [
+   358,
+   1078,
+   374,
+   313
+  ]
  },
  "golden/walk2-front": {
   "w": 374,
@@ -4250,7 +6524,13 @@
    312
   ],
   "a": "golden/walk2-front.png",
-  "m": "golden/walk2-front-m.png"
+  "m": "golden/walk2-front-m.png",
+  "r": [
+   734,
+   1078,
+   374,
+   312
+  ]
  },
  "golden/sit-front": {
   "w": 284,
@@ -4260,7 +6540,13 @@
    366
   ],
   "a": "golden/sit-front.png",
-  "m": "golden/sit-front-m.png"
+  "m": "golden/sit-front-m.png",
+  "r": [
+   609,
+   0,
+   284,
+   366
+  ]
  },
  "golden/lie-front": {
   "w": 390,
@@ -4270,7 +6556,13 @@
    287
   ],
   "a": "golden/lie-front.png",
-  "m": "golden/lie-front-m.png"
+  "m": "golden/lie-front-m.png",
+  "r": [
+   394,
+   1397,
+   390,
+   287
+  ]
  },
  "golden/sleep-front": {
   "w": 363,
@@ -4280,7 +6572,13 @@
    238
   ],
   "a": "golden/sleep-front.png",
-  "m": "golden/sleep-front-m.png"
+  "m": "golden/sleep-front-m.png",
+  "r": [
+   1194,
+   1397,
+   363,
+   238
+  ]
  },
  "golden/stand-back": {
   "w": 281,
@@ -4290,7 +6588,13 @@
    336
   ],
   "a": "golden/stand-back.png",
-  "m": "golden/stand-back-m.png"
+  "m": "golden/stand-back-m.png",
+  "r": [
+   652,
+   734,
+   281,
+   336
+  ]
  },
  "golden/walk1-back": {
   "w": 303,
@@ -4300,7 +6604,13 @@
    344
   ],
   "a": "golden/walk1-back.png",
-  "m": "golden/walk1-back-m.png"
+  "m": "golden/walk1-back-m.png",
+  "r": [
+   1028,
+   368,
+   303,
+   344
+  ]
  },
  "golden/walk2-back": {
   "w": 309,
@@ -4310,7 +6620,13 @@
    342
   ],
   "a": "golden/walk2-back.png",
-  "m": "golden/walk2-back-m.png"
+  "m": "golden/walk2-back-m.png",
+  "r": [
+   1658,
+   368,
+   309,
+   342
+  ]
  },
  "golden/pet-back": {
   "w": 276,
@@ -4320,7 +6636,13 @@
    366
   ],
   "a": "golden/pet-back.png",
-  "m": "golden/pet-back-m.png"
+  "m": "golden/pet-back-m.png",
+  "r": [
+   331,
+   0,
+   276,
+   366
+  ]
  },
  "golden/eat-back": {
   "w": 301,
@@ -4330,7 +6652,13 @@
    353
   ],
   "a": "golden/eat-back.png",
-  "m": "golden/eat-back-m.png"
+  "m": "golden/eat-back-m.png",
+  "r": [
+   330,
+   368,
+   301,
+   353
+  ]
  },
  "golden/hug-back": {
   "w": 329,
@@ -4340,7 +6668,13 @@
    366
   ],
   "a": "golden/hug-back.png",
-  "m": "golden/hug-back-m.png"
+  "m": "golden/hug-back-m.png",
+  "r": [
+   0,
+   0,
+   329,
+   366
+  ]
  },
  "guineapig/stand-front": {
   "w": 194,
@@ -4350,7 +6684,13 @@
    160
   ],
   "a": "guineapig/stand-front.png",
-  "m": "guineapig/stand-front-m.png"
+  "m": "guineapig/stand-front-m.png",
+  "r": [
+   402,
+   398,
+   194,
+   160
+  ]
  },
  "guineapig/walk1-front": {
   "w": 195,
@@ -4360,7 +6700,13 @@
    166
   ],
   "a": "guineapig/walk1-front.png",
-  "m": "guineapig/walk1-front-m.png"
+  "m": "guineapig/walk1-front-m.png",
+  "r": [
+   972,
+   215,
+   195,
+   166
+  ]
  },
  "guineapig/walk2-front": {
   "w": 197,
@@ -4370,7 +6716,13 @@
    164
   ],
   "a": "guineapig/walk2-front.png",
-  "m": "guineapig/walk2-front-m.png"
+  "m": "guineapig/walk2-front-m.png",
+  "r": [
+   1787,
+   215,
+   197,
+   164
+  ]
  },
  "guineapig/sit-front": {
   "w": 166,
@@ -4380,7 +6732,13 @@
    186
   ],
   "a": "guineapig/sit-front.png",
-  "m": "guineapig/sit-front-m.png"
+  "m": "guineapig/sit-front-m.png",
+  "r": [
+   542,
+   0,
+   166,
+   186
+  ]
  },
  "guineapig/lie-front": {
   "w": 205,
@@ -4390,7 +6748,13 @@
    144
   ],
   "a": "guineapig/lie-front.png",
-  "m": "guineapig/lie-front-m.png"
+  "m": "guineapig/lie-front-m.png",
+  "r": [
+   1019,
+   398,
+   205,
+   144
+  ]
  },
  "guineapig/sleep-front": {
   "w": 200,
@@ -4400,7 +6764,13 @@
    153
   ],
   "a": "guineapig/sleep-front.png",
-  "m": "guineapig/sleep-front-m.png"
+  "m": "guineapig/sleep-front-m.png",
+  "r": [
+   598,
+   398,
+   200,
+   153
+  ]
  },
  "guineapig/stand-back": {
   "w": 181,
@@ -4410,7 +6780,13 @@
    176
   ],
   "a": "guineapig/stand-back.png",
-  "m": "guineapig/stand-back-m.png"
+  "m": "guineapig/stand-back-m.png",
+  "r": [
+   598,
+   215,
+   181,
+   176
+  ]
  },
  "guineapig/walk1-back": {
   "w": 188,
@@ -4420,7 +6796,13 @@
    181
   ],
   "a": "guineapig/walk1-back.png",
-  "m": "guineapig/walk1-back-m.png"
+  "m": "guineapig/walk1-back-m.png",
+  "r": [
+   1674,
+   0,
+   188,
+   181
+  ]
  },
  "guineapig/walk2-back": {
   "w": 189,
@@ -4430,7 +6812,13 @@
    175
   ],
   "a": "guineapig/walk2-back.png",
-  "m": "guineapig/walk2-back-m.png"
+  "m": "guineapig/walk2-back-m.png",
+  "r": [
+   781,
+   215,
+   189,
+   175
+  ]
  },
  "guineapig/pet-back": {
   "w": 188,
@@ -4440,7 +6828,13 @@
    186
   ],
   "a": "guineapig/pet-back.png",
-  "m": "guineapig/pet-back-m.png"
+  "m": "guineapig/pet-back-m.png",
+  "r": [
+   352,
+   0,
+   188,
+   186
+  ]
  },
  "guineapig/eat-back": {
   "w": 192,
@@ -4450,7 +6844,13 @@
    184
   ],
   "a": "guineapig/eat-back.png",
-  "m": "guineapig/eat-back-m.png"
+  "m": "guineapig/eat-back-m.png",
+  "r": [
+   1070,
+   0,
+   192,
+   184
+  ]
  },
  "guineapig/hug-back": {
   "w": 178,
@@ -4460,7 +6860,13 @@
    213
   ],
   "a": "guineapig/hug-back.png",
-  "m": "guineapig/hug-back-m.png"
+  "m": "guineapig/hug-back-m.png",
+  "r": [
+   0,
+   0,
+   178,
+   213
+  ]
  },
  "lop/stand-front": {
   "w": 249,
@@ -4470,7 +6876,13 @@
    195
   ],
   "a": "lop/stand-front.png",
-  "m": "lop/stand-front-m.png"
+  "m": "lop/stand-front-m.png",
+  "r": [
+   0,
+   487,
+   249,
+   195
+  ]
  },
  "lop/walk1-front": {
   "w": 274,
@@ -4480,7 +6892,13 @@
    188
   ],
   "a": "lop/walk1-front.png",
-  "m": "lop/walk1-front-m.png"
+  "m": "lop/walk1-front-m.png",
+  "r": [
+   1259,
+   487,
+   274,
+   188
+  ]
  },
  "lop/walk2-front": {
   "w": 255,
@@ -4490,7 +6908,13 @@
    208
   ],
   "a": "lop/walk2-front.png",
-  "m": "lop/walk2-front-m.png"
+  "m": "lop/walk2-front-m.png",
+  "r": [
+   955,
+   261,
+   255,
+   208
+  ]
  },
  "lop/sit-front": {
   "w": 238,
@@ -4500,7 +6924,13 @@
    234
   ],
   "a": "lop/sit-front.png",
-  "m": "lop/sit-front-m.png"
+  "m": "lop/sit-front-m.png",
+  "r": [
+   663,
+   0,
+   238,
+   234
+  ]
  },
  "lop/lie-front": {
   "w": 267,
@@ -4510,7 +6940,13 @@
    186
   ],
   "a": "lop/lie-front.png",
-  "m": "lop/lie-front-m.png"
+  "m": "lop/lie-front-m.png",
+  "r": [
+   0,
+   684,
+   267,
+   186
+  ]
  },
  "lop/sleep-front": {
   "w": 274,
@@ -4520,7 +6956,13 @@
    187
   ],
   "a": "lop/sleep-front.png",
-  "m": "lop/sleep-front-m.png"
+  "m": "lop/sleep-front-m.png",
+  "r": [
+   1535,
+   487,
+   274,
+   187
+  ]
  },
  "lop/stand-back": {
   "w": 194,
@@ -4530,7 +6972,13 @@
    202
   ],
   "a": "lop/stand-back.png",
-  "m": "lop/stand-back-m.png"
+  "m": "lop/stand-back-m.png",
+  "r": [
+   1452,
+   261,
+   194,
+   202
+  ]
  },
  "lop/walk1-back": {
   "w": 231,
@@ -4540,7 +6988,13 @@
    214
   ],
   "a": "lop/walk1-back.png",
-  "m": "lop/walk1-back-m.png"
+  "m": "lop/walk1-back-m.png",
+  "r": [
+   233,
+   261,
+   231,
+   214
+  ]
  },
  "lop/walk2-back": {
   "w": 219,
@@ -4550,7 +7004,13 @@
    197
   ],
   "a": "lop/walk2-back.png",
-  "m": "lop/walk2-back-m.png"
+  "m": "lop/walk2-back-m.png",
+  "r": [
+   1648,
+   261,
+   219,
+   197
+  ]
  },
  "lop/pet-back": {
   "w": 233,
@@ -4560,7 +7020,13 @@
    234
   ],
   "a": "lop/pet-back.png",
-  "m": "lop/pet-back-m.png"
+  "m": "lop/pet-back-m.png",
+  "r": [
+   428,
+   0,
+   233,
+   234
+  ]
  },
  "lop/eat-back": {
   "w": 222,
@@ -4570,7 +7036,13 @@
    228
   ],
   "a": "lop/eat-back.png",
-  "m": "lop/eat-back-m.png"
+  "m": "lop/eat-back-m.png",
+  "r": [
+   1347,
+   0,
+   222,
+   228
+  ]
  },
  "lop/hug-back": {
   "w": 212,
@@ -4580,7 +7052,13 @@
    258
   ],
   "a": "lop/hug-back.png",
-  "m": "lop/hug-back-m.png"
+  "m": "lop/hug-back-m.png",
+  "r": [
+   214,
+   0,
+   212,
+   258
+  ]
  },
  "javasparrow/stand-front": {
   "w": 182,
@@ -4590,7 +7068,13 @@
    176
   ],
   "a": "javasparrow/stand-front.png",
-  "m": "javasparrow/stand-front-m.png"
+  "m": "javasparrow/stand-front-m.png",
+  "r": [
+   409,
+   0,
+   182,
+   176
+  ]
  },
  "javasparrow/walk1-front": {
   "w": 182,
@@ -4600,7 +7084,13 @@
    167
   ],
   "a": "javasparrow/walk1-front.png",
-  "m": "javasparrow/walk1-front-m.png"
+  "m": "javasparrow/walk1-front-m.png",
+  "r": [
+   1222,
+   180,
+   182,
+   167
+  ]
  },
  "javasparrow/walk2-front": {
   "w": 188,
@@ -4610,7 +7100,13 @@
    175
   ],
   "a": "javasparrow/walk2-front.png",
-  "m": "javasparrow/walk2-front-m.png"
+  "m": "javasparrow/walk2-front-m.png",
+  "r": [
+   970,
+   0,
+   188,
+   175
+  ]
  },
  "javasparrow/sit-front": {
   "w": 177,
@@ -4620,7 +7116,13 @@
    174
   ],
   "a": "javasparrow/sit-front.png",
-  "m": "javasparrow/sit-front-m.png"
+  "m": "javasparrow/sit-front-m.png",
+  "r": [
+   1334,
+   0,
+   177,
+   174
+  ]
  },
  "javasparrow/lie-front": {
   "w": 198,
@@ -4630,7 +7132,13 @@
    167
   ],
   "a": "javasparrow/lie-front.png",
-  "m": "javasparrow/lie-front-m.png"
+  "m": "javasparrow/lie-front-m.png",
+  "r": [
+   843,
+   180,
+   198,
+   167
+  ]
  },
  "javasparrow/sleep-front": {
   "w": 194,
@@ -4640,7 +7148,13 @@
    160
   ],
   "a": "javasparrow/sleep-front.png",
-  "m": "javasparrow/sleep-front-m.png"
+  "m": "javasparrow/sleep-front-m.png",
+  "r": [
+   541,
+   355,
+   194,
+   160
+  ]
  },
  "javasparrow/stand-back": {
   "w": 138,
@@ -4650,7 +7164,13 @@
    170
   ],
   "a": "javasparrow/stand-back.png",
-  "m": "javasparrow/stand-back-m.png"
+  "m": "javasparrow/stand-back-m.png",
+  "r": [
+   156,
+   180,
+   138,
+   170
+  ]
  },
  "javasparrow/walk1-back": {
   "w": 141,
@@ -4660,7 +7180,13 @@
    165
   ],
   "a": "javasparrow/walk1-back.png",
-  "m": "javasparrow/walk1-back-m.png"
+  "m": "javasparrow/walk1-back-m.png",
+  "r": [
+   1771,
+   180,
+   141,
+   165
+  ]
  },
  "javasparrow/walk2-back": {
   "w": 154,
@@ -4670,7 +7196,13 @@
    173
   ],
   "a": "javasparrow/walk2-back.png",
-  "m": "javasparrow/walk2-back-m.png"
+  "m": "javasparrow/walk2-back-m.png",
+  "r": [
+   0,
+   180,
+   154,
+   173
+  ]
  },
  "javasparrow/pet-back": {
   "w": 172,
@@ -4680,7 +7212,13 @@
    174
   ],
   "a": "javasparrow/pet-back.png",
-  "m": "javasparrow/pet-back-m.png"
+  "m": "javasparrow/pet-back-m.png",
+  "r": [
+   1160,
+   0,
+   172,
+   174
+  ]
  },
  "javasparrow/eat-back": {
   "w": 168,
@@ -4690,7 +7228,13 @@
    166
   ],
   "a": "javasparrow/eat-back.png",
-  "m": "javasparrow/eat-back-m.png"
+  "m": "javasparrow/eat-back-m.png",
+  "r": [
+   1406,
+   180,
+   168,
+   166
+  ]
  },
  "javasparrow/hug-back": {
   "w": 221,
@@ -4700,7 +7244,13 @@
    176
   ],
   "a": "javasparrow/hug-back.png",
-  "m": "javasparrow/hug-back-m.png"
+  "m": "javasparrow/hug-back-m.png",
+  "r": [
+   186,
+   0,
+   221,
+   176
+  ]
  },
  "corgi/stand-open": {
   "w": 255,
@@ -4710,7 +7260,13 @@
    249
   ],
   "a": "corgi/stand-open.png",
-  "m": "corgi/stand-open-m.png"
+  "m": "corgi/stand-open-m.png",
+  "r": [
+   998,
+   551,
+   255,
+   249
+  ]
  },
  "corgi/walk1-open": {
   "w": 258,
@@ -4720,7 +7276,13 @@
    250
   ],
   "a": "corgi/walk1-open.png",
-  "m": "corgi/walk1-open-m.png"
+  "m": "corgi/walk1-open-m.png",
+  "r": [
+   466,
+   551,
+   258,
+   250
+  ]
  },
  "corgi/walk2-open": {
   "w": 265,
@@ -4730,7 +7292,13 @@
    259
   ],
   "a": "corgi/walk2-open.png",
-  "m": "corgi/walk2-open-m.png"
+  "m": "corgi/walk2-open-m.png",
+  "r": [
+   267,
+   287,
+   265,
+   259
+  ]
  },
  "corgi/sit-open": {
   "w": 219,
@@ -4740,7 +7308,13 @@
    285
   ],
   "a": "corgi/sit-open.png",
-  "m": "corgi/sit-open-m.png"
+  "m": "corgi/sit-open-m.png",
+  "r": [
+   441,
+   0,
+   219,
+   285
+  ]
  },
  "corgi/lie-open": {
   "w": 281,
@@ -4750,7 +7324,13 @@
    223
   ],
   "a": "corgi/lie-open.png",
-  "m": "corgi/lie-open-m.png"
+  "m": "corgi/lie-open-m.png",
+  "r": [
+   252,
+   804,
+   281,
+   223
+  ]
  },
  "corgi/meow": {
   "w": 204,
@@ -4760,7 +7340,13 @@
    276
   ],
   "a": "corgi/meow.png",
-  "m": "corgi/meow-m.png"
+  "m": "corgi/meow-m.png",
+  "r": [
+   1346,
+   0,
+   204,
+   276
+  ]
  },
  "corgi/stretch": {
   "w": 276,
@@ -4770,7 +7356,13 @@
    249
   ],
   "a": "corgi/stretch.png",
-  "m": "corgi/stretch-m.png"
+  "m": "corgi/stretch-m.png",
+  "r": [
+   1255,
+   551,
+   276,
+   249
+  ]
  },
  "corgi/yawn": {
   "w": 221,
@@ -4780,7 +7372,13 @@
    256
   ],
   "a": "corgi/yawn.png",
-  "m": "corgi/yawn-m.png"
+  "m": "corgi/yawn-m.png",
+  "r": [
+   534,
+   287,
+   221,
+   256
+  ]
  },
  "corgi/groom": {
   "w": 245,
@@ -4790,7 +7388,13 @@
    262
   ],
   "a": "corgi/groom.png",
-  "m": "corgi/groom-m.png"
+  "m": "corgi/groom-m.png",
+  "r": [
+   1552,
+   0,
+   245,
+   262
+  ]
  },
  "corgi/play": {
   "w": 238,
@@ -4800,7 +7404,13 @@
    251
   ],
   "a": "corgi/play.png",
-  "m": "corgi/play-m.png"
+  "m": "corgi/play-m.png",
+  "r": [
+   1724,
+   287,
+   238,
+   251
+  ]
  },
  "corgi/tilt": {
   "w": 203,
@@ -4810,7 +7420,13 @@
    285
   ],
   "a": "corgi/tilt.png",
-  "m": "corgi/tilt-m.png"
+  "m": "corgi/tilt-m.png",
+  "r": [
+   662,
+   0,
+   203,
+   285
+  ]
  },
  "corgi/wake": {
   "w": 234,
@@ -4820,7 +7436,13 @@
    280
   ],
   "a": "corgi/wake.png",
-  "m": "corgi/wake-m.png"
+  "m": "corgi/wake-m.png",
+  "r": [
+   1110,
+   0,
+   234,
+   280
+  ]
  },
  "golden/stand-open": {
   "w": 356,
@@ -4830,7 +7452,13 @@
    317
   ],
   "a": "golden/stand-open.png",
-  "m": "golden/stand-open-m.png"
+  "m": "golden/stand-open-m.png",
+  "r": [
+   0,
+   1078,
+   356,
+   317
+  ]
  },
  "golden/walk1-open": {
   "w": 370,
@@ -4840,7 +7468,13 @@
    297
   ],
   "a": "golden/walk1-open.png",
-  "m": "golden/walk1-open-m.png"
+  "m": "golden/walk1-open-m.png",
+  "r": [
+   1451,
+   1078,
+   370,
+   297
+  ]
  },
  "golden/walk2-open": {
   "w": 378,
@@ -4850,7 +7484,13 @@
    321
   ],
   "a": "golden/walk2-open.png",
-  "m": "golden/walk2-open-m.png"
+  "m": "golden/walk2-open-m.png",
+  "r": [
+   935,
+   734,
+   378,
+   321
+  ]
  },
  "golden/sit-open": {
   "w": 311,
@@ -4860,7 +7500,13 @@
    366
   ],
   "a": "golden/sit-open.png",
-  "m": "golden/sit-open-m.png"
+  "m": "golden/sit-open-m.png",
+  "r": [
+   895,
+   0,
+   311,
+   366
+  ]
  },
  "golden/lie-open": {
   "w": 406,
@@ -4870,7 +7516,13 @@
    272
   ],
   "a": "golden/lie-open.png",
-  "m": "golden/lie-open-m.png"
+  "m": "golden/lie-open-m.png",
+  "r": [
+   786,
+   1397,
+   406,
+   272
+  ]
  },
  "golden/meow": {
   "w": 314,
@@ -4880,7 +7532,13 @@
    365
   ],
   "a": "golden/meow.png",
-  "m": "golden/meow-m.png"
+  "m": "golden/meow-m.png",
+  "r": [
+   1507,
+   0,
+   314,
+   365
+  ]
  },
  "golden/stretch": {
   "w": 393,
@@ -4890,7 +7548,13 @@
    353
   ],
   "a": "golden/stretch.png",
-  "m": "golden/stretch-m.png"
+  "m": "golden/stretch-m.png",
+  "r": [
+   633,
+   368,
+   393,
+   353
+  ]
  },
  "golden/yawn": {
   "w": 292,
@@ -4900,7 +7564,13 @@
    342
   ],
   "a": "golden/yawn.png",
-  "m": "golden/yawn-m.png"
+  "m": "golden/yawn-m.png",
+  "r": [
+   0,
+   734,
+   292,
+   342
+  ]
  },
  "golden/groom": {
   "w": 356,
@@ -4910,7 +7580,13 @@
    336
   ],
   "a": "golden/groom.png",
-  "m": "golden/groom-m.png"
+  "m": "golden/groom-m.png",
+  "r": [
+   294,
+   734,
+   356,
+   336
+  ]
  },
  "golden/play": {
   "w": 383,
@@ -4920,7 +7596,13 @@
    320
   ],
   "a": "golden/play.png",
-  "m": "golden/play-m.png"
+  "m": "golden/play-m.png",
+  "r": [
+   1315,
+   734,
+   383,
+   320
+  ]
  },
  "golden/tilt": {
   "w": 297,
@@ -4930,7 +7612,13 @@
    366
   ],
   "a": "golden/tilt.png",
-  "m": "golden/tilt-m.png"
+  "m": "golden/tilt-m.png",
+  "r": [
+   1208,
+   0,
+   297,
+   366
+  ]
  },
  "golden/wake": {
   "w": 328,
@@ -4940,7 +7628,13 @@
    364
   ],
   "a": "golden/wake.png",
-  "m": "golden/wake-m.png"
+  "m": "golden/wake-m.png",
+  "r": [
+   0,
+   368,
+   328,
+   364
+  ]
  },
  "guineapig/stand-open": {
   "w": 204,
@@ -4950,7 +7644,13 @@
    162
   ],
   "a": "guineapig/stand-open.png",
-  "m": "guineapig/stand-open-m.png"
+  "m": "guineapig/stand-open-m.png",
+  "r": [
+   196,
+   398,
+   204,
+   162
+  ]
  },
  "guineapig/walk1-open": {
   "w": 201,
@@ -4960,7 +7660,13 @@
    166
   ],
   "a": "guineapig/walk1-open.png",
-  "m": "guineapig/walk1-open-m.png"
+  "m": "guineapig/walk1-open-m.png",
+  "r": [
+   1169,
+   215,
+   201,
+   166
+  ]
  },
  "guineapig/walk2-open": {
   "w": 203,
@@ -4970,7 +7676,13 @@
    165
   ],
   "a": "guineapig/walk2-open.png",
-  "m": "guineapig/walk2-open-m.png"
+  "m": "guineapig/walk2-open-m.png",
+  "r": [
+   1582,
+   215,
+   203,
+   165
+  ]
  },
  "guineapig/sit-open": {
   "w": 178,
@@ -4980,7 +7692,13 @@
    186
   ],
   "a": "guineapig/sit-open.png",
-  "m": "guineapig/sit-open-m.png"
+  "m": "guineapig/sit-open-m.png",
+  "r": [
+   710,
+   0,
+   178,
+   186
+  ]
  },
  "guineapig/lie-open": {
   "w": 217,
@@ -4990,7 +7708,13 @@
    145
   ],
   "a": "guineapig/lie-open.png",
-  "m": "guineapig/lie-open-m.png"
+  "m": "guineapig/lie-open-m.png",
+  "r": [
+   800,
+   398,
+   217,
+   145
+  ]
  },
  "guineapig/meow": {
   "w": 170,
@@ -5000,7 +7724,13 @@
    196
   ],
   "a": "guineapig/meow.png",
-  "m": "guineapig/meow-m.png"
+  "m": "guineapig/meow-m.png",
+  "r": [
+   180,
+   0,
+   170,
+   196
+  ]
  },
  "guineapig/stretch": {
   "w": 210,
@@ -5010,7 +7740,13 @@
    180
   ],
   "a": "guineapig/stretch.png",
-  "m": "guineapig/stretch-m.png"
+  "m": "guineapig/stretch-m.png",
+  "r": [
+   196,
+   215,
+   210,
+   180
+  ]
  },
  "guineapig/yawn": {
   "w": 194,
@@ -5020,7 +7756,13 @@
    163
   ],
   "a": "guineapig/yawn.png",
-  "m": "guineapig/yawn-m.png"
+  "m": "guineapig/yawn-m.png",
+  "r": [
+   0,
+   398,
+   194,
+   163
+  ]
  },
  "guineapig/groom": {
   "w": 188,
@@ -5030,7 +7772,13 @@
    179
   ],
   "a": "guineapig/groom.png",
-  "m": "guineapig/groom-m.png"
+  "m": "guineapig/groom-m.png",
+  "r": [
+   408,
+   215,
+   188,
+   179
+  ]
  },
  "guineapig/play": {
   "w": 216,
@@ -5040,7 +7788,13 @@
    183
   ],
   "a": "guineapig/play.png",
-  "m": "guineapig/play-m.png"
+  "m": "guineapig/play-m.png",
+  "r": [
+   1264,
+   0,
+   216,
+   183
+  ]
  },
  "guineapig/tilt": {
   "w": 178,
@@ -5050,7 +7804,13 @@
    186
   ],
   "a": "guineapig/tilt.png",
-  "m": "guineapig/tilt-m.png"
+  "m": "guineapig/tilt-m.png",
+  "r": [
+   890,
+   0,
+   178,
+   186
+  ]
  },
  "guineapig/wake": {
   "w": 190,
@@ -5060,7 +7820,13 @@
    183
   ],
   "a": "guineapig/wake.png",
-  "m": "guineapig/wake-m.png"
+  "m": "guineapig/wake-m.png",
+  "r": [
+   1482,
+   0,
+   190,
+   183
+  ]
  },
  "lop/stand-open": {
   "w": 236,
@@ -5070,7 +7836,13 @@
    188
   ],
   "a": "lop/stand-open.png",
-  "m": "lop/stand-open-m.png"
+  "m": "lop/stand-open-m.png",
+  "r": [
+   1021,
+   487,
+   236,
+   188
+  ]
  },
  "lop/walk1-open": {
   "w": 259,
@@ -5080,7 +7852,13 @@
    194
   ],
   "a": "lop/walk1-open.png",
-  "m": "lop/walk1-open-m.png"
+  "m": "lop/walk1-open-m.png",
+  "r": [
+   495,
+   487,
+   259,
+   194
+  ]
  },
  "lop/walk2-open": {
   "w": 242,
@@ -5090,7 +7868,13 @@
    195
   ],
   "a": "lop/walk2-open.png",
-  "m": "lop/walk2-open-m.png"
+  "m": "lop/walk2-open-m.png",
+  "r": [
+   251,
+   487,
+   242,
+   195
+  ]
  },
  "lop/sit-open": {
   "w": 230,
@@ -5100,7 +7884,13 @@
    234
   ],
   "a": "lop/sit-open.png",
-  "m": "lop/sit-open-m.png"
+  "m": "lop/sit-open-m.png",
+  "r": [
+   903,
+   0,
+   230,
+   234
+  ]
  },
  "lop/lie-open": {
   "w": 257,
@@ -5110,7 +7900,13 @@
    180
   ],
   "a": "lop/lie-open.png",
-  "m": "lop/lie-open-m.png"
+  "m": "lop/lie-open-m.png",
+  "r": [
+   269,
+   684,
+   257,
+   180
+  ]
  },
  "lop/meow": {
   "w": 212,
@@ -5120,7 +7916,13 @@
    259
   ],
   "a": "lop/meow.png",
-  "m": "lop/meow-m.png"
+  "m": "lop/meow-m.png",
+  "r": [
+   0,
+   0,
+   212,
+   259
+  ]
  },
  "lop/stretch": {
   "w": 245,
@@ -5130,7 +7932,13 @@
    227
   ],
   "a": "lop/stretch.png",
-  "m": "lop/stretch-m.png"
+  "m": "lop/stretch-m.png",
+  "r": [
+   1571,
+   0,
+   245,
+   227
+  ]
  },
  "lop/yawn": {
   "w": 238,
@@ -5140,7 +7948,13 @@
    204
   ],
   "a": "lop/yawn.png",
-  "m": "lop/yawn-m.png"
+  "m": "lop/yawn-m.png",
+  "r": [
+   1212,
+   261,
+   238,
+   204
+  ]
  },
  "lop/groom": {
   "w": 227,
@@ -5150,7 +7964,13 @@
    212
   ],
   "a": "lop/groom.png",
-  "m": "lop/groom-m.png"
+  "m": "lop/groom-m.png",
+  "r": [
+   726,
+   261,
+   227,
+   212
+  ]
  },
  "lop/play": {
   "w": 231,
@@ -5160,7 +7980,13 @@
    224
   ],
   "a": "lop/play.png",
-  "m": "lop/play-m.png"
+  "m": "lop/play-m.png",
+  "r": [
+   0,
+   261,
+   231,
+   224
+  ]
  },
  "lop/tilt": {
   "w": 210,
@@ -5170,7 +7996,13 @@
    234
   ],
   "a": "lop/tilt.png",
-  "m": "lop/tilt-m.png"
+  "m": "lop/tilt-m.png",
+  "r": [
+   1135,
+   0,
+   210,
+   234
+  ]
  },
  "lop/wake": {
   "w": 220,
@@ -5180,7 +8012,13 @@
    226
   ],
   "a": "lop/wake.png",
-  "m": "lop/wake-m.png"
+  "m": "lop/wake-m.png",
+  "r": [
+   1818,
+   0,
+   220,
+   226
+  ]
  },
  "javasparrow/stand-open": {
   "w": 184,
@@ -5190,7 +8028,13 @@
    178
   ],
   "a": "javasparrow/stand-open.png",
-  "m": "javasparrow/stand-open-m.png"
+  "m": "javasparrow/stand-open-m.png",
+  "r": [
+   0,
+   0,
+   184,
+   178
+  ]
  },
  "javasparrow/walk1-open": {
   "w": 185,
@@ -5200,7 +8044,13 @@
    165
   ],
   "a": "javasparrow/walk1-open.png",
-  "m": "javasparrow/walk1-open-m.png"
+  "m": "javasparrow/walk1-open-m.png",
+  "r": [
+   0,
+   355,
+   185,
+   165
+  ]
  },
  "javasparrow/walk2-open": {
   "w": 188,
@@ -5210,7 +8060,13 @@
    176
   ],
   "a": "javasparrow/walk2-open.png",
-  "m": "javasparrow/walk2-open-m.png"
+  "m": "javasparrow/walk2-open-m.png",
+  "r": [
+   593,
+   0,
+   188,
+   176
+  ]
  },
  "javasparrow/sit-open": {
   "w": 180,
@@ -5220,7 +8076,13 @@
    174
   ],
   "a": "javasparrow/sit-open.png",
-  "m": "javasparrow/sit-open-m.png"
+  "m": "javasparrow/sit-open-m.png",
+  "r": [
+   1513,
+   0,
+   180,
+   174
+  ]
  },
  "javasparrow/lie-open": {
   "w": 204,
@@ -5230,7 +8092,13 @@
    168
   ],
   "a": "javasparrow/lie-open.png",
-  "m": "javasparrow/lie-open-m.png"
+  "m": "javasparrow/lie-open-m.png",
+  "r": [
+   637,
+   180,
+   204,
+   168
+  ]
  },
  "javasparrow/meow": {
   "w": 180,
@@ -5240,7 +8108,13 @@
    173
   ],
   "a": "javasparrow/meow.png",
-  "m": "javasparrow/meow-m.png"
+  "m": "javasparrow/meow-m.png",
+  "r": [
+   1861,
+   0,
+   180,
+   173
+  ]
  },
  "javasparrow/stretch": {
   "w": 193,
@@ -5250,7 +8124,13 @@
    165
   ],
   "a": "javasparrow/stretch.png",
-  "m": "javasparrow/stretch-m.png"
+  "m": "javasparrow/stretch-m.png",
+  "r": [
+   1576,
+   180,
+   193,
+   165
+  ]
  },
  "javasparrow/yawn": {
   "w": 166,
@@ -5260,7 +8140,13 @@
    170
   ],
   "a": "javasparrow/yawn.png",
-  "m": "javasparrow/yawn-m.png"
+  "m": "javasparrow/yawn-m.png",
+  "r": [
+   296,
+   180,
+   166,
+   170
+  ]
  },
  "javasparrow/groom": {
   "w": 171,
@@ -5270,7 +8156,13 @@
    169
   ],
   "a": "javasparrow/groom.png",
-  "m": "javasparrow/groom-m.png"
+  "m": "javasparrow/groom-m.png",
+  "r": [
+   464,
+   180,
+   171,
+   169
+  ]
  },
  "javasparrow/play": {
   "w": 185,
@@ -5280,7 +8172,13 @@
    175
   ],
   "a": "javasparrow/play.png",
-  "m": "javasparrow/play-m.png"
+  "m": "javasparrow/play-m.png",
+  "r": [
+   783,
+   0,
+   185,
+   175
+  ]
  },
  "javasparrow/tilt": {
   "w": 164,
@@ -5290,7 +8188,13 @@
    174
   ],
   "a": "javasparrow/tilt.png",
-  "m": "javasparrow/tilt-m.png"
+  "m": "javasparrow/tilt-m.png",
+  "r": [
+   1695,
+   0,
+   164,
+   174
+  ]
  },
  "javasparrow/wake": {
   "w": 177,
@@ -5300,7 +8204,13 @@
    167
   ],
   "a": "javasparrow/wake.png",
-  "m": "javasparrow/wake-m.png"
+  "m": "javasparrow/wake-m.png",
+  "r": [
+   1043,
+   180,
+   177,
+   167
+  ]
  },
  "monster/stand-front": {
   "w": 214,
@@ -5310,7 +8220,13 @@
    240
   ],
   "a": "monster/stand-front.png",
-  "m": "monster/stand-front-m.png"
+  "m": "monster/stand-front-m.png",
+  "r": [
+   1300,
+   259,
+   214,
+   240
+  ]
  },
  "monster/walk1-front": {
   "w": 215,
@@ -5320,7 +8236,13 @@
    247
   ],
   "a": "monster/walk1-front.png",
-  "m": "monster/walk1-front-m.png"
+  "m": "monster/walk1-front-m.png",
+  "r": [
+   1185,
+   0,
+   215,
+   247
+  ]
  },
  "monster/walk2-front": {
   "w": 216,
@@ -5330,7 +8252,13 @@
    237
   ],
   "a": "monster/walk2-front.png",
-  "m": "monster/walk2-front-m.png"
+  "m": "monster/walk2-front-m.png",
+  "r": [
+   0,
+   508,
+   216,
+   237
+  ]
  },
  "monster/sit-front": {
   "w": 205,
@@ -5340,7 +8268,13 @@
    240
   ],
   "a": "monster/sit-front.png",
-  "m": "monster/sit-front-m.png"
+  "m": "monster/sit-front-m.png",
+  "r": [
+   881,
+   259,
+   205,
+   240
+  ]
  },
  "monster/lie-front": {
   "w": 238,
@@ -5350,7 +8284,13 @@
    192
   ],
   "a": "monster/lie-front.png",
-  "m": "monster/lie-front-m.png"
+  "m": "monster/lie-front-m.png",
+  "r": [
+   1715,
+   508,
+   238,
+   192
+  ]
  },
  "monster/sleep-front": {
   "w": 241,
@@ -5360,7 +8300,13 @@
    193
   ],
   "a": "monster/sleep-front.png",
-  "m": "monster/sleep-front-m.png"
+  "m": "monster/sleep-front-m.png",
+  "r": [
+   1472,
+   508,
+   241,
+   193
+  ]
  },
  "monster/stand-back": {
   "w": 194,
@@ -5370,7 +8316,13 @@
    217
   ],
   "a": "monster/stand-back.png",
-  "m": "monster/stand-back-m.png"
+  "m": "monster/stand-back-m.png",
+  "r": [
+   1042,
+   508,
+   194,
+   217
+  ]
  },
  "monster/walk1-back": {
   "w": 198,
@@ -5380,7 +8332,13 @@
    221
   ],
   "a": "monster/walk1-back.png",
-  "m": "monster/walk1-back-m.png"
+  "m": "monster/walk1-back-m.png",
+  "r": [
+   641,
+   508,
+   198,
+   221
+  ]
  },
  "monster/walk2-back": {
   "w": 204,
@@ -5390,7 +8348,13 @@
    223
   ],
   "a": "monster/walk2-back.png",
-  "m": "monster/walk2-back-m.png"
+  "m": "monster/walk2-back-m.png",
+  "r": [
+   435,
+   508,
+   204,
+   223
+  ]
  },
  "monster/pet-back": {
   "w": 208,
@@ -5400,7 +8364,13 @@
    240
   ],
   "a": "monster/pet-back.png",
-  "m": "monster/pet-back-m.png"
+  "m": "monster/pet-back-m.png",
+  "r": [
+   671,
+   259,
+   208,
+   240
+  ]
  },
  "monster/eat-back": {
   "w": 213,
@@ -5410,7 +8380,13 @@
    241
   ],
   "a": "monster/eat-back.png",
-  "m": "monster/eat-back-m.png"
+  "m": "monster/eat-back-m.png",
+  "r": [
+   456,
+   259,
+   213,
+   241
+  ]
  },
  "monster/hug-back": {
   "w": 227,
@@ -5420,7 +8396,13 @@
    243
   ],
   "a": "monster/hug-back.png",
-  "m": "monster/hug-back-m.png"
+  "m": "monster/hug-back-m.png",
+  "r": [
+   227,
+   259,
+   227,
+   243
+  ]
  },
  "monster/stand-open": {
   "w": 214,
@@ -5430,7 +8412,13 @@
    240
   ],
   "a": "monster/stand-open.png",
-  "m": "monster/stand-open-m.png"
+  "m": "monster/stand-open-m.png",
+  "r": [
+   1516,
+   259,
+   214,
+   240
+  ]
  },
  "monster/walk1-open": {
   "w": 218,
@@ -5440,7 +8428,13 @@
    247
   ],
   "a": "monster/walk1-open.png",
-  "m": "monster/walk1-open-m.png"
+  "m": "monster/walk1-open-m.png",
+  "r": [
+   1402,
+   0,
+   218,
+   247
+  ]
  },
  "monster/walk2-open": {
   "w": 215,
@@ -5450,7 +8444,13 @@
    235
   ],
   "a": "monster/walk2-open.png",
-  "m": "monster/walk2-open-m.png"
+  "m": "monster/walk2-open-m.png",
+  "r": [
+   218,
+   508,
+   215,
+   235
+  ]
  },
  "monster/sit-open": {
   "w": 210,
@@ -5460,7 +8460,13 @@
    240
   ],
   "a": "monster/sit-open.png",
-  "m": "monster/sit-open-m.png"
+  "m": "monster/sit-open-m.png",
+  "r": [
+   1088,
+   259,
+   210,
+   240
+  ]
  },
  "monster/lie-open": {
   "w": 232,
@@ -5470,7 +8476,13 @@
    193
   ],
   "a": "monster/lie-open.png",
-  "m": "monster/lie-open-m.png"
+  "m": "monster/lie-open-m.png",
+  "r": [
+   1238,
+   508,
+   232,
+   193
+  ]
  },
  "monster/meow": {
   "w": 230,
@@ -5480,7 +8492,13 @@
    251
   ],
   "a": "monster/meow.png",
-  "m": "monster/meow-m.png"
+  "m": "monster/meow-m.png",
+  "r": [
+   496,
+   0,
+   230,
+   251
+  ]
  },
  "monster/stretch": {
   "w": 228,
@@ -5490,7 +8508,13 @@
    249
   ],
   "a": "monster/stretch.png",
-  "m": "monster/stretch-m.png"
+  "m": "monster/stretch-m.png",
+  "r": [
+   728,
+   0,
+   228,
+   249
+  ]
  },
  "monster/yawn": {
   "w": 225,
@@ -5500,7 +8524,13 @@
    247
   ],
   "a": "monster/yawn.png",
-  "m": "monster/yawn-m.png"
+  "m": "monster/yawn-m.png",
+  "r": [
+   0,
+   259,
+   225,
+   247
+  ]
  },
  "monster/groom": {
   "w": 225,
@@ -5510,7 +8540,13 @@
    247
   ],
   "a": "monster/groom.png",
-  "m": "monster/groom-m.png"
+  "m": "monster/groom-m.png",
+  "r": [
+   958,
+   0,
+   225,
+   247
+  ]
  },
  "monster/play": {
   "w": 243,
@@ -5520,7 +8556,13 @@
    257
   ],
   "a": "monster/play.png",
-  "m": "monster/play-m.png"
+  "m": "monster/play-m.png",
+  "r": [
+   0,
+   0,
+   243,
+   257
+  ]
  },
  "monster/tilt": {
   "w": 219,
@@ -5530,7 +8572,13 @@
    240
   ],
   "a": "monster/tilt.png",
-  "m": "monster/tilt-m.png"
+  "m": "monster/tilt-m.png",
+  "r": [
+   1732,
+   259,
+   219,
+   240
+  ]
  },
  "monster/wake": {
   "w": 249,
@@ -5540,7 +8588,13 @@
    254
   ],
   "a": "monster/wake.png",
-  "m": "monster/wake-m.png"
+  "m": "monster/wake-m.png",
+  "r": [
+   245,
+   0,
+   249,
+   254
+  ]
  },
  "blackcat/wf3": {
   "w": 288,
@@ -5550,7 +8604,13 @@
    282
   ],
   "a": "blackcat/wf3.png",
-  "m": "blackcat/wf3-m.png"
+  "m": "blackcat/wf3-m.png",
+  "r": [
+   589,
+   606,
+   288,
+   282
+  ]
  },
  "blackcat/wb3": {
   "w": 265,
@@ -5560,7 +8620,13 @@
    273
   ],
   "a": "blackcat/wb3.png",
-  "m": "blackcat/wb3-m.png"
+  "m": "blackcat/wb3-m.png",
+  "r": [
+   1691,
+   606,
+   265,
+   273
+  ]
  },
  "ragdoll/wf3": {
   "w": 336,
@@ -5570,7 +8636,13 @@
    322
   ],
   "a": "ragdoll/wf3.png",
-  "m": "ragdoll/wf3-m.png"
+  "m": "ragdoll/wf3-m.png",
+  "r": [
+   1636,
+   336,
+   336,
+   322
+  ]
  },
  "ragdoll/wb3": {
   "w": 342,
@@ -5580,7 +8652,13 @@
    289
   ],
   "a": "ragdoll/wb3.png",
-  "m": "ragdoll/wb3-m.png"
+  "m": "ragdoll/wb3-m.png",
+  "r": [
+   645,
+   984,
+   342,
+   289
+  ]
  },
  "british/wf3": {
   "w": 320,
@@ -5590,7 +8668,13 @@
    294
   ],
   "a": "british/wf3.png",
-  "m": "british/wf3-m.png"
+  "m": "british/wf3-m.png",
+  "r": [
+   592,
+   614,
+   320,
+   294
+  ]
  },
  "british/wb3": {
   "w": 279,
@@ -5600,7 +8684,13 @@
    269
   ],
   "a": "british/wb3.png",
-  "m": "british/wb3-m.png"
+  "m": "british/wb3-m.png",
+  "r": [
+   0,
+   913,
+   279,
+   269
+  ]
  },
  "corgi/wf3": {
   "w": 270,
@@ -5610,7 +8700,13 @@
    250
   ],
   "a": "corgi/wf3.png",
-  "m": "corgi/wf3-m.png"
+  "m": "corgi/wf3-m.png",
+  "r": [
+   726,
+   551,
+   270,
+   250
+  ]
  },
  "corgi/wb3": {
   "w": 233,
@@ -5620,7 +8716,13 @@
    251
   ],
   "a": "corgi/wb3.png",
-  "m": "corgi/wb3-m.png"
+  "m": "corgi/wb3-m.png",
+  "r": [
+   231,
+   551,
+   233,
+   251
+  ]
  },
  "golden/wf3": {
   "w": 392,
@@ -5630,7 +8732,13 @@
    297
   ],
   "a": "golden/wf3.png",
-  "m": "golden/wf3-m.png"
+  "m": "golden/wf3-m.png",
+  "r": [
+   0,
+   1397,
+   392,
+   297
+  ]
  },
  "golden/wb3": {
   "w": 323,
@@ -5640,7 +8748,13 @@
    344
   ],
   "a": "golden/wb3.png",
-  "m": "golden/wb3-m.png"
+  "m": "golden/wb3-m.png",
+  "r": [
+   1333,
+   368,
+   323,
+   344
+  ]
  },
  "guineapig/wf3": {
   "w": 208,
@@ -5650,7 +8764,13 @@
    166
   ],
   "a": "guineapig/wf3.png",
-  "m": "guineapig/wf3-m.png"
+  "m": "guineapig/wf3-m.png",
+  "r": [
+   1372,
+   215,
+   208,
+   166
+  ]
  },
  "guineapig/wb3": {
   "w": 194,
@@ -5660,7 +8780,13 @@
    181
   ],
   "a": "guineapig/wb3.png",
-  "m": "guineapig/wb3-m.png"
+  "m": "guineapig/wb3-m.png",
+  "r": [
+   0,
+   215,
+   194,
+   181
+  ]
  },
  "lop/wf3": {
   "w": 263,
@@ -5670,7 +8796,13 @@
    194
   ],
   "a": "lop/wf3.png",
-  "m": "lop/wf3-m.png"
+  "m": "lop/wf3-m.png",
+  "r": [
+   756,
+   487,
+   263,
+   194
+  ]
  },
  "lop/wb3": {
   "w": 258,
@@ -5680,7 +8812,13 @@
    214
   ],
   "a": "lop/wb3.png",
-  "m": "lop/wb3-m.png"
+  "m": "lop/wb3-m.png",
+  "r": [
+   466,
+   261,
+   258,
+   214
+  ]
  },
  "javasparrow/wf3": {
   "w": 194,
@@ -5690,7 +8828,13 @@
    165
   ],
   "a": "javasparrow/wf3.png",
-  "m": "javasparrow/wf3-m.png"
+  "m": "javasparrow/wf3-m.png",
+  "r": [
+   345,
+   355,
+   194,
+   165
+  ]
  },
  "javasparrow/wb3": {
   "w": 156,
@@ -5700,7 +8844,13 @@
    165
   ],
   "a": "javasparrow/wb3.png",
-  "m": "javasparrow/wb3-m.png"
+  "m": "javasparrow/wb3-m.png",
+  "r": [
+   187,
+   355,
+   156,
+   165
+  ]
  },
  "monster/wf3": {
   "w": 229,
@@ -5710,7 +8860,13 @@
    247
   ],
   "a": "monster/wf3.png",
-  "m": "monster/wf3-m.png"
+  "m": "monster/wf3-m.png",
+  "r": [
+   1622,
+   0,
+   229,
+   247
+  ]
  },
  "monster/wb3": {
   "w": 199,
@@ -5720,6 +8876,112 @@
    221
   ],
   "a": "monster/wb3.png",
-  "m": "monster/wb3-m.png"
+  "m": "monster/wb3-m.png",
+  "r": [
+   841,
+   508,
+   199,
+   221
+  ]
+ },
+ "abyssinian/_atlas": {
+  "a": "abyssinian/atlas.png",
+  "w": 2048,
+  "h": 1438
+ },
+ "blackcat/_atlas": {
+  "a": "blackcat/atlas.png",
+  "w": 2048,
+  "h": 1160
+ },
+ "bordercollie/_atlas": {
+  "a": "bordercollie/atlas.png",
+  "w": 2048,
+  "h": 1525
+ },
+ "british/_atlas": {
+  "a": "british/atlas.png",
+  "w": 2048,
+  "h": 1182
+ },
+ "budgie/_atlas": {
+  "a": "budgie/atlas.png",
+  "w": 2048,
+  "h": 600
+ },
+ "cat/_atlas": {
+  "a": "cat/atlas.png",
+  "w": 2048,
+  "h": 1167
+ },
+ "cockatiel/_atlas": {
+  "a": "cockatiel/atlas.png",
+  "w": 2048,
+  "h": 665
+ },
+ "corgi/_atlas": {
+  "a": "corgi/atlas.png",
+  "w": 2048,
+  "h": 1029
+ },
+ "djungarian/_atlas": {
+  "a": "djungarian/atlas.png",
+  "w": 2048,
+  "h": 292
+ },
+ "golden/_atlas": {
+  "a": "golden/atlas.png",
+  "w": 2048,
+  "h": 1694
+ },
+ "guineapig/_atlas": {
+  "a": "guineapig/atlas.png",
+  "w": 2048,
+  "h": 561
+ },
+ "hamster/_atlas": {
+  "a": "hamster/atlas.png",
+  "w": 2048,
+  "h": 481
+ },
+ "javasparrow/_atlas": {
+  "a": "javasparrow/atlas.png",
+  "w": 2048,
+  "h": 520
+ },
+ "lop/_atlas": {
+  "a": "lop/atlas.png",
+  "w": 2048,
+  "h": 870
+ },
+ "monster/_atlas": {
+  "a": "monster/atlas.png",
+  "w": 2048,
+  "h": 745
+ },
+ "munchkin-calico/_atlas": {
+  "a": "munchkin-calico/atlas.png",
+  "w": 2048,
+  "h": 995
+ },
+ "munchkin-cream/_atlas": {
+  "a": "munchkin-cream/atlas.png",
+  "w": 2048,
+  "h": 988
+ },
+ "munchkin-graywhite/_atlas": {
+  "a": "munchkin-graywhite/atlas.png",
+  "w": 2048,
+  "h": 991
+ },
+ "ragdoll/_atlas": {
+  "a": "ragdoll/atlas.png",
+  "w": 2048,
+  "h": 1534
+ },
+ "shiba/_atlas": {
+  "a": "shiba/atlas.png",
+  "w": 2048,
+  "h": 1129
  }
 }
