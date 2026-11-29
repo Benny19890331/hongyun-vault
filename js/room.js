@@ -131,6 +131,7 @@ function renderItems(){
     const [px,py]=itemPos(x), sel=DECOR?` data-u="${x.u}" data-bx="${px.toFixed(1)}" data-by="${py.toFixed(1)}" class="ditem${SEL===x.u?' sel':''}"`:'';
     if(it.t==='wall'){
       let m=artMarkup(a,px,py,true);
+      if(x.k==='clock') m+=clockHands(a,px,py,it.sc);
       if(it.couple){ const tf=x.wall==='L'?'matrix(1,-.5,0,1,0,0)':'matrix(1,.5,0,1,0,0)'; m+=`<g transform="translate(${px+.5} ${py+4.5}) ${tf}"><image href="assets/couple.jpg" x="-13" y="-15" width="26" height="30" preserveAspectRatio="xMidYMid slice"/></g>`; }
       wall+=`<g${sel}>${m}</g>`;
     } else if(it.t==='flat') flat+=`<g${sel}>${artMarkup(a,px,py,!!it.center)}</g>`;
@@ -141,6 +142,7 @@ function renderItems(){
   fu.insertAdjacentHTML('afterbegin',furn);
   renderFest(FEST, true);
   buildSlots();
+  updateClocks();
   drawRing();
 }
 /* 寵物會用到的位置（窩、碗、貓跳台）和燈光：不重畫家具也能更新 */
@@ -155,6 +157,24 @@ function derive(){
   const lamp=LAYOUT.items.find(x=>x.k==='lamp'), g=$('#glow');
   g.style.display=lamp?'':'none';
   if(lamp){ const [lx,ly]=itemPos(lamp); $('#glow1').setAttribute('cx',lx+6); $('#glow1').setAttribute('cy',ly-86); $('#glow2').setAttribute('cx',lx+40); $('#glow2').setAttribute('cy',ly+22); }
+}
+/* 時鐘：圖上的指針已經拿掉，用程式畫時針和分針，每 30 秒對一次現實時間（不畫秒針）
+   錶面在圖上的位置（294×322 的圖）：中心 (141,164)，指向 12 點的方向 U、指向 3 點的方向 V（錶面有點斜） */
+const CLOCK={w:294,h:322,cx:141,cy:164,U:[.5,-103],V:[93,18.5]};
+function clockHands(a,px,py,sc){
+  const f=a.flip?-1:1, cx=px+f*(CLOCK.cx-CLOCK.w/2)*sc, cy=py+(CLOCK.cy-CLOCK.h/2)*sc;
+  const d=[cx,cy,f*CLOCK.U[0]*sc,CLOCK.U[1]*sc,f*CLOCK.V[0]*sc,CLOCK.V[1]*sc].map(v=>v.toFixed(2)).join(',');
+  return `<g class="hands" data-c="${d}" stroke="#7E4E2C" stroke-linecap="round"><line class="hh" stroke-width="${(9*sc).toFixed(2)}"/><line class="mh" stroke-width="${(6*sc).toFixed(2)}"/><circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${(8*sc).toFixed(2)}" fill="#7E4E2C" stroke="none"/></g>`;
+}
+function updateClocks(){
+  const now=new Date(), mi=now.getMinutes()+now.getSeconds()/60, hr=(now.getHours()%12)+mi/60;
+  const at=(c,ang,len)=>{ const t=ang*Math.PI/180; return [c[0]+len*(Math.cos(t)*c[2]+Math.sin(t)*c[4]), c[1]+len*(Math.cos(t)*c[3]+Math.sin(t)*c[5])]; };
+  document.querySelectorAll('#world .hands').forEach(g=>{
+    const c=g.dataset.c.split(',').map(Number), h=at(c,hr*30,.48), m=at(c,mi*6,.76);
+    const hh=g.querySelector('.hh'), mh=g.querySelector('.mh');
+    hh.setAttribute('x1',c[0]); hh.setAttribute('y1',c[1]); hh.setAttribute('x2',h[0].toFixed(2)); hh.setAttribute('y2',h[1].toFixed(2));
+    mh.setAttribute('x1',c[0]); mh.setAttribute('y1',c[1]); mh.setAttribute('x2',m[0].toFixed(2)); mh.setAttribute('y2',m[1].toFixed(2));
+  });
 }
 function markSel(){ document.querySelectorAll('#world [data-u]').forEach(e=>e.classList.toggle('sel',e.dataset.u===SEL)); drawRing(); }
 function drawRing(){
@@ -624,7 +644,7 @@ window.Room = {
     MAN = await (await fetch('assets/sprites/manifest.json')).json();
     buildRoom(); this.setLayout(layout); this.setPets(list); buildActs();
     $('#acts').addEventListener('click',e=>{ const b=e.target.closest('.act'); if(b) doAct(b.dataset.act,b); });
-    setPhase(phaseNow(),true); refreshTimePill(); setInterval(tickClock,1000);
+    setPhase(phaseNow(),true); refreshTimePill(); setInterval(tickClock,1000); setInterval(updateClocks,30000);
     requestAnimationFrame(frame);
   },
   /* list: [{id, species, name, wear, evoWear, scale}] */

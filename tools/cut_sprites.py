@@ -129,6 +129,14 @@ SHEETS += [
         ("mugrack", False), ("veggies", False), ("petmat", False),
     ], "front"),
     ("95-kitchen-back.png", 2, 2, [("sink", True), ("fridge", True), ("chair", True), ("cart", True)], "back"),
+    ("98-xmas-items.png", 2, 3, [
+        ("tree", False), ("gifts", True), ("snowman", True),
+        ("stocking", False), ("wreath", False), ("ginger", True),
+    ], None),
+    ("99-cny-items.png", 2, 3, [
+        ("couplet", False), ("candy", True), ("kumquat", False),
+        ("lion", True), ("firecracker", False), ("lanterns", False),
+    ], None),
     ("96-balcony-items.png", 3, 3, [
         ("dryrack", True), ("plantshelf", True), ("swing", False),
         ("bistro", True), ("wateringcan", True), ("lemontree", False),
@@ -137,7 +145,7 @@ SHEETS += [
 ]
 
 GROUP = {  # 哪張圖屬於哪個資料夾
-    "94-kitchen-front.png": "kitchen", "95-kitchen-back.png": "kitchen", "96-balcony-items.png": "balcony",
+    "94-kitchen-front.png": "kitchen", "95-kitchen-back.png": "kitchen", "96-balcony-items.png": "balcony", "98-xmas-items.png": "event", "99-cny-items.png": "event",
     "02-furniture-front.png": "furniture", "03-furniture-back.png": "furniture",
     "04-small-items.png": "items",
     "05-cat-front.png": "cat", "06-cat-back.png": "cat",
@@ -272,10 +280,10 @@ def main():
     }
     # 廚房陽台的家具：照整張圖的寬度換算成跟客廳家具表一樣的比例
     W02 = Image.open(ART / "02-furniture-front.png").width
-    for f, g in (("94-kitchen-front.png", "kitchen"), ("96-balcony-items.png", "balcony")):
-        if (ART / f).exists():
-            scale[f] = 1.0
-            out_scale[g] = out_scale["furniture"] * W02 / Image.open(ART / f).width
+    for f, g in (("94-kitchen-front.png", "kitchen"), ("96-balcony-items.png", "balcony"), ("98-xmas-items.png", "event"), ("99-cny-items.png", "event")):
+        if (ART / f).exists():   # 每張各自換算成客廳家具表的比例（同一組有兩張圖時也不會互相蓋掉）
+            scale[f] = W02 / Image.open(ART / f).width
+            out_scale[g] = out_scale["furniture"]
     if ("95-kitchen-back.png", "sink") in cut and ("94-kitchen-front.png", "sink") in cut:
         scale["95-kitchen-back.png"] = size("94-kitchen-front.png", "sink", 0) / size("95-kitchen-back.png", "sink", 0)
     for sp, ff, bf, rel in PETS:

@@ -501,7 +501,7 @@ function closePanel(vel) { panelS.to(0, vel); panelKind = ''; }
 $('#panelClose').addEventListener('click', () => closePanel());
 function renderPanel() {
   if (!panelKind) return;
-  const fnc = { settle: panelSettle, fund: panelFund, settings: panelSettings, budget: panelBudget, tasks: panelTasks, shop: panelShop, gacha: panelGacha, pets: panelPets, badges: panelBadges, diary: panelDiary, cats: panelCats }[panelKind];
+  const fnc = { settle: panelSettle, fund: panelFund, settings: panelSettings, budget: panelBudget, tasks: panelTasks, shop: panelShop, event: panelEvent, gacha: panelGacha, pets: panelPets, badges: panelBadges, diary: panelDiary, cats: panelCats }[panelKind];
   if (fnc) fnc();
 }
 
@@ -935,11 +935,18 @@ function gameTick() {
   if (fe && localStorage.getItem('hy_fest') !== today()) { localStorage.setItem('hy_fest', today()); setTimeout(() => { Room.celebrate(true); toast(heartIcon() + esc(fe.msg), { ms: 4000 }); }, 900); }
   const aw = Game.awayState(recs(), S, Date.now()); Room.setAway(aw.away);
   const pb = $('#playbar'); if (pb) { const T = Game.tasks(recs(), today()), n = T.daily.concat(T.weekly).filter(t => t.done && !t.claimed).length + (T.ticketReady ? 1 : 0); const b = pb.querySelector('[data-play="tasks"] .bdg'); b.textContent = n || ''; b.style.display = n ? '' : 'none'; }
+  const evGot = Game.checkEvent(recs(), today());
+  evGot.forEach((k, i) => setTimeout(() => { toast(`🎁 活動限定：拿到「${esc(GI[k].n)}」！${GI[k].t === 'wear' ? '到寵物換裝' : '到佈置放進房間'}`, { ms: 3800 }); Room.celebrate(true); }, 600 + i * 4000));
   if (!achBusy) { achBusy = true; setTimeout(() => { achBusy = false; const got = Game.checkAch(recs(), S); got.forEach((a, i) => setTimeout(() => { toast(`${a.ic} 拿到徽章「${esc(a.n)}」　金幣 +${a.coins}`, { ms: 3200 }); Room.pulseCoin(); }, i * 3400)); }, 1500); }
 }
 
 /* 首頁卡片：零消費打卡、上個月回顧、花太多提醒、回娘家、節日 */
 function gameCards(wide, R, td, day, m) {
+  const ev = Game.currentEvent(td);
+  if (ev) {
+    const st = Game.eventStamps(ev, R, td), nx = ev.rewards.find(r => st.total < r[0]);
+    wide.unshift(`<button class="card wide event" data-play="event"><div class="tx"><b>${ev.ic} ${esc(ev.n)}</b>・已集 <b class="num">${st.total}</b> 章<br><small>${nx ? `再 ${nx[0] - st.total} 章拿「${esc(GI[nx[1]].n)}」` : '限定獎勵全部拿到了！'}</small></div><span class="go">集章</span></button>`);
+  }
   const aw = Game.awayState(R, S, Date.now());
   if (aw.away) wide.unshift(`<button class="card wide soft" data-play="away"><div class="tx"><b>${esc(S.pet.name)}回娘家了</b><br><small>兩人加起來再記 ${aw.need} 筆，牠就會回來</small></div><span class="go">記一筆</span></button>`);
   const z = Game.zeroState(R, me, td, new Date().getHours());
@@ -1030,11 +1037,33 @@ function panelTasks() {
 }
 
 /* ───────── 商店 ───────── */
+/* ───────── 活動（集章卡） ───────── */
+function panelEvent() {
+  const td = today(), ev = Game.currentEvent(td);
+  if (!ev) { const nx = Game.nextEvent(td); $('#panelTitle').textContent = '活動'; $('#panelBody').innerHTML = `<div class="empty">現在沒有活動。${nx ? `<br>下一個是「${esc(nx.n)}」，${+nx.from.slice(5, 7)}/${+nx.from.slice(8)} 開始。` : ''}</div>`; return; }
+  const st = Game.eventStamps(ev, recs(), td), t = st.today, inv = Game.inventory();
+  $('#panelTitle').textContent = ev.ic + ' ' + ev.n;
+  let h = `<p class="note2" style="padding-top:4px">${+ev.from.slice(5, 7)}/${+ev.from.slice(8)}～${+ev.to.slice(5, 7)}/${+ev.to.slice(8)}・活動期間每天最多集 3 個章，不用金幣。拿到的東西只有活動期間拿得到，拿到就永遠是你們的。</p>`;
+  h += `<div class="group"><h3>今天</h3>
+    <div class="task${t && t.logged ? ' got' : ''}"><div class="tx"><b>有人記一筆帳</b></div><span class="pill ${t && t.logged ? 'ghost' : ''}">${t && t.logged ? '✓ 1 章' : '1 章'}</span></div>
+    <div class="task${t && t.both ? ' got' : ''}"><div class="tx"><b>兩個人今天都記帳</b></div><span class="pill ${t && t.both ? 'ghost' : ''}">${t && t.both ? '✓ 1 章' : '1 章'}</span></div>
+    <div class="task${t && t.mini ? ' got' : ''}"><div class="tx"><b>今天的小任務：${esc(t ? t.miniName : '')}</b></div><span class="pill ${t && t.mini ? 'ghost' : ''}">${t && t.mini ? '✓ 1 章' : '1 章'}</span></div></div>`;
+  h += `<div class="group"><h3>獎勵・已集 ${st.total} 章</h3><div class="evtrack">${ev.rewards.map(([n, k]) => { const got = st.total >= n; return `<div class="evr${got ? ' got' : ''}"><span class="pic">${Game.itemIcon(k)}</span><b>${esc(GI[k].n)}</b><small>${got ? '已拿到' : n + ' 章'}</small></div>`; }).join('')}</div></div>`;
+  h += `<div class="group"><h3>集章卡</h3><div class="stamps">${st.days.map(d => `<div class="sd${d.date === td ? ' today' : ''}"><small>${+d.date.slice(8)}</small><span>${'●'.repeat(d.n)}${'○'.repeat(3 - d.n)}</span></div>`).join('')}</div></div>`;
+  $('#panelBody').innerHTML = h;
+}
 let SHOPTAB = 'furn';
 function panelShop() {
   $('#panelTitle').textContent = '商店';
   const inv = Game.inventory(), bal = coinsNow();
-  const keys = Object.keys(GI).filter(k => Game.shopTab(k) === SHOPTAB);
+  const keys = Object.keys(GI).filter(k => Game.shopTab(k) === SHOPTAB && (SHOPTAB !== 'event' || GI[k].art || GI[k].t === 'wear'));
+  if (SHOPTAB === 'event') {
+    const inv0 = Game.inventory(), ev = Game.currentEvent(today()) || Game.nextEvent(today());
+    $('#panelBody').innerHTML = `<div class="filters">${Game.SHOP_TABS.map(([k, n]) => `<button class="fchip${SHOPTAB === k ? ' on' : ''}" data-shoptab="${k}">${n}</button>`).join('')}</div>
+      <p class="note2" style="padding-top:6px">活動限定的東西不用金幣，活動期間集章就拿得到${ev ? `（${esc(ev.n)}：${+ev.from.slice(5, 7)}/${+ev.from.slice(8)} 開始）` : ''}。</p>
+      <div class="shopgrid">${keys.map(k => `<button class="sitem${(inv0[k] || 0) > 0 ? ' owned' : ''}" data-play="event"><span class="pic">${Game.itemIcon(k)}</span><b>${esc(GI[k].n)}</b><small>${(inv0[k] || 0) > 0 ? '已擁有' : GI[k].limited === 'xmas' ? '聖誕節活動' : '過年活動'}</small></button>`).join('')}</div>`;
+    return;
+  }
   let h = `<div class="shopbar"><span class="coinamt big">${coinIcon()}<b class="num">${fmt(bal)}</b></span><span class="note2">金幣只從遊戲裡拿，跟真的錢無關</span></div>`;
   h += `<div class="filters">${Game.SHOP_TABS.map(([k, n]) => `<button class="fchip${SHOPTAB === k ? ' on' : ''}" data-shoptab="${k}">${n}</button>`).join('')}</div>`;
   h += `<div class="shopgrid">${keys.map(k => { const it = GI[k], n = inv[k] || 0, one = it.t === 'wear' || it.t === 'wallp' || it.t === 'floorp';

@@ -9263,5 +9263,118 @@
   "a": "shiba/atlas.png",
   "w": 2048,
   "h": 1129
+ },
+ "event/tree": {
+  "w": 425,
+  "h": 618,
+  "anchor": [
+   212,
+   618
+  ],
+  "a": "event/tree.png"
+ },
+ "event/gifts": {
+  "w": 419,
+  "h": 457,
+  "anchor": [
+   210,
+   457
+  ],
+  "a": "event/gifts.png",
+  "m": "event/gifts-m.png"
+ },
+ "event/snowman": {
+  "w": 333,
+  "h": 523,
+  "anchor": [
+   166,
+   523
+  ],
+  "a": "event/snowman.png",
+  "m": "event/snowman-m.png"
+ },
+ "event/stocking": {
+  "w": 264,
+  "h": 523,
+  "anchor": [
+   132,
+   523
+  ],
+  "a": "event/stocking.png"
+ },
+ "event/wreath": {
+  "w": 425,
+  "h": 509,
+  "anchor": [
+   212,
+   509
+  ],
+  "a": "event/wreath.png"
+ },
+ "event/ginger": {
+  "w": 421,
+  "h": 494,
+  "anchor": [
+   210,
+   494
+  ],
+  "a": "event/ginger.png",
+  "m": "event/ginger-m.png"
+ },
+ "event/couplet": {
+  "w": 343,
+  "h": 550,
+  "anchor": [
+   172,
+   550
+  ],
+  "a": "event/couplet.png"
+ },
+ "event/candy": {
+  "w": 445,
+  "h": 517,
+  "anchor": [
+   222,
+   517
+  ],
+  "a": "event/candy.png",
+  "m": "event/candy-m.png"
+ },
+ "event/kumquat": {
+  "w": 435,
+  "h": 545,
+  "anchor": [
+   218,
+   545
+  ],
+  "a": "event/kumquat.png"
+ },
+ "event/lion": {
+  "w": 423,
+  "h": 541,
+  "anchor": [
+   212,
+   541
+  ],
+  "a": "event/lion.png",
+  "m": "event/lion-m.png"
+ },
+ "event/firecracker": {
+  "w": 218,
+  "h": 658,
+  "anchor": [
+   109,
+   658
+  ],
+  "a": "event/firecracker.png"
+ },
+ "event/lanterns": {
+  "w": 470,
+  "h": 620,
+  "anchor": [
+   235,
+   620
+  ],
+  "a": "event/lanterns.png"
  }
 }

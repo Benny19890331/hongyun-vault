@@ -19,7 +19,7 @@ var Game = (function () {
   /* ───────── 目錄：家具、裝飾、壁紙地板、零食、穿戴、節日限定 ───────── */
   // t: furn 會擋住寵物的家具 | flat 平放地上 | wall 掛牆上 | floorp 地板花色 | wallp 壁紙 | snack 零食 | wear 穿戴
   // art: [圖, 寬, 高]；dirs: 4 方向的圖（沒有就只能左右翻）；sc 縮放；dd 前角深度
-  var R = 'assets/room/', SF = 'assets/sprites/furniture/', SI = 'assets/sprites/items/', SK = 'assets/sprites/kitchen/', SB = 'assets/sprites/balcony/';
+  var R = 'assets/room/', SF = 'assets/sprites/furniture/', SI = 'assets/sprites/items/', SK = 'assets/sprites/kitchen/', SB = 'assets/sprites/balcony/', SE = 'assets/sprites/event/';
   var ITEMS = {
     sofa:      { n: '沙發', t: 'furn', price: 380, art: [R + 'sofa.png', 480, 401], sc: F, dd: 1.65, dirs: [[SF + 'sofa-front-m.png', 480, 401], [SF + 'sofa-back.png', 480, 378], [SF + 'sofa-back-m.png', 480, 378]] },
     bookshelf: { n: '書櫃', t: 'furn', price: 300, art: [R + 'bookshelf.png', 309, 419], sc: F, dd: 1.1, dirs: [[SF + 'bookshelf-front-m.png', 309, 419], [SF + 'bookshelf-back.png', 334, 472], [SF + 'bookshelf-back-m.png', 334, 472]] },
@@ -87,14 +87,32 @@ var Game = (function () {
     w_bow_y:   { n: '黃色蝴蝶結', t: 'wear', price: 140, wear: 'bow', c: '#F4B948' },
     w_hat_p:   { n: '派對小帽', t: 'wear', price: 160, wear: 'hat', c: '#8FB3DE' },
     w_hat_g:   { n: '綠色小帽', t: 'wear', price: 160, wear: 'hat', c: '#7DBB86' },
+    // 活動限定家具（集章拿，不賣）
+    ev_tree:   { n: '聖誕樹', t: 'furn', art: [SE + 'tree.png', 425, 618], sc: F * .82, dd: .7, limited: 'xmas' },
+    ev_gifts:  { n: '聖誕禮物堆', t: 'furn', art: [SE + 'gifts.png', 419, 457], sc: F * .48, dd: .35, mirror: SE + 'gifts-m.png', limited: 'xmas' },
+    ev_snowman:{ n: '雪人擺飾', t: 'furn', art: [SE + 'snowman.png', 333, 523], sc: F * .45, dd: .3, mirror: SE + 'snowman-m.png', limited: 'xmas' },
+    ev_ginger: { n: '薑餅屋', t: 'furn', art: [SE + 'ginger.png', 421, 494], sc: F * .42, dd: .35, mirror: SE + 'ginger-m.png', limited: 'xmas' },
+    ev_stocking:{ n: '聖誕襪', t: 'wall', art: [SE + 'stocking.png', 264, 523], sc: F * .34, limited: 'xmas' },
+    ev_wreath: { n: '聖誕花圈', t: 'wall', art: [SE + 'wreath.png', 425, 509], sc: F * .4, limited: 'xmas' },
+    ev_couplet:{ n: '春聯', t: 'wall', art: [SE + 'couplet.png', 343, 550], sc: F * .45, limited: 'cny' },
+    ev_candy:  { n: '年糖果盒', t: 'furn', art: [SE + 'candy.png', 445, 517], sc: F * .38, dd: .3, mirror: SE + 'candy-m.png', limited: 'cny' },
+    ev_kumquat:{ n: '金桔盆栽', t: 'furn', art: [SE + 'kumquat.png', 435, 545], sc: F * .55, dd: .4, limited: 'cny' },
+    ev_lion:   { n: '舞獅頭', t: 'furn', art: [SE + 'lion.png', 423, 541], sc: F * .5, dd: .4, mirror: SE + 'lion-m.png', limited: 'cny' },
+    ev_firecracker:{ n: '鞭炮掛飾', t: 'wall', art: [SE + 'firecracker.png', 218, 658], sc: F * .34, limited: 'cny' },
+    ev_lanterns:{ n: '大紅燈籠', t: 'wall', art: [SE + 'lanterns.png', 470, 620], sc: F * .42, limited: 'cny' },
+    // 活動限定穿戴（集章拿，不賣）
+    w_xhat:    { n: '聖誕帽', t: 'wear', wear: 'xhat', c: '#D9473F', limited: 'xmas' },
+    w_antler:  { n: '麋鹿角', t: 'wear', wear: 'antler', c: '#A9744A', limited: 'xmas' },
+    w_ingot:   { n: '金元寶項鍊', t: 'wear', wear: 'ingot', c: '#F2B935', limited: 'cny' },
+    w_cape:    { n: '紅色小斗篷', t: 'wear', wear: 'cape', c: '#D63F3A', limited: 'cny' },
     // 進化配件（不賣，長大後自動戴上）
     e_badge:   { n: '金庫徽章', t: 'wear', wear: 'badge', c: '#F4B948', evo: 1 },
     e_bib:     { n: '小圍兜', t: 'wear', wear: 'bib', c: '#FFFFFF', evo: 1 },
     e_apron:   { n: '小圍裙', t: 'wear', wear: 'apron', c: '#E9A27C', evo: 1 }
   };
-  var SHOP_TABS = [['furn', '家具'], ['deco', '裝飾'], ['kitchen', '廚房'], ['balcony', '陽台'], ['paper', '壁紙地板'], ['snack', '零食'], ['wear', '穿戴']];
+  var SHOP_TABS = [['furn', '家具'], ['deco', '裝飾'], ['kitchen', '廚房'], ['balcony', '陽台'], ['paper', '壁紙地板'], ['snack', '零食'], ['wear', '穿戴'], ['event', '活動限定']];
   function shopTab(k) {
-    var it = ITEMS[k]; if (!it.price) return null;
+    var it = ITEMS[k]; if (it.limited) return 'event'; if (!it.price) return null;
     if (it.room) return it.room;
     if (it.t === 'snack') return 'snack';
     if (it.t === 'wear') return 'wear';
@@ -164,6 +182,53 @@ var Game = (function () {
       return addEv('walk-' + date, { t: 'gift', item: k, why: '放風撿到', coins: 0 }) ? { msg: '放風的時候撿到了「' + ITEMS[k].n + '」！', item: k } : null;
     }
     return null;
+  }
+  /* ───────── 活動：聖誕節（12 月整個月）、過年（除夕前兩週到元宵） ─────────
+     活動期間每天最多 3 個章：有人記帳 1、兩人都記帳再 1、完成當天的小任務再 1。
+     集到指定的章數就送期間限定的服飾和家具（只有活動期間拿得到，拿到就永遠留著）。 */
+  var MINI = [
+    { id: 'note', n: '記一筆有寫備註的帳', f: function (c) { return c.logs.some(function (r) { return (r.note || '').trim(); }); } },
+    { id: 'shared', n: '記一筆共同開銷', f: function (c) { return c.logs.some(function (r) { return r.type === 'expense' && r.owner === 'shared'; }); } },
+    { id: 'zero', n: '有人零消費打卡', f: function (c) { return c.zero > 0; } },
+    { id: 'snack', n: '餵寵物吃一次零食', f: function (c) { return c.snacks > 0; } },
+    { id: 'wish', n: '待買清單買到一樣', f: function (c) { return c.wishDone > 0; } },
+    { id: 'both', n: '兩個人都寫一筆備註', f: function (c) { return ['h', 'w'].every(function (p) { return c.logs.some(function (r) { return r.by === p && (r.note || '').trim(); }); }); } }
+  ];
+  function eventsOf(year) {
+    var L = (LUNAR[year] || [])[0], out = [{ id: 'xmas' + year, kind: 'xmas', n: '聖誕節活動', ic: '🎄', from: year + '-12-01', to: year + '-12-31',
+      rewards: [[3, 'w_xhat'], [6, 'ev_gifts'], [10, 'ev_stocking'], [14, 'w_antler'], [18, 'ev_ginger'], [22, 'ev_snowman'], [26, 'ev_wreath'], [30, 'ev_tree']] }];
+    if (L) out.push({ id: 'cny' + year, kind: 'cny', n: '過年活動', ic: '🧧', from: addDays(L, -14), to: addDays(L, 14),
+      rewards: [[3, 'w_ingot'], [6, 'ev_candy'], [10, 'ev_couplet'], [14, 'w_cape'], [18, 'ev_firecracker'], [22, 'ev_lanterns'], [26, 'ev_kumquat'], [30, 'ev_lion']] });
+    return out;
+  }
+  function currentEvent(date) {
+    var y = +date.slice(0, 4);
+    return eventsOf(y).concat(eventsOf(y + 1)).filter(function (e) { return date >= e.from && date <= e.to; })[0] || null;
+  }
+  function nextEvent(date) {
+    var y = +date.slice(0, 4);
+    return eventsOf(y).concat(eventsOf(y + 1)).filter(function (e) { return e.from > date; }).sort(function (a, b) { return a.from < b.from ? -1 : 1; })[0] || null;
+  }
+  function miniOf(ev, date) { return MINI[hash(ev.id + date) % MINI.length]; }
+  function eventStamps(ev, recs, date) {
+    var days = [], total = 0, d = ev.from, end = date < ev.to ? date : ev.to;
+    while (d <= end) {
+      var c = ctx(recs, d, d), m = miniOf(ev, d);
+      var logged = c.logs.length > 0, both = c.logs.some(function (r) { return r.by === 'h'; }) && c.logs.some(function (r) { return r.by === 'w'; }), mini = !!m.f(c);
+      var n = (logged ? 1 : 0) + (both ? 1 : 0) + (mini ? 1 : 0);
+      days.push({ date: d, n: n, logged: logged, both: both, mini: mini, miniName: m.n });
+      total += n; d = addDays(d, 1);
+    }
+    return { total: total, days: days, today: days.filter(function (x) { return x.date === date; })[0] || null };
+  }
+  /* 集到章數就送（每樣只送一次）；回傳這次新拿到的 */
+  function checkEvent(recs, date) {
+    var ev = currentEvent(date); if (!ev) return [];
+    var st = eventStamps(ev, recs, date), got = [];
+    ev.rewards.forEach(function (r) {
+      if (st.total >= r[0] && ITEMS[r[1]] && addEv('evt-' + ev.id + '-' + r[0], { t: 'gift', item: r[1], why: ev.n, coins: 0 })) got.push(r[1]);
+    });
+    return got;
   }
   function playDays() { return evs().filter(function (e) { return e.t === 'play'; }).length; }
   function inventory() {
@@ -510,6 +575,10 @@ var Game = (function () {
       case 'hat': return '<g transform="translate(' + (w * .05) + ' ' + (-h * .93) + ') scale(' + s + ') rotate(-12)"><path d="M-8 4L0 -16 8 4z" fill="' + c + '" stroke="#8C6A55" stroke-opacity=".4"/><path d="M-5 -3l9 2M-2.5 -9l6 1.2" stroke="#fff" stroke-width="1.6" opacity=".8"/><circle cy="-17" r="2.6" fill="#F4B948"/><ellipse cy="4" rx="9.5" ry="2.4" fill="' + c + '"/></g>';
       case 'badge': return '<g transform="translate(' + nx + ' ' + (ny + 2) + ') scale(' + s + ')"><path d="M-12 -2q12 6 24 0" stroke="#C98A20" stroke-width="2" fill="none"/><circle cy="6" r="5.5" fill="#F7C04F" stroke="#C98A20"/><path d="M0 9s-3-1.8-3-4a1.7 1.7 0 0 1 3-1 1.7 1.7 0 0 1 3 1c0 2.2-3 4-3 4z" fill="#FFF1C9"/></g>';
       case 'bib': return '<g transform="translate(' + nx + ' ' + ny + ') scale(' + s + ')"><path d="M-10 -2q10 5 20 0q1 12-10 14-11-2-10-14z" fill="#fff" stroke="#8C6A55" stroke-opacity=".4"/><circle cx="-3" cy="5" r="1.4" fill="#EE8FA8"/><circle cx="3" cy="7" r="1.4" fill="#8FB3DE"/></g>';
+      case 'xhat': return '<g transform="translate(' + (w * .04) + ' ' + (-h * .92) + ') scale(' + s + ') rotate(-14)"><path d="M-10 3Q-3-14 8-15Q4-8 9 3z" fill="' + c + '" stroke="#8C6A55" stroke-opacity=".4"/><path d="M8-15q4 1 5 5" stroke="' + c + '" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="13" cy="-9" r="3.4" fill="#fff" stroke="#8C6A55" stroke-opacity=".3"/><rect x="-12" y="1" width="23" height="6" rx="3" fill="#fff" stroke="#8C6A55" stroke-opacity=".3"/></g>';
+      case 'antler': return '<g transform="translate(0 ' + (-h * .9) + ') scale(' + s + ')" stroke="' + c + '" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M-6 2q-3-8-9-12M-11 -5l-5 1M-13 -8l-2-5"/><path d="M6 2q3-8 9-12M11 -5l5 1M13 -8l2-5"/></g>';
+      case 'ingot': return '<g transform="translate(' + nx + ' ' + ny + ') scale(' + s + ')"><path d="M-12 -2q12 6 24 0" stroke="#C9302C" stroke-width="1.8" fill="none"/><path d="M-6 4q6-4 12 0l-2 5h-8z" fill="' + c + '" stroke="#B9851E"/><ellipse cy="3.6" rx="3" ry="1.6" fill="#FFE08A"/></g>';
+      case 'cape': return '<g transform="translate(' + nx + ' ' + (ny - 1) + ') scale(' + s + ')"><path d="M-13 -1q13 6 26 0l4 15q-17 6-34 0z" fill="' + c + '" stroke="#8C6A55" stroke-opacity=".4"/><circle cy="2.5" r="2.4" fill="#F2B935"/><path d="M-6 9l2 2M4 10l2-2" stroke="#F2B935" stroke-width="1.2"/></g>';
       case 'apron': return '<g transform="translate(' + nx + ' ' + (ny + 3) + ') scale(' + s + ')"><path d="M-9 0h18l-2 16h-14z" fill="' + c + '" stroke="#8C6A55" stroke-opacity=".4"/><rect x="-4" y="6" width="8" height="5" rx="1" fill="#fff" opacity=".7"/><path d="M-9 0q-4-4-2-8M9 0q4-4 2-8" stroke="' + c + '" stroke-width="1.6" fill="none"/></g>';
     }
     return '';
@@ -527,7 +596,7 @@ var Game = (function () {
   return {
     ITEMS: ITEMS, SHOP_TABS: SHOP_TABS, geomOf: geomOf, shopTab: shopTab, ROOMS: ROOMS, roomsOpen: roomsOpen, layout: layout, saveLayout: saveLayout,
     balance: balance, inventory: inventory, placedCount: placedCount, owns: owns, buy: buy, tickets: tickets, addEv: addEv,
-    tasks: tasks, claim: claim, petBuff: petBuff, playDays: playDays, checkAch: checkAch, badges: badges, zeroState: zeroState, zeroCheckin: zeroCheckin, ZERO_COINS: ZERO_COINS,
+    tasks: tasks, claim: claim, petBuff: petBuff, currentEvent: currentEvent, nextEvent: nextEvent, eventStamps: eventStamps, checkEvent: checkEvent, playDays: playDays, checkAch: checkAch, badges: badges, zeroState: zeroState, zeroCheckin: zeroCheckin, ZERO_COINS: ZERO_COINS,
     SPECIES: SPECIES, RARE: RARE, future: future, rareReady: rareReady, hasArt: HAS_ART, pets: pets, activePets: activePets, savePet: savePet, adopt: adopt, adoptSlots: adoptSlots,
     stage: stage, ageDays: ageDays, EVO: EVO, decideEvo: decideEvo, GACHA_COST: GACHA_COST, ODDS: ODDS, gacha: gacha, labelOf: labelOf,
     festival: festival, awayState: awayState, diary: diary, CATNAME: CATNAME, SVGS: SVGS, wearSvg: wearSvg, itemIcon: itemIcon,
