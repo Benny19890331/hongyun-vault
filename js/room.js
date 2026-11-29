@@ -63,11 +63,12 @@ function buildRoom(){
   s += `<ellipse cx="195" cy="446" rx="176" ry="15" fill="#8C6A55" opacity=".22" filter="url(#soft)"/>`;
   s += `<image id="roomImg" href="assets/room/room.png" x="0" y="0" width="1244" height="1240" preserveAspectRatio="none"/>`;
   // 壁紙、地板花紋：疊在房間圖上（multiply），換了就換
-  s += `<g id="paper" style="mix-blend-mode:multiply;pointer-events:none"></g>`;
+  s += `<g id="paper" style="pointer-events:none"></g>`;
   s += `<g id="grid" style="display:none;pointer-events:none"></g>`;
   s += `<g id="flatL"></g><g id="wallL"></g><g id="festW"></g><g id="furn"></g>`;
-  s += `<polygon id="nightOv" points="0,0" fill="#2E3470" opacity="0" style="mix-blend-mode:multiply;pointer-events:none"/>`;
-  s += `<g id="glowL" style="mix-blend-mode:screen;pointer-events:none"></g>`;
+  s += `<g id="selRing" style="pointer-events:none"></g>`;
+  s += `<polygon id="nightOv" points="0,0" fill="#2E3470" opacity="0" style="pointer-events:none"/>`;
+  s += `<g id="glowL" style="pointer-events:none"></g>`;
   s += `<g id="fx" style="pointer-events:none"></g>`;
   $('#world').innerHTML = s;
   applyGeom(GEOM);
@@ -95,8 +96,8 @@ function applyGeom(g){
 function renderPaper(l){
   const WALL_L=[iso(0,NY,WH),iso(0,0,WH),iso(0,0),iso(0,NY)], WALL_R=[iso(0,0,WH),iso(NX,0,WH),iso(NX,0),iso(0,0)], FLOOR=[iso(0,0),iso(NX,0),iso(NX,NY),iso(0,NY)];
   let s='';
-  if(l.wallp && G().ITEMS[l.wallp]){ s+=`<polygon points="${P(WALL_L)}" fill="url(#pat-${l.wallp}-L)" opacity=".5"/><polygon points="${P(WALL_R)}" fill="url(#pat-${l.wallp}-R)" opacity=".42"/>`; }
-  if(l.floorp && G().ITEMS[l.floorp]) s+=`<polygon points="${P(FLOOR)}" fill="url(#pat-${l.floorp}-F)" opacity=".55"/>`;
+  if(l.wallp && G().ITEMS[l.wallp]){ s+=`<polygon points="${P(WALL_L)}" fill="url(#pat-${l.wallp}-L)" opacity=".38"/><polygon points="${P(WALL_R)}" fill="url(#pat-${l.wallp}-R)" opacity=".32"/>`; }
+  if(l.floorp && G().ITEMS[l.floorp]) s+=`<polygon points="${P(FLOOR)}" fill="url(#pat-${l.floorp}-F)" opacity=".42"/>`;
   $('#paper').innerHTML=s;
 }
 
@@ -139,6 +140,7 @@ function renderItems(){
   const fu=$('#furn'); [...fu.children].forEach(c=>{ if(!c.classList.contains('petL')) c.remove(); });
   fu.insertAdjacentHTML('afterbegin',furn);
   renderFest(FEST, true);
+  drawRing();
 }
 /* 寵物會用到的位置（窩、碗、貓跳台）和燈光：不重畫家具也能更新 */
 function derive(){
@@ -153,13 +155,21 @@ function derive(){
   g.style.display=lamp?'':'none';
   if(lamp){ const [lx,ly]=itemPos(lamp); $('#glow1').setAttribute('cx',lx+6); $('#glow1').setAttribute('cy',ly-86); $('#glow2').setAttribute('cx',lx+40); $('#glow2').setAttribute('cy',ly+22); }
 }
-function markSel(){ document.querySelectorAll('#world [data-u]').forEach(e=>e.classList.toggle('sel',e.dataset.u===SEL)); }
+function markSel(){ document.querySelectorAll('#world [data-u]').forEach(e=>e.classList.toggle('sel',e.dataset.u===SEL)); drawRing(); }
+function drawRing(){
+  const g=$('#selRing'); if(!g) return;
+  const x=DECOR && SEL && LAYOUT.items.find(i=>i.u===SEL); if(!x){ g.innerHTML=''; return; }
+  const it=G().ITEMS[x.k], a=itemArt(x), [px,py]=itemPos(x);
+  if(it.t==='wall') g.innerHTML=`<ellipse cx="${px}" cy="${py}" rx="${(a.w/2+5).toFixed(1)}" ry="${(a.h/2+5).toFixed(1)}" fill="none" stroke="#F4B948" stroke-width="2" stroke-dasharray="5 4"/>`;
+  else { const r=Math.max(16,a.w*.45); g.innerHTML=`<ellipse cx="${px}" cy="${(py-(it.t==='flat'&&it.center?0:2)).toFixed(1)}" rx="${r.toFixed(1)}" ry="${(r*.5).toFixed(1)}" fill="#F4B948" fill-opacity=".18" stroke="#F4B948" stroke-width="2" stroke-dasharray="5 4"/>`; }
+}
 /* 拖曳中：只移動被拖的那一件 */
 function moveEl(x){
   const el=document.querySelector(`#world [data-u="${x.u}"]`); if(!el) return;
   const [px,py]=itemPos(x), it=G().ITEMS[x.k];
   el.setAttribute('transform',`translate(${(px-(+el.dataset.bx)).toFixed(1)} ${(py-(+el.dataset.by)).toFixed(1)})`);
   if(it.t!=='wall' && it.t!=='flat') el.dataset.d=(x.x+x.y+(it.dd||.3)).toFixed(3);
+  drawRing();
 }
 
 /* ───────── 節日裝飾 ───────── */
@@ -313,10 +323,13 @@ function setPhase(ph,instant){
   if(ph!=='night') pets.forEach(p=>{ if(p.state==='sleep' && Math.random()<.7) p.wake(); });
 }
 function curPal(){ const {from,to,k}=timeState, e=k<.5?2*k*k:1-(-2*k+2)**2/2; const o={}; for(const key in to) o[key]= typeof to[key]==='string' ? mix(from[key],to[key],e) : lerp(from[key],to[key],e); return o; }
+let lastTimeKey='';
 function updateTime(){
   if(timeState.k<1){ timeState.k=Math.min(1,(performance.now()-timeState.t0)/1600); }
-  const p=curPal(), ov=$('#nightOv'); ov.setAttribute('fill',p.ov); ov.setAttribute('opacity',p.ovA.toFixed(3));
-  const g=$('#glow'); if(g) g.setAttribute('opacity',p.glow.toFixed(3));
+  const p=curPal(), key=p.ov+p.ovA.toFixed(3)+p.glow.toFixed(3);
+  if(key===lastTimeKey) return; lastTimeKey=key;
+  const ov=$('#nightOv'); ov.setAttribute('fill',p.ov); ov.setAttribute('opacity',(p.ovA*.92).toFixed(3)); ov.style.display=p.ovA>.005?'':'none';
+  const g=$('#glow'); if(g) g.setAttribute('opacity',(p.glow*.28).toFixed(3));
 }
 const TIME_ICONS={
   day:'<circle cx="12" cy="12" r="4.2" fill="#F4B948"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" stroke="#F4B948" stroke-width="2" stroke-linecap="round"/>',
@@ -332,17 +345,24 @@ function tickClock(){ if(timeState.mode==='auto'){ const ph=phaseNow(); if(ph!==
 const zoom = new Spring(0,{damping:.92,response:.55});
 const petS = new Spring(0,{damping:.86,response:.38});
 let zoomed=false, onSelect=null;
-function enterZoom(p){ if(zoomed||!p) return; cur=p; zoomed=true; p.wake(); p.state='pose'; p.dir=1; p.afterArrive=null; zoom.to(1); petS.to(1); if(onSelect) onSelect(p.id); setTimeout(()=>{ p.moodSet('happy',1.2); p.squash.vel=-3; },260); }
+function enterZoom(p){ if(zoomed||!p) return; resetUserZoom(); cur=p; zoomed=true; p.wake(); p.state='pose'; p.dir=1; p.afterArrive=null; zoom.to(1); petS.to(1); if(onSelect) onSelect(p.id); setTimeout(()=>{ p.moodSet('happy',1.2); p.squash.vel=-3; },260); }
 function exitZoom(){ if(!zoomed) return; zoomed=false; zoom.to(0); petS.to(0); if(cur){ cur.state='idle'; cur.timer=1.5; } }
 $('#backBtn').addEventListener('click',exitZoom);
 
 const world=$('#world'), svg=$('#room');
+const UZ={s:new Spring(1,{damping:1,response:.3}),x:new Spring(0,{damping:1,response:.3}),y:new Spring(0,{damping:1,response:.3})};
+function clampPan(s,ox,oy){ return [clamp(ox,390*(1-s),0), clamp(oy,452*(1-s),68*(1-s))]; }
+function resetUserZoom(){ UZ.s.to(1); UZ.x.to(0); UZ.y.to(0); }
+let lastWorld='', lastUi='';
 function renderWorld(){
   const z=zoom.v, p=cur||pets[0], [cx,cy]=p?iso(p.x,p.y):[195,262];
   const base=Math.min(1,12/(NX+NY)), c0=iso(NX/2,NY/2), fx0=c0[0], fy0=c0[1]-78*base-(1-base)*40;
   const s=lerp(base,2.45,z), fx=lerp(fx0,cx,z), fy=lerp(fy0,cy-26,z), ax=195, ay=lerp(262,212,z);
-  world.setAttribute('transform',`translate(${ax.toFixed(2)} ${ay.toFixed(2)}) scale(${s.toFixed(4)}) translate(${(-fx).toFixed(2)} ${(-fy).toFixed(2)})`);
-  const ui=1-clamp(z,0,1);
+  const us=UZ.s.v, tf=`translate(${UZ.x.v.toFixed(2)} ${UZ.y.v.toFixed(2)}) scale(${us.toFixed(4)}) translate(${ax.toFixed(2)} ${ay.toFixed(2)}) scale(${s.toFixed(4)}) translate(${(-fx).toFixed(2)} ${(-fy).toFixed(2)})`;
+  if(tf!==lastWorld){ world.setAttribute('transform',tf); lastWorld=tf; }   // 沒變就不要動，iPhone 才不會一直重畫
+  const zb=$('#zoomReset'); if(zb){ const on=us>1.03&&z<.5; if(zb.classList.contains('on')!==on) zb.classList.toggle('on',on); }
+  const ui=1-clamp(z,0,1), uiKey=ui.toFixed(3);
+  if(uiKey===lastUi) return; lastUi=uiKey;
   for(const el of [$('#cards'),$('#nav'),$('#playbar')]){ if(!el) continue; el.style.opacity=ui.toFixed(3); el.style.transform=`translateY(${(z*24).toFixed(1)}px)`; el.style.pointerEvents=z>.5?'none':''; }
   $('#timePill').style.opacity=ui; $('#timePill').style.pointerEvents=z>.5?'none':'';
   const b=$('#backBtn'); b.style.opacity=clamp(z,0,1); b.style.pointerEvents=z>.5?'auto':'none'; b.style.transform=`translateX(${((1-z)*-12).toFixed(1)}px)`;
@@ -351,8 +371,26 @@ function renderWorld(){
 /* ───────── pointer: 點寵物放大、點地板走過去、特寫時摸摸、佈置模式拖家具 ───────── */
 const toWorld = e => { const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; return pt.matrixTransform(world.getScreenCTM().inverse()); };
 const toGrid = p => { const a=(p.x-CX)/TW, b=(p.y-TOP)/TH; return [(a+b)/2,(b-a)/2]; };
-let rub=null, drag=null, onDecor=null;
+let rub=null, drag=null, onDecor=null, pinch=null, pan=null;
+const PTS=new Map();
+const toSvg=(x,y)=>{ const pt=svg.createSVGPoint(); pt.x=x; pt.y=y; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
+function pinchInfo(){ const [a,b]=[...PTS.values()]; const m=toSvg((a.x+b.x)/2,(a.y+b.y)/2); return { d:Math.hypot(a.x-b.x,a.y-b.y), m }; }
 svg.addEventListener('pointerdown',e=>{
+  PTS.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(PTS.size>=2){
+    if(zoomed) return;
+    // 第二根手指：開始兩指縮放；正在拖的家具放回原位
+    if(drag){ const x=drag.x; Object.assign(x,{x:drag.o.x,y:drag.o.y,t:drag.o.t,z:drag.o.z}); moveEl(x); drag=null; document.querySelectorAll('#world .dragging').forEach(el=>el.classList.remove('dragging')); }
+    rub=null; pan=null;
+    const pi=pinchInfo(), s0=UZ.s.v;
+    pinch={ d0:pi.d, s0, q:{x:(pi.m.x-UZ.x.v)/s0, y:(pi.m.y-UZ.y.v)/s0} };
+    PTS.forEach((_,id)=>{ try{ svg.setPointerCapture(id); }catch(err){} });
+    return;
+  }
+  if(!DECOR && !zoomed && UZ.s.v>1.03 && !(e.target.closest && e.target.closest('.petL'))){
+    // 放大中：一根手指拖曳＝移動畫面；沒拖動就當成點地板
+    try{ svg.setPointerCapture(e.pointerId); }catch(err){} pan={x0:e.clientX,y0:e.clientY,s0:toSvg(e.clientX,e.clientY),ox:UZ.x.v,oy:UZ.y.v,moved:false,e:{clientX:e.clientX,clientY:e.clientY}}; return;
+  }
   if(DECOR){
     const el=e.target.closest && e.target.closest('[data-u]');
     if(!el){ SEL=null; markSel(); if(onDecor) onDecor(null); return; }
@@ -365,14 +403,23 @@ svg.addEventListener('pointerdown',e=>{
   const p = petEl ? pets.find(q=>q.id===petEl.dataset.pid) : null;
   if(!zoomed){
     if(p){ p.squash.vel=-2.5; enterZoom(p); return; }
-    const w=toWorld(e), [gx,gy]=toGrid(w);
-    if(gx>0&&gx<NX&&gy>0&&gy<NY&&pets.length&&!AWAY){ const q=pets.reduce((a,b)=>Math.hypot(a.x-gx,a.y-gy)<Math.hypot(b.x-gx,b.y-gy)?a:b); q.wake(); q.walkTo(gx,gy); spawnTapRing(w.x,w.y); }
-    return;
+    floorTap(e); return;
   }
   if(p===cur){ svg.setPointerCapture(e.pointerId); rub={x:e.clientX,y:e.clientY,dist:0,last:0}; }
   else if(e.clientY < $('#petSheet').getBoundingClientRect().top - 10) exitZoom();
 });
 svg.addEventListener('pointermove',e=>{
+  if(PTS.has(e.pointerId)) PTS.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch && PTS.size>=2){
+    const pi=pinchInfo(), s=clamp(pinch.s0*pi.d/Math.max(1,pinch.d0),1,3);
+    const [ox,oy]=clampPan(s, pi.m.x-s*pinch.q.x, pi.m.y-s*pinch.q.y);
+    UZ.s.snap(s); UZ.x.snap(ox); UZ.y.snap(oy); return;
+  }
+  if(pan){
+    if(Math.hypot(e.clientX-pan.x0,e.clientY-pan.y0)>8) pan.moved=true;
+    if(pan.moved){ const c=toSvg(e.clientX,e.clientY), [ox,oy]=clampPan(UZ.s.v, pan.ox+c.x-pan.s0.x, pan.oy+c.y-pan.s0.y); UZ.x.snap(ox); UZ.y.snap(oy); }
+    return;
+  }
   if(drag){
     const p=toWorld(e), it=G().ITEMS[drag.x.k], x=drag.x;
     if(Math.hypot(p.x-drag.p0.x,p.y-drag.p0.y)>4) drag.moved=true;
@@ -393,11 +440,19 @@ svg.addEventListener('pointermove',e=>{
   if(!rub) return; const d=Math.hypot(e.clientX-rub.x,e.clientY-rub.y); rub.dist+=d; rub.x=e.clientX; rub.y=e.clientY;
   if(rub.dist-rub.last>38){ rub.last=rub.dist; hearts(1); cur.squash.vel=-1.6; cur.moodSet('happy',1.2); }
 });
-const endPtr=()=>{
+const endPtr=e=>{
+  PTS.delete(e.pointerId);
+  if(pinch){ if(PTS.size<2){ pinch=null; if(UZ.s.v<1.08) resetUserZoom(); } return; }
+  if(pan){ const p0=pan; pan=null; if(!p0.moved) floorTap(p0.e); return; }
   if(drag){ const moved=drag.moved; drag=null; document.querySelectorAll('#world .dragging').forEach(e=>e.classList.remove('dragging')); if(moved){ derive(); if(onDecor) onDecor(LAYOUT.items.find(i=>i.u===SEL),'moved'); } return; }
   if(!rub) return; const tap=rub.dist<10; rub=null; if(tap) doAct('pet');
 };
 svg.addEventListener('pointerup',endPtr); svg.addEventListener('pointercancel',endPtr);
+function floorTap(e){
+  const w=toWorld(e), [gx,gy]=toGrid(w);
+  if(gx>0&&gx<NX&&gy>0&&gy<NY&&pets.length&&!AWAY){ const q=pets.reduce((a,b)=>Math.hypot(a.x-gx,a.y-gy)<Math.hypot(b.x-gx,b.y-gy)?a:b); q.wake(); q.walkTo(gx,gy); spawnTapRing(w.x,w.y); }
+}
+$('#zoomReset') && $('#zoomReset').addEventListener('click',resetUserZoom);
 function spawnTapRing(x,y){ spawn(`<ellipse rx="9" ry="4.5" fill="none" stroke="#fff" stroke-width="2"/>`,{x,y,life:.45,max:.45,s:.6,ds:2.4}); }
 
 /* ───────── pet actions ───────── */
@@ -446,7 +501,7 @@ function renderSheets(){
 let last=performance.now(); const T0=last;
 function frame(now){
   const dt=Math.min((now-last)/1000,1/30); last=now; const t=(now-T0)/1000;
-  zoom.step(dt); petS.step(dt); coinS.step(dt);
+  zoom.step(dt); petS.step(dt); coinS.step(dt); UZ.s.step(dt); UZ.x.step(dt); UZ.y.step(dt);
   if(!RM) document.querySelectorAll('#twinkles path').forEach(p=>p.setAttribute('opacity',(.25+.75*Math.max(0,Math.sin(t*1.3+p.dataset.i*1.9))).toFixed(2)));
   pets.forEach(p=>p.update(dt,t)); sortFurn(); updateParts(dt); updateTime(); renderWorld(); renderSheets();
   requestAnimationFrame(frame);
@@ -484,6 +539,7 @@ window.Room = {
   setLayout(l){ LAYOUT=JSON.parse(JSON.stringify(l||{items:[]})); renderPaper(LAYOUT); renderItems(); },
   layout(){ return JSON.parse(JSON.stringify(LAYOUT)); },
   preview(l){ LAYOUT=l; renderPaper(l); renderItems(); },
+  resetZoom(){ resetUserZoom(); },
   setDecor(on){ DECOR=!!on; SEL=null; $('#grid').style.display=on?'':'none'; svg.classList.toggle('decor',DECOR); renderItems(); if(on) exitZoom(); },
   selected(){ return SEL; },
   select(u){ SEL=u; markSel(); },

@@ -23,8 +23,6 @@
 .decorbar button{height:40px;padding:0 12px;border-radius:12px;background:#F3EBDD;font-size:13.5px;font-weight:800;white-space:nowrap}
 .decorbar button.primary{background:var(--honey)}
 #room.decor .ditem{cursor:grab}
-#room.decor .ditem.sel{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #F4B948)}
-#room.decor .ditem.dragging{filter:none;opacity:.85}   /* 拖曳中拿掉光暈，iPhone 才不會一直重算而閃爍 */
 #room.decor .petL{opacity:.35;pointer-events:none}
 
 /* 寵物特寫下面的小按鈕 */
@@ -170,3 +168,13 @@
   .seg button.on{background:#3A3029;color:var(--ink)}
   .toast{background:#3A3029}
 }
+
+/* 兩指放大後的「還原」按鈕 */
+.zoomreset{position:absolute;right:14px;top:96px;z-index:2;display:none;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--ink2);background:#FFFBF4;border:1px solid var(--line);border-radius:999px;padding:6px 11px;box-shadow:var(--shadow)}
+.zoomreset.on{display:flex}
+.zoomreset svg{width:14px;height:14px}
+/* 房間自己一個圖層：點上面的按鈕時不會連房間一起重畫 */
+#room{transform:translateZ(0)}
+/* 房間上的按鈕不用毛玻璃（iPhone 會跟著動畫一直重算） */
+.playbar button,.decorbar,.timepill{-webkit-backdrop-filter:none;backdrop-filter:none;background:#FFFBF4}
+@media (prefers-color-scheme: dark){ .playbar button,.decorbar,.timepill,.zoomreset{background:#2A231E} }
