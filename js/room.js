@@ -227,10 +227,10 @@ class Pet {
     const ws=[this.evoWear,this.wear].filter((v,i,a)=>v&&a.indexOf(v)===i);
     this.wg.innerHTML = NO_WEAR[k] ? '' : ws.map(x=>G().wearSvg(x,w,h)).join('');
   }
-  walkTo(x,y,then){ this.tx=clamp(x,WALK.x0,WALK.x1); this.ty=clamp(y,WALK.y0,WALK.y1); this.state='walk'; this.afterArrive=then||null; }
+  walkTo(x,y,then){ this.tx=clamp(x,WALK.x0,WALK.x1); this.ty=clamp(y,WALK.y0,WALK.y1); this.state='walk'; this.afterArrive=then||null; this.poseT=0; this.pending=null; }
   moodSet(m,s){ this.mood=m; this.moodT=s; }
   jump(v=200){ if(this.z<=0){ this.zv=RM?0:v; this.squash.vel=RM?0:3; } }
-  wake(){ if(this.state==='sleep'){ this.state='idle'; this.timer=2.2; this.squash.vel=-3; this.pose='wake'; this.poseT=1.8; } }
+  wake(){ if(this.state==='sleep'){ this.state='idle'; this.timer=rand(3,5); this.squash.vel=-3; this.pose='wake'; this.poseT=1.8; } }
   head(){ const [sx,sy]=iso(this.x,this.y); return [sx, sy-this.z-40*this.scale]; }
   pick(){
     if(this.poseT>0) return this.pose;
@@ -248,9 +248,12 @@ class Pet {
       const dx=this.tx-this.x, dy=this.ty-this.y, d=Math.hypot(dx,dy), sp=1.15*dt;
       if(d<=sp){ this.x=this.tx; this.y=this.ty; this.state='idle'; this.timer=rand(2,5); const f=this.afterArrive; this.afterArrive=null; if(f) f(); }
       else { this.x+=dx/d*sp; this.y+=dy/d*sp; const sdx=(dx-dy); if(Math.abs(sdx)>.02) this.dir = sdx>0?1:-1; this.walkPh+=dt*11; }
+    } else if(this.state==='idle' && this.pending){
+      this.pending.t-=dt; if(this.pending.t<=0){ const pd=this.pending; this.walkTo(pd.x,pd.y); }
     } else if(this.state==='idle'){
       this.timer-=dt;
-      if(this.timer<=0){
+      if(this.timer<=0 && this.poseT>0){ this.timer=this.poseT+.5; }   // 動作還沒做完，等做完再決定下一步
+      else if(this.timer<=0){
         const night=timeState.phase==='night', i=pets.indexOf(this);
         if(Math.random()<(night?.5:.16)){ const bx=BED[0]+(i?(i===1?.7:-.7):0), by=BED[1]+.05+(i?.4:0); this.walkTo(bx,by,()=>{ this.state='sleep'; this.timer=rand(10,18); }); }
         else if(!night && !LOW && Math.random()<.14 && TREE){ const [tx,ty,th]=TREE; if(pets.every(q=>q===this||q.state!=='perch')) this.walkTo(tx+.45,ty+.45,()=>{ this.state='perch'; this.zT=th; this.timer=rand(6,11); this.dir=1; }); }
@@ -279,8 +282,21 @@ class Pet {
   }
 }
 function sortFurn(){
-  const fu=$('#furn'), kids=[...fu.children], sorted=kids.slice().sort((a,b)=>(+a.dataset.d||0)-(+b.dataset.d||0));
-  if(sorted.some((c,i)=>c!==kids[i])) sorted.forEach(c=>fu.appendChild(c));
+  const fu=$('#furn');
+  // 家具本身的順序（佈置時拖動才會變）
+  const furn=[...fu.children].filter(c=>!c.classList.contains('petL'));
+  for(let i=1;i<furn.length;i++){ if((+furn[i].dataset.d||0)<(+furn[i-1].dataset.d||0)){ furn.slice().sort((a,b)=>(+a.dataset.d||0)-(+b.dataset.d||0)).forEach(c=>fu.appendChild(c)); break; } }
+  // 每隻寵物插到第一件比牠前面的家具之前；位置沒變就不動
+  [...fu.children].filter(c=>c.classList.contains('petL')).sort((a,b)=>(+a.dataset.d||0)-(+b.dataset.d||0)).forEach(L=>{
+    const d=+L.dataset.d||0;
+    let before=null; for(const c of fu.children){ if(c!==L && !c.classList.contains('petL') && (+c.dataset.d||0)>d){ before=c; break; } }
+    // 已經在正確的區間（前一件家具比牠後面、下一件家具比牠前面）就不搬
+    let prev=L.previousElementSibling; while(prev && prev.classList.contains('petL')) prev=prev.previousElementSibling;
+    let next=L.nextElementSibling; while(next && next.classList.contains('petL')) next=next.nextElementSibling;
+    const okPrev=!prev || (+prev.dataset.d||0)<=d, okNext=next===before;
+    if(okPrev && okNext) return;
+    fu.insertBefore(L,before);
+  });
 }
 let cur=null;  // 正在互動的寵物
 
@@ -353,13 +369,18 @@ const world=$('#world'), svg=$('#room');
 const UZ={s:new Spring(1,{damping:1,response:.3}),x:new Spring(0,{damping:1,response:.3}),y:new Spring(0,{damping:1,response:.3})};
 function clampPan(s,ox,oy){ return [clamp(ox,390*(1-s),0), clamp(oy,452*(1-s),68*(1-s))]; }
 function resetUserZoom(){ UZ.s.to(1); UZ.x.to(0); UZ.y.to(0); }
-let lastWorld='', lastUi='';
+let lastWorld='', lastUi='', lastCss='';
+const WT={ax:195,ay:262,s:1,fx:195,fy:262};   // 房間在畫面上的轉換（自己記，換算點擊位置用）
 function renderWorld(){
   const z=zoom.v, p=cur||pets[0], [cx,cy]=p?iso(p.x,p.y):[195,262];
   const base=Math.min(1,12/(NX+NY)), c0=iso(NX/2,NY/2), fx0=c0[0], fy0=c0[1]-78*base-(1-base)*40;
   const s=lerp(base,2.45,z), fx=lerp(fx0,cx,z), fy=lerp(fy0,cy-26,z), ax=195, ay=lerp(262,212,z);
-  const us=UZ.s.v, tf=`translate(${UZ.x.v.toFixed(2)} ${UZ.y.v.toFixed(2)}) scale(${us.toFixed(4)}) translate(${ax.toFixed(2)} ${ay.toFixed(2)}) scale(${s.toFixed(4)}) translate(${(-fx).toFixed(2)} ${(-fy).toFixed(2)})`;
+  WT.ax=ax; WT.ay=ay; WT.s=s; WT.fx=fx; WT.fy=fy;
+  const us=UZ.s.v, tf=`translate(${ax.toFixed(2)} ${ay.toFixed(2)}) scale(${s.toFixed(4)}) translate(${(-fx).toFixed(2)} ${(-fy).toFixed(2)})`;
   if(tf!==lastWorld){ world.setAttribute('transform',tf); lastWorld=tf; }   // 沒變就不要動，iPhone 才不會一直重畫
+  // 使用者放大：整張 SVG 用 CSS 移動，交給顯示卡，不用重畫裡面的圖
+  const bm=baseMap(), css=us>1.0005 ? `translate3d(${(bm.k*UZ.x.v+bm.offx*(1-us)).toFixed(1)}px,${(bm.k*UZ.y.v+bm.offy*(1-us)).toFixed(1)}px,0) scale(${us.toFixed(4)})` : 'translateZ(0)';
+  if(css!==lastCss){ svg.style.transformOrigin='0 0'; svg.style.transform=css; lastCss=css; }
   const zb=$('#zoomReset'); if(zb){ const on=us>1.03&&z<.5; if(zb.classList.contains('on')!==on) zb.classList.toggle('on',on); }
   const ui=1-clamp(z,0,1), uiKey=ui.toFixed(3);
   if(uiKey===lastUi) return; lastUi=uiKey;
@@ -369,7 +390,9 @@ function renderWorld(){
 }
 
 /* ───────── pointer: 點寵物放大、點地板走過去、特寫時摸摸、佈置模式拖家具 ───────── */
-const toWorld = e => { const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; return pt.matrixTransform(world.getScreenCTM().inverse()); };
+// 螢幕上的點 → 房間座標：自己算（先去掉使用者放大，再用房間在 SVG 裡的轉換），不依賴瀏覽器把 CSS 放大算進去
+const toWorld = e => { const b=baseMap(), us=UZ.s.v, vx=((e.clientX-b.ox)/b.k-UZ.x.v)/us, vy=((e.clientY-b.oy)/b.k-UZ.y.v)/us;
+  return { x:(vx-WT.ax)/WT.s+WT.fx, y:(vy-WT.ay)/WT.s+WT.fy }; };
 const toGrid = p => { const a=(p.x-CX)/TW, b=(p.y-TOP)/TH; return [(a+b)/2,(b-a)/2]; };
 let rub=null, drag=null, onDecor=null, pinch=null, pan=null;
 const PTS=new Map(), HAS_TOUCH='ontouchstart' in window;
@@ -377,7 +400,9 @@ function cancelOneFinger(){
   if(drag){ const x=drag.x; Object.assign(x,{x:drag.o.x,y:drag.o.y,t:drag.o.t,z:drag.o.z}); moveEl(x); drag=null; document.querySelectorAll('#world .dragging').forEach(el=>el.classList.remove('dragging')); }
   rub=null; pan=null;
 }
-const toSvg=(x,y)=>{ const pt=svg.createSVGPoint(); pt.x=x; pt.y=y; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
+function baseMap(){ const r=$('#stage').getBoundingClientRect(), k=Math.min(r.width/390,r.height/384); return { k, ox:r.left+(r.width-390*k)/2, oy:r.top+(r.height-384*k)/2-68*k, offx:(r.width-390*k)/2, offy:(r.height-384*k)/2-68*k }; }
+// 螢幕座標 → 沒有放大時的 SVG 座標
+const toSvg=(x,y)=>{ const b=baseMap(); return { x:(x-b.ox)/b.k, y:(y-b.oy)/b.k }; };
 function pinchInfo(){ const [a,b]=[...PTS.values()]; const m=toSvg((a.x+b.x)/2,(a.y+b.y)/2); return { d:Math.hypot(a.x-b.x,a.y-b.y), m }; }
 svg.addEventListener('pointerdown',e=>{
   PTS.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -457,7 +482,13 @@ function floorTap(e){
   if(Date.now()-pinchDone<400) return;
   if(doubleTap(e)) return;
   const w=toWorld(e), [gx,gy]=toGrid(w);
-  if(gx>0&&gx<NX&&gy>0&&gy<NY&&pets.length&&!AWAY){ const q=pets.reduce((a,b)=>Math.hypot(a.x-gx,a.y-gy)<Math.hypot(b.x-gx,b.y-gy)?a:b); q.wake(); q.walkTo(gx,gy); spawnTapRing(w.x,w.y); }
+  if(gx>0&&gx<NX&&gy>0&&gy<NY&&pets.length&&!AWAY){
+    // 優先叫醒著的寵物；大家都在睡，才叫醒最近的那隻，讓牠先揉眼睛再走過去
+    const awake=pets.filter(p=>p.state!=='sleep'&&p.state!=='perch'), pool=awake.length?awake:pets;
+    const q=pool.reduce((a,b)=>Math.hypot(a.x-gx,a.y-gy)<Math.hypot(b.x-gx,b.y-gy)?a:b);
+    if(q.state==='sleep'){ q.wake(); q.pending={x:gx,y:gy,t:1.3}; } else q.walkTo(gx,gy);
+    spawnTapRing(w.x,w.y);
+  }
 }
 $('#zoomReset') && $('#zoomReset').addEventListener('click',resetUserZoom);
 let tp=null;
@@ -600,7 +631,7 @@ window.Room = {
   isZoomed(){ return zoomed; },
   manifest(){ return MAN; },
   toys(){ return TOYS; },
-  _sim(sec,setPhaseTo){ if(setPhaseTo) setPhase(setPhaseTo,true); const out={perch:0,window:0,sleep:0}; for(let i=0;i<sec*30;i++){ pets.forEach(p=>{ p.update(1/30,i/30); if(p.state==='perch'&&p.z>40) out.perch++; if(p.pose==='lie-open'&&p.poseT>0&&p.dir===-1) out.window++; if(p.state==='sleep') out.sleep++; }); } return out; }
+  _sim(sec,setPhaseTo){ if(setPhaseTo) setPhase(setPhaseTo,true); const out={perch:0,window:0,sleep:0}; for(let i=0;i<sec*30;i++){ sortFurn(); pets.forEach(p=>{ p.update(1/30,i/30); if(p.state==='perch'&&p.z>40) out.perch++; if(p.pose==='lie-open'&&p.poseT>0&&p.dir===-1) out.window++; if(p.state==='sleep') out.sleep++; }); } return out; }
 };
 
 window.Spring=Spring;
