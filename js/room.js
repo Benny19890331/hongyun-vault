@@ -245,7 +245,7 @@ class Pet {
   }
   remove(){ this.copies.forEach(c=>c.L.remove()); this.copies=[]; }
   preload(){ const at=MAN[this.sp+'/_atlas']; if(at){ const im=new Image(); im.src='assets/sprites/'+at.a; return; } Object.keys(MAN).forEach(k=>{ if(k.indexOf(this.sp+'/')===0){ const im=new Image(); im.src='assets/sprites/'+MAN[k].a; } }); }
-  file(k){ let e=MAN[this.sp+'/'+POSE_KEY(this.sp,k)]; if(!e && (k==='wf3'||k==='wb3')) e=MAN[this.sp+'/'+(k==='wf3'?'walk2-open':'walk2-back')]; if(!e) return null; const back=k[0]==='w'&&k[1]==='b'; return { e, w:e.w, h:e.h, flip:!!(back&&e.m) }; }
+  file(k){ let e=MAN[this.sp+'/'+POSE_KEY(this.sp,k)]; if(!e && (k==='wf3'||k==='wb3')) e=MAN[this.sp+'/'+(k==='wf3'?'walk2-open':'walk2-back')]; if(!e) return null; const back=k[0]==='w'&&k[1]==='b', kk=e.k||1; return { e, w:e.w*kk, h:e.h*kk, flip:!!(back&&e.m) }; }   // k：走路、坐姿各張的大小校正（tools/normalize_walk.py）
   setImg(k){
     if(k===this.cur) return; const f=this.file(k)||this.file('sit-open'); if(!f) return; this.cur=k;
     const pk=PK*this.scale, w=f.w*pk, h=f.h*pk;
