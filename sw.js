@@ -1,5 +1,5 @@
 /* 離線快取：程式和圖片先用快取，背景再更新；有新版本時由 App 顯示「更新」按鈕 */
-const VERSION = 'hy-2.3.0';
+const VERSION = 'hy-2.3.1';
 const CORE = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'css/base.css', 'css/app.css', 'css/game.css',
   'js/money.js', 'js/store.js', 'js/sync.js', 'js/game.js', 'js/stats.js', 'js/room.js', 'js/app.js',
   'assets/sprites/manifest.json', 'assets/husband-square.jpg', 'assets/wife-square.jpg', 'assets/icon-180.png', 'assets/icon-192.png'];

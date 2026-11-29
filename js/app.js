@@ -494,6 +494,7 @@ function flyCoins(x0, y0, n, done) {
 /* ───────── 通用面板 ───────── */
 let panelKind = '';
 function openPanel(kind) {
+  if (kind === 'budget' || kind === 'shop') practice(kind);
   if (Room.isZoomed()) Room.exitZoom();
   panelKind = kind; renderPanel(); $('#panelBody').scrollTop = 0; panelS.to(1);
 }
@@ -866,7 +867,7 @@ function recRow(r, byId) {
 $('#mPrev').addEventListener('click', () => { LM = ymAdd(LM, -1); renderList(); });
 $('#mNext').addEventListener('click', () => { LM = ymAdd(LM, 1); renderList(); });
 $('#filters').addEventListener('click', e => { const b = e.target.closest('.fchip'); if (b) { LF = b.dataset.f; renderList(); } });
-$('#q').addEventListener('input', e => { LQ = e.target.value; renderList(); });
+$('#q').addEventListener('input', e => { LQ = e.target.value; renderList(); if (LQ.trim()) practice('search'); });
 $('#mList').addEventListener('click', e => { const b = e.target.closest('.rec'); if (b) { const r = Store.get(b.dataset.id); if (r) editRec(r); } });
 
 /* ───────── 待買清單 ───────── */
@@ -923,7 +924,9 @@ const coinsNow = () => Game.balance(recs());
 
 /* 每次重畫時：房間、寵物、節日、回娘家、成就、進化 */
 let achBusy = false;
+const practice = k => Game.practice(k, me, today());
 function gameTick() {
+  Game.markLogin(me, today());
   if (!roomsOpen().some(r => r.id === ROOM)) ROOM = 'main';
   const d = Store.get('room-' + ROOM), k = ROOM + ':' + (d ? d.version : 0);
   if (!DECOR_ON && k !== roomKey) { roomKey = k; Room.setLayout(Game.layout(ROOM)); }
@@ -978,7 +981,7 @@ function gameClick(e) {
     const T = Game.tasks(recs(), today());
     if (b.dataset.claim2 === 'ticket') { if (T.ticketReady) { Game.addEv(T.ticketId, { t: 'ticket', week: T.week, coins: 0 }); toast('🎟️ 這週任務全部完成，拿到一張扭蛋券！'); Room.celebrate(true); } renderPanel(); return true; }
     const t = T.daily.concat(T.weekly).find(x => x.id === b.dataset.claim2);
-    if (t && Game.claim(t)) { toast(coinIcon() + `任務完成！金幣 +${t.coins}` + (t.gift ? `，還拿到${esc(GI[t.gift].n)}` : '')); Room.pulseCoin(); Room.celebrate(); }
+    if (t && Game.claim(t)) { practice('task'); toast(coinIcon() + `任務完成！金幣 +${t.coins}` + (t.gift ? `，還拿到${esc(GI[t.gift].n)}` : '')); Room.pulseCoin(); Room.celebrate(); }
     renderPanel(); return true;
   }
   if (b.dataset.shoptab) { SHOPTAB = b.dataset.shoptab; renderPanel(); return true; }
@@ -997,6 +1000,7 @@ $('#petMore').addEventListener('click', e => { const b = e.target.closest('[data
 
 /* 零食：有買零食就用掉一份 */
 function onPetAct(id, pid) {
+  if (id === 'pet') practice('pet');
   if (id === 'hug' || id === 'play' || id === 'walk') {
     const b = Game.petBuff(id, today());
     if (b) setTimeout(() => { toast((b.item ? '🎁 ' : heartIcon()) + esc(b.msg), { ms: 3200 }); Room.pulseCoin(); }, id === 'walk' ? 2600 : 900);
@@ -1043,13 +1047,14 @@ function panelEvent() {
   if (!ev) { const nx = Game.nextEvent(td); $('#panelTitle').textContent = '活動'; $('#panelBody').innerHTML = `<div class="empty">現在沒有活動。${nx ? `<br>下一個是「${esc(nx.n)}」，${+nx.from.slice(5, 7)}/${+nx.from.slice(8)} 開始。` : ''}</div>`; return; }
   const st = Game.eventStamps(ev, recs(), td), t = st.today, inv = Game.inventory();
   $('#panelTitle').textContent = ev.ic + ' ' + ev.n;
-  let h = `<p class="note2" style="padding-top:4px">${+ev.from.slice(5, 7)}/${+ev.from.slice(8)}～${+ev.to.slice(5, 7)}/${+ev.to.slice(8)}・活動期間每天最多集 3 個章，不用金幣。拿到的東西只有活動期間拿得到，拿到就永遠是你們的。</p>`;
-  h += `<div class="group"><h3>今天</h3>
-    <div class="task${t && t.logged ? ' got' : ''}"><div class="tx"><b>有人記一筆帳</b></div><span class="pill ${t && t.logged ? 'ghost' : ''}">${t && t.logged ? '✓ 1 章' : '1 章'}</span></div>
-    <div class="task${t && t.both ? ' got' : ''}"><div class="tx"><b>兩個人今天都記帳</b></div><span class="pill ${t && t.both ? 'ghost' : ''}">${t && t.both ? '✓ 1 章' : '1 章'}</span></div>
-    <div class="task${t && t.mini ? ' got' : ''}"><div class="tx"><b>今天的小任務：${esc(t ? t.miniName : '')}</b></div><span class="pill ${t && t.mini ? 'ghost' : ''}">${t && t.mini ? '✓ 1 章' : '1 章'}</span></div></div>`;
+  const mark = (ok, p) => `<span class="pk${ok ? ' on' : ''}">${avatar(p)}</span>`;
+  let h = `<p class="note2" style="padding-top:4px">${+ev.from.slice(5, 7)}/${+ev.from.slice(8)}～${+ev.to.slice(5, 7)}/${+ev.to.slice(8)}・這次活動是為了一起養成每天打開 App 的習慣、把每個功能都玩過一次。不用金幣，拿到的東西只有活動期間拿得到，拿到就永遠是你們的。</p>`;
+  h += `<div class="group"><h3>每天登入</h3>
+    <div class="task"><div class="tx"><b>今天打開 App</b><small>有人打開 1 章，兩個人都打開再 1 章</small></div>${mark(t && t.h, 'h')}${mark(t && t.w, 'w')}</div></div>`;
+  const pd = st.prac.filter(x => x.h && x.w).length;
+  h += `<div class="group"><h3>操作練習・${pd} / ${st.prac.length} 兩人都完成<small>　每人做完一個 1 章</small></h3>${st.prac.map(x => `<div class="task${x.h && x.w ? ' got' : ''}"><div class="tx"><b>${esc(x.n)}</b><small>${esc(x.how)}</small></div>${mark(x.h, 'h')}${mark(x.w, 'w')}</div>`).join('')}</div>`;
   h += `<div class="group"><h3>獎勵・已集 ${st.total} 章</h3><div class="evtrack">${ev.rewards.map(([n, k]) => { const got = st.total >= n; return `<div class="evr${got ? ' got' : ''}"><span class="pic">${Game.itemIcon(k)}</span><b>${esc(GI[k].n)}</b><small>${got ? '已拿到' : n + ' 章'}</small></div>`; }).join('')}</div></div>`;
-  h += `<div class="group"><h3>集章卡</h3><div class="stamps">${st.days.map(d => `<div class="sd${d.date === td ? ' today' : ''}"><small>${+d.date.slice(8)}</small><span>${'●'.repeat(d.n)}${'○'.repeat(3 - d.n)}</span></div>`).join('')}</div></div>`;
+  h += `<div class="group"><h3>登入集章卡</h3><div class="stamps">${st.days.map(d => `<div class="sd${d.date === td ? ' today' : ''}"><small>${+d.date.slice(8)}</small><span>${'●'.repeat(d.n)}${'○'.repeat(2 - d.n)}</span></div>`).join('')}</div></div>`;
   $('#panelBody').innerHTML = h;
 }
 let SHOPTAB = 'furn';
@@ -1144,7 +1149,7 @@ async function wardrobe(p) {
   if (!ws.length) { toast('還沒有穿戴的東西，商店有賣領巾、蝴蝶結、小帽子'); return; }
   const x = await dialog(`<h3>幫${esc(p.name)}換裝</h3><div class="shopgrid">${ws.map(k => `<button class="sitem${p.wear === k ? ' owned' : ''}" data-v="${k}"><span class="pic">${Game.itemIcon(k)}</span><b>${esc(GI[k].n)}</b></button>`).join('')}<button class="sitem" data-v="none"><span class="pic">✕</span><b>不戴</b></button></div>${p.evo ? `<p class="note2">${esc(Game.EVO[p.evo].n)}的${esc(GI[Game.EVO[p.evo].wear].n)}會一直戴著。</p>` : ''}${btns(['關閉', ''])}`);
   if (!x.v) return;
-  Game.savePet(p, { wear: x.v === 'none' ? '' : x.v }); toast(heartIcon() + `${p.name}換好了！`);
+  Game.savePet(p, { wear: x.v === 'none' ? '' : x.v }); practice('wear'); toast(heartIcon() + `${p.name}換好了！`);
 }
 
 /* ───────── 徽章牆 ───────── */
@@ -1238,7 +1243,7 @@ function saveDecor(now) {
   const go = () => { decorL = Room.layout(); Game.saveLayout(ROOM, decorL); };
   if (now) go(); else saveT = setTimeout(go, 600);
 }
-function onDecorSel(x, how) { if (how === 'moved') saveDecor(); renderDecorBar(x); }
+function onDecorSel(x, how) { if (how === 'moved') { saveDecor(); practice('decor'); } renderDecorBar(x); }
 function renderDecorBar(x) {
   const rooms = roomsOpen(), rn = (rooms.find(r => r.id === ROOM) || rooms[0]).n;
   $('#decorBar').innerHTML = x ? `<div class="dtitle"><b>${esc(GI[x.k].n)}</b><small>拖曳移動</small></div><button data-dc="rot">${GI[x.k].t === 'wall' ? '換一面牆' : '旋轉'}</button><button data-dc="stow">收回</button><button data-dc="done" class="primary">完成</button>`
@@ -1331,7 +1336,7 @@ function setView(v) {
   $('#listView').classList.toggle('on', v === 'list'); $('#wishView').classList.toggle('on', v === 'wish'); $('#statsView').classList.toggle('on', v === 'stats');
   $('#playbar').style.visibility = v === 'room' ? '' : 'hidden';
   if (v !== 'room' && Room.isZoomed()) Room.exitZoom();
-  if (v === 'list') renderList(); if (v === 'wish') renderWish(); if (v === 'stats') renderStats();
+  if (v === 'list') renderList(); if (v === 'wish') renderWish(); if (v === 'stats') { renderStats(); practice('stats'); }
   if (v !== 'room' && DECOR_ON) endDecor();
 }
 $('#nav').addEventListener('click', e => {

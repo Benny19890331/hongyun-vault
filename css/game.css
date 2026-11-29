@@ -194,3 +194,7 @@
 .sd span{font-size:9px;letter-spacing:1px;color:#D9473F}
 .sd.today{outline:2px solid var(--honey)}
 @media (prefers-color-scheme: dark){ .evr,.sd{background:#231D19} .evr.got{background:#3A2F20} .card.event{background:#2E2420} }
+
+.task .pk{width:30px;height:30px;border-radius:50%;flex:none;opacity:.25;filter:grayscale(1)}
+.task .pk img,.task .pk .av{width:30px;height:30px;border-radius:50%}
+.task .pk.on{opacity:1;filter:none;box-shadow:0 0 0 2px #7DBB86}

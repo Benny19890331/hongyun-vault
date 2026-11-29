@@ -210,17 +210,45 @@ var Game = (function () {
     return eventsOf(y).concat(eventsOf(y + 1)).filter(function (e) { return e.from > date; }).sort(function (a, b) { return a.from < b.from ? -1 : 1; })[0] || null;
   }
   function miniOf(ev, date) { return MINI[hash(ev.id + date) % MINI.length]; }
+  /* 這兩場活動是為了「養成習慣、熟悉 App」：
+     每天登入：有人打開 App 1 章，兩個人都打開再 1 章；
+     操作練習：12 個新手練習，每人做完一個就 1 章（兩個人都做 2 章），只算一次。 */
+  var PRACTICE = [
+    { id: 'exp', n: '記一筆支出', how: '按下面中間的＋', rec: function (r) { return r.type === 'expense'; } },
+    { id: 'note', n: '記帳時寫上備註', how: '記一筆時，在備註欄寫這筆是做什麼的', rec: function (r) { return (r.type === 'expense' || r.type === 'income') && (r.note || '').trim(); } },
+    { id: 'dep', n: '記一筆存款', how: '記一筆時，上面切到「存款」', rec: function (r) { return r.type === 'income'; } },
+    { id: 'wish', n: '在待買清單加一樣東西', how: '下面的「待買」', wish: true },
+    { id: 'search', n: '在明細搜尋一筆帳', how: '「明細」上方的搜尋框' },
+    { id: 'stats', n: '打開統計看看', how: '下面的「統計」' },
+    { id: 'budget', n: '看一下本月預算', how: '點最上面的「本月可用」' },
+    { id: 'pet', n: '摸摸寵物', how: '點寵物，再按「摸摸」' },
+    { id: 'wear', n: '幫寵物換裝', how: '點寵物，再按下面的「換裝」' },
+    { id: 'decor', n: '移動一件家具', how: '左上角「佈置」，拖一件家具' },
+    { id: 'task', n: '領一個任務獎勵', how: '左上角「任務」' },
+    { id: 'shop', n: '逛一下商店', how: '左上角「商店」' }
+  ];
+  function inRange(ms, ev) { var d = dayOf(ms); return d >= ev.from && d <= ev.to; }
+  function practiceDone(ev, recs, id, p) {
+    var t = PRACTICE.filter(function (x) { return x.id === id; })[0];
+    if (t.rec) return recs.some(function (r) { return !r.deleted && r.kind === 'rec' && !r.seed && r.by === p && inRange(r.createdAt, ev) && t.rec(r); });
+    if (t.wish) return Store.all('wish').some(function (w) { return w.by === p && inRange(w.createdAt, ev); });
+    return !!Store.get('prac-' + ev.id + '-' + id + '-' + p);
+  }
   function eventStamps(ev, recs, date) {
     var days = [], total = 0, d = ev.from, end = date < ev.to ? date : ev.to;
     while (d <= end) {
-      var c = ctx(recs, d, d), m = miniOf(ev, d);
-      var logged = c.logs.length > 0, both = c.logs.some(function (r) { return r.by === 'h'; }) && c.logs.some(function (r) { return r.by === 'w'; }), mini = !!m.f(c);
-      var n = (logged ? 1 : 0) + (both ? 1 : 0) + (mini ? 1 : 0);
-      days.push({ date: d, n: n, logged: logged, both: both, mini: mini, miniName: m.n });
+      var lh = !!Store.get('login-' + d + '-h'), lw = !!Store.get('login-' + d + '-w');
+      var n = (lh || lw ? 1 : 0) + (lh && lw ? 1 : 0);
+      days.push({ date: d, n: n, h: lh, w: lw });
       total += n; d = addDays(d, 1);
     }
-    return { total: total, days: days, today: days.filter(function (x) { return x.date === date; })[0] || null };
+    var prac = PRACTICE.map(function (t) { return { id: t.id, n: t.n, how: t.how, h: practiceDone(ev, recs, t.id, 'h'), w: practiceDone(ev, recs, t.id, 'w') }; });
+    prac.forEach(function (x) { total += (x.h ? 1 : 0) + (x.w ? 1 : 0); });
+    return { total: total, days: days, prac: prac, today: days.filter(function (x) { return x.date === date; })[0] || null };
   }
+  /* 打開 App、做了某個練習：活動期間才記 */
+  function markLogin(p, date) { if (currentEvent(date)) addEv('login-' + date + '-' + p, { t: 'login', date: date, coins: 0 }); }
+  function practice(key, p, date) { var ev = currentEvent(date); if (ev) addEv('prac-' + ev.id + '-' + key + '-' + p, { t: 'prac', key: key, coins: 0 }); }
   /* 集到章數就送（每樣只送一次）；回傳這次新拿到的 */
   function checkEvent(recs, date) {
     var ev = currentEvent(date); if (!ev) return [];
@@ -596,7 +624,7 @@ var Game = (function () {
   return {
     ITEMS: ITEMS, SHOP_TABS: SHOP_TABS, geomOf: geomOf, shopTab: shopTab, ROOMS: ROOMS, roomsOpen: roomsOpen, layout: layout, saveLayout: saveLayout,
     balance: balance, inventory: inventory, placedCount: placedCount, owns: owns, buy: buy, tickets: tickets, addEv: addEv,
-    tasks: tasks, claim: claim, petBuff: petBuff, currentEvent: currentEvent, nextEvent: nextEvent, eventStamps: eventStamps, checkEvent: checkEvent, playDays: playDays, checkAch: checkAch, badges: badges, zeroState: zeroState, zeroCheckin: zeroCheckin, ZERO_COINS: ZERO_COINS,
+    tasks: tasks, claim: claim, petBuff: petBuff, currentEvent: currentEvent, nextEvent: nextEvent, eventStamps: eventStamps, checkEvent: checkEvent, markLogin: markLogin, practice: practice, playDays: playDays, checkAch: checkAch, badges: badges, zeroState: zeroState, zeroCheckin: zeroCheckin, ZERO_COINS: ZERO_COINS,
     SPECIES: SPECIES, RARE: RARE, future: future, rareReady: rareReady, hasArt: HAS_ART, pets: pets, activePets: activePets, savePet: savePet, adopt: adopt, adoptSlots: adoptSlots,
     stage: stage, ageDays: ageDays, EVO: EVO, decideEvo: decideEvo, GACHA_COST: GACHA_COST, ODDS: ODDS, gacha: gacha, labelOf: labelOf,
     festival: festival, awayState: awayState, diary: diary, CATNAME: CATNAME, SVGS: SVGS, wearSvg: wearSvg, itemIcon: itemIcon,
