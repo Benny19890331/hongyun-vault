@@ -3,5 +3,5 @@
 window.HY_CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbw0e675tOpsMbL9rqoUCurx1hXQdKtVdYh-wBlRo4k_X48l0woLnkU-mSTind8lRh9Y/exec',
   CLIENT_ID: '505562221919-lucntseg5413mc4arthgqg95bdrtim84.apps.googleusercontent.com',
-  VERSION: '2.2.0'
+  VERSION: '2.2.1'
 };

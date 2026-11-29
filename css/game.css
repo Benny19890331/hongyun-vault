@@ -24,6 +24,7 @@
 .decorbar button.primary{background:var(--honey)}
 #room.decor .ditem{cursor:grab}
 #room.decor .ditem.sel{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #F4B948)}
+#room.decor .ditem.dragging{filter:none;opacity:.85}   /* 拖曳中拿掉光暈，iPhone 才不會一直重算而閃爍 */
 #room.decor .petL{opacity:.35;pointer-events:none}
 
 /* 寵物特寫下面的小按鈕 */
