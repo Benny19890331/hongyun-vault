@@ -140,6 +140,7 @@ function renderItems(){
   const fu=$('#furn'); [...fu.children].forEach(c=>{ if(!c.classList.contains('petL')) c.remove(); });
   fu.insertAdjacentHTML('afterbegin',furn);
   renderFest(FEST, true);
+  buildSlots();
   drawRing();
 }
 /* 寵物會用到的位置（窩、碗、貓跳台）和燈光：不重畫家具也能更新 */
@@ -187,6 +188,7 @@ function renderFest(decor,force){
   $('#festW').innerHTML=w;
   const old=$('#festF'); if(old) old.remove();
   if(f) $('#furn').insertAdjacentHTML('beforeend',`<g id="festF" data-d="6.6">${f}</g>`);
+  if(!force) buildSlots();
 }
 
 /* ───────── 寵物（可以好幾隻） ───────── */
@@ -212,20 +214,45 @@ class Pet {
     const [x,y]=i===0?[3.1,3.3]:[rand(2,4.5),rand(2,4.5)];
     Object.assign(this,{x,y,tx:x,ty:y,dir:1,state:'idle',timer:rand(1,3),walkPh:0,z:0,zv:0,mood:null,moodT:0,afterArrive:null,pose:null,poseT:0,cur:''});
     this.squash=new Spring(1,{damping:.38,response:.34});
-    const L=document.createElementNS(SVGNS,'g'); L.classList.add('petL'); L.dataset.pid=this.id;
-    L.innerHTML=`<g class="pet" style="cursor:pointer"><ellipse class="sh" rx="13" ry="4.4" fill="#6B4E3A" opacity=".24"/><g class="body"><image class="img"/><g class="wear"></g></g><g class="zzz" opacity="0" fill="#8E7A6B" font-weight="800" font-family="ui-rounded, sans-serif"><text x="14" y="-40" font-size="9">z</text><text x="21" y="-48" font-size="12">Z</text></g></g>`;
-    $('#furn').appendChild(L); this.L=L; this.g=L.firstChild; this.body=L.querySelector('.body'); this.img=L.querySelector('.img'); this.wg=L.querySelector('.wear'); this.zzz=L.querySelector('.zzz'); this.sh=L.querySelector('.sh');
+    this.copies=[]; this.a=0; this.depth=x+y;
+    this.makeCopies();
     this.preload();
   }
+  // 每個前後位置（slot）各放一份寵物；只有一份看得到
+  makeCopies(){
+    this.copies.forEach(c=>c.L.remove()); this.copies=[];
+    const slots=[...document.querySelectorAll('#furn > .slot')];
+    const list=slots.length?slots:[$('#furn')];
+    list.forEach(sl=>{
+      const L=document.createElementNS(SVGNS,'g'); L.classList.add('petL'); L.dataset.pid=this.id; L.style.visibility='hidden';
+      L.innerHTML=`<g class="pet" style="cursor:pointer"><ellipse class="sh" rx="13" ry="4.4" fill="#6B4E3A" opacity=".24"/><g class="body"><image class="img"/><g class="wear"></g></g><g class="zzz" opacity="0" fill="#8E7A6B" font-weight="800" font-family="ui-rounded, sans-serif"><text x="14" y="-40" font-size="9">z</text><text x="21" y="-48" font-size="12">Z</text></g></g>`;
+      sl.appendChild(L);
+      this.copies.push({L, g:L.firstChild, body:L.querySelector('.body'), img:L.querySelector('.img'), wg:L.querySelector('.wear'), zzz:L.querySelector('.zzz'), sh:L.querySelector('.sh')});
+    });
+    this.a=Math.min(this.a,this.copies.length-1);
+    const k=this.cur; this.cur=''; if(k) this.setImg(k);
+    this.copies[this.a].L.style.visibility='';
+  }
+  get L(){ return this.copies[this.a].L; } get g(){ return this.copies[this.a].g; } get body(){ return this.copies[this.a].body; }
+  get img(){ return this.copies[this.a].img; } get wg(){ return this.copies[this.a].wg; } get zzz(){ return this.copies[this.a].zzz; } get sh(){ return this.copies[this.a].sh; }
+  // 換到另一個前後位置：先把目前的樣子抄過去，再切換看得到的那一份（同一格畫面內完成，不會閃）
+  toSlot(i){
+    if(i===this.a || !this.copies[i]) return;
+    const o=this.copies[this.a], n=this.copies[i];
+    ['transform'].forEach(at=>{ [['g','transform'],['body','transform'],['sh','transform'],['zzz','opacity']].forEach(([el,a])=>{ const v=o[el].getAttribute(a); if(v!==null) n[el].setAttribute(a,v); }); });
+    n.L.style.display=o.L.style.display;
+    n.L.style.visibility=''; o.L.style.visibility='hidden'; this.a=i;
+  }
+  remove(){ this.copies.forEach(c=>c.L.remove()); this.copies=[]; }
   preload(){ Object.keys(MAN).forEach(k=>{ if(k.indexOf(this.sp+'/')===0){ const im=new Image(); im.src='assets/sprites/'+MAN[k].a; } }); }
   file(k){ let e=MAN[this.sp+'/'+POSE_KEY(this.sp,k)]; if(!e && (k==='wf3'||k==='wb3')) e=MAN[this.sp+'/'+(k==='wf3'?'walk2-open':'walk2-back')]; if(!e) return null; const back=k[0]==='w'&&k[1]==='b'; return {href:'assets/sprites/'+(back&&e.m?e.m:e.a), w:e.w, h:e.h}; }
   setImg(k){
     if(k===this.cur) return; const f=this.file(k)||this.file('sit-open'); if(!f) return; this.cur=k;
     const pk=PK*this.scale, w=f.w*pk, h=f.h*pk;
-    this.img.setAttribute('href',f.href); this.img.setAttribute('width',w.toFixed(1)); this.img.setAttribute('height',h.toFixed(1));
-    this.img.setAttribute('x',(-w/2).toFixed(1)); this.img.setAttribute('y',(-h+1).toFixed(1));
-    const ws=[this.evoWear,this.wear].filter((v,i,a)=>v&&a.indexOf(v)===i);
-    this.wg.innerHTML = NO_WEAR[k] ? '' : ws.map(x=>G().wearSvg(x,w,h)).join('');
+    const ws=[this.evoWear,this.wear].filter((v,i,a)=>v&&a.indexOf(v)===i), wear=NO_WEAR[k] ? '' : ws.map(x=>G().wearSvg(x,w,h)).join('');
+    // 每一份都換同一張圖（看不到的那幾份也先載好，切換位置時才不會空白）
+    this.copies.forEach(c=>{ c.img.setAttribute('href',f.href); c.img.setAttribute('width',w.toFixed(1)); c.img.setAttribute('height',h.toFixed(1));
+      c.img.setAttribute('x',(-w/2).toFixed(1)); c.img.setAttribute('y',(-h+1).toFixed(1)); if(c.wg.innerHTML!==wear) c.wg.innerHTML=wear; });
   }
   walkTo(x,y,then){ this.tx=clamp(x,WALK.x0,WALK.x1); this.ty=clamp(y,WALK.y0,WALK.y1); this.state='walk'; this.afterArrive=then||null; this.poseT=0; this.pending=null; }
   moodSet(m,s){ this.mood=m; this.moodT=s; }
@@ -269,7 +296,7 @@ class Pet {
     if(this.moodT>0){ this.moodT-=dt; if(this.moodT<=0) this.mood=null; }
     if(this.poseT>0) this.poseT-=dt;
     this.setImg(this.pick());
-    this.L.dataset.d=(this.x+this.y).toFixed(3);
+    this.depth=this.x+this.y;
     const [sx,sy]=iso(this.x,this.y);
     this.g.setAttribute('transform',`translate(${sx.toFixed(2)} ${sy.toFixed(2)})`);
     const walking=this.state==='walk', sleeping=this.state==='sleep';
@@ -278,26 +305,25 @@ class Pet {
     this.body.setAttribute('transform',`translate(0 ${(-this.z+bob).toFixed(2)}) scale(${(this.dir*sx2).toFixed(3)} ${sy2.toFixed(3)})`);
     this.sh.setAttribute('transform',`scale(${(clamp(1-this.z/160,.5,1)*this.scale).toFixed(3)})`);
     this.zzz.setAttribute('opacity', sleeping?(.55+.45*Math.sin(t*2)).toFixed(2):0);
-    this.L.style.display = AWAY ? 'none' : '';
+    const dsp=AWAY?'none':''; if(this.L.style.display!==dsp) this.L.style.display=dsp;
   }
 }
-function sortFurn(){
+/* 前後順序：家具照深度排好，每件家具前後各有一個「位置」(slot)。
+   寵物換前後只是切換哪一份看得到，不搬動任何圖（iPhone 搬動圖片會閃一下） */
+let FD=[];   // 每件家具的深度（由後往前）
+function buildSlots(){
   const fu=$('#furn');
-  // 家具本身的順序（佈置時拖動才會變）
-  const furn=[...fu.children].filter(c=>!c.classList.contains('petL'));
-  for(let i=1;i<furn.length;i++){ if((+furn[i].dataset.d||0)<(+furn[i-1].dataset.d||0)){ furn.slice().sort((a,b)=>(+a.dataset.d||0)-(+b.dataset.d||0)).forEach(c=>fu.appendChild(c)); break; } }
-  // 每隻寵物插到第一件比牠前面的家具之前；位置沒變就不動
-  [...fu.children].filter(c=>c.classList.contains('petL')).sort((a,b)=>(+a.dataset.d||0)-(+b.dataset.d||0)).forEach(L=>{
-    const d=+L.dataset.d||0;
-    let before=null; for(const c of fu.children){ if(c!==L && !c.classList.contains('petL') && (+c.dataset.d||0)>d){ before=c; break; } }
-    // 已經在正確的區間（前一件家具比牠後面、下一件家具比牠前面）就不搬
-    let prev=L.previousElementSibling; while(prev && prev.classList.contains('petL')) prev=prev.previousElementSibling;
-    let next=L.nextElementSibling; while(next && next.classList.contains('petL')) next=next.nextElementSibling;
-    const okPrev=!prev || (+prev.dataset.d||0)<=d, okNext=next===before;
-    if(okPrev && okNext) return;
-    fu.insertBefore(L,before);
-  });
+  fu.querySelectorAll(':scope > .slot, :scope > .petL').forEach(s=>s.remove());
+  const furn=[...fu.children].sort((a,b)=>(+a.dataset.d||0)-(+b.dataset.d||0));
+  furn.forEach(c=>fu.appendChild(c));
+  const mk=()=>{ const g=document.createElementNS(SVGNS,'g'); g.classList.add('slot'); return g; };
+  fu.insertBefore(mk(), fu.firstChild);
+  furn.forEach(c=>c.after(mk()));
+  FD=furn.map(c=>+c.dataset.d||0);
+  pets.forEach(p=>{ p.a=0; p.makeCopies(); p.toSlot(slotOf(p.depth)); });
 }
+function slotOf(d){ let i=0; while(i<FD.length && FD[i]<=d) i++; return i; }
+function sortFurn(){ pets.forEach(p=>p.toSlot(slotOf(p.depth))); }
 let cur=null;  // 正在互動的寵物
 
 /* ───────── particles ───────── */
@@ -474,7 +500,7 @@ const endPtr=e=>{
   PTS.delete(e.pointerId);
   if(pinch){ if(PTS.size<2){ pinch=null; if(UZ.s.v<1.08) resetUserZoom(); } return; }
   if(pan){ const p0=pan; pan=null; if(!p0.moved && PTS.size===0) floorTap(p0.e); return; }
-  if(drag){ const moved=drag.moved; drag=null; document.querySelectorAll('#world .dragging').forEach(e=>e.classList.remove('dragging')); if(moved){ derive(); if(onDecor) onDecor(LAYOUT.items.find(i=>i.u===SEL),'moved'); } return; }
+  if(drag){ const moved=drag.moved; drag=null; document.querySelectorAll('#world .dragging').forEach(e=>e.classList.remove('dragging')); if(moved){ derive(); buildSlots(); if(onDecor) onDecor(LAYOUT.items.find(i=>i.u===SEL),'moved'); } return; }
   if(!rub) return; const tap=rub.dist<10; rub=null; if(tap) doAct('pet');
 };
 svg.addEventListener('pointerup',endPtr); svg.addEventListener('pointercancel',endPtr);
@@ -599,12 +625,12 @@ window.Room = {
     const keep={};
     list.forEach((d,i)=>{
       let p=pets.find(q=>q.id===d.id);
-      if(p && p.sp!==d.species){ p.L.remove(); pets.splice(pets.indexOf(p),1); p=null; }
+      if(p && p.sp!==d.species){ p.remove(); pets.splice(pets.indexOf(p),1); p=null; }
       if(!p){ p=new Pet(d,pets.length); pets.push(p); }
       if(p.name!==d.name||p.wear!==(d.wear||'')||p.evoWear!==(d.evoWear||'')||p.scale!==(d.scale||1)){ p.name=d.name; p.wear=d.wear||''; p.evoWear=d.evoWear||''; p.scale=d.scale||1; p.cur=''; }
       keep[d.id]=1;
     });
-    for(let i=pets.length-1;i>=0;i--) if(!keep[pets[i].id]){ if(cur===pets[i]) exitZoom(); pets[i].L.remove(); pets.splice(i,1); }
+    for(let i=pets.length-1;i>=0;i--) if(!keep[pets[i].id]){ if(cur===pets[i]) exitZoom(); pets[i].remove(); pets.splice(i,1); }
     if(!cur || pets.indexOf(cur)<0) cur=pets[0]||null;
   },
   setLayout(l){ LAYOUT=JSON.parse(JSON.stringify(l||{items:[]})); renderPaper(LAYOUT); renderItems(); },
