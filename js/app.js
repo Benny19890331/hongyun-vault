@@ -200,7 +200,7 @@ function refreshAmt() {
   else if (v <= 0) { sb.disabled = true; sb.textContent = '輸入金額'; }
   else if (F.type === 'refund' && F.refundOf && v > (+(Store.get(F.refundOf) || {}).amount || 0)) { sb.disabled = true; sb.textContent = '退款不能比原本多'; }
   else { sb.disabled = false; sb.textContent = `存檔 · $${fmt(v)}`; }
-  renderDepHint();
+  renderDepHint(); renderPayHint();
 }
 function payerCycle() {
   if (F.type === 'income') return ['h', 'w', 'other'];
@@ -233,9 +233,8 @@ function renderCalc() {
   $('#cats').innerHTML = list.map(c => `<button class="cat${F.cat === c.id ? ' sel' : ''}" data-c="${esc(c.id)}"><span class="ic" style="--bg:${c.bg};--fg:${c.fg}"><svg viewBox="0 0 24 24">${c.ic}</svg></span>${c.n}</button>`).join('');
   let ch = '';
   const dl = F.date === today() ? '今天' : shortDate(F.date);
+  renderPayRow();
   if (t === 'expense') {
-    ch += chip('payer', '誰付的', N(F.payer), payerPic(F.payer));
-    ch += chip('owner', '誰的開銷', F.owner === 'shared' ? '共同' : N(F.owner) + '個人', F.owner === 'shared' ? dotPic('#FFF0CF', '<g fill="none" stroke="#8E7A6B" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="9.5" r="3"/><circle cx="16" cy="9.5" r="3"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0M13 14.5a5.5 5.5 0 0 1 7.5 5"/></g>') : payerPic(F.owner));
     if (F.owner === 'shared') ch += `<button class="pchip${F.big ? ' on' : ''}" data-chip="big"><span class="k">一次性大筆</span>${F.big ? '是' : '否'}</button>`;
   } else if (t === 'income') {
     ch += chip('payer', '誰存的', N(F.payer), payerPic(F.payer));
@@ -271,6 +270,47 @@ function renderCalc() {
   $('#moreBtn').classList.toggle('on', t === 'expense');
   refreshAmt();
 }
+/* 誰付錢（基金付／誰先墊）、算誰的開銷：直接選，下面用一句話說之後會怎麼算 */
+function renderPayRow() {
+  const box = $('#payRow');
+  if (!F || F.type !== 'expense') { box.innerHTML = ''; box.style.display = 'none'; return; }
+  box.style.display = '';
+  const isOther = String(F.payer).indexOf('o:') === 0;
+  const pays = [['fund', '🏦 基金付'], [me, N(me) + '先墊'], [other(), N(other()) + '先墊'], [isOther ? F.payer : '+', isOther ? N(F.payer) + '先墊' : '其他人…']];
+  const owns = [['shared', '共同'], [me, N(me) + '個人'], [other(), N(other()) + '個人']];
+  box.innerHTML = `<div class="seg3"><span class="lbl">錢誰付</span>${pays.map(([v, l]) => `<button data-pay2="${esc(v)}" class="${F.payer === v ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>
+    <div class="seg3"><span class="lbl">算誰的</span>${owns.map(([v, l]) => `<button data-own="${v}" class="${F.owner === v ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>
+    <p class="payhint" id="payHint"></p>`;
+  renderPayHint();
+}
+function renderPayHint() {
+  const h = $('#payHint'); if (!h || !F) return;
+  const v = evaluate(F.expr), a = v > 0 ? ' $' + fmt(v) : '', p = F.payer, o = F.owner, P = N(p), O = N(o);
+  const isPerson = x => x === 'h' || x === 'w';
+  let s;
+  if (p === 'fund') s = o === 'shared' ? '從<b>基金（郵局）</b>直接付，是兩個人共同的開銷。' : `<b>基金先幫${esc(O)}付</b>，${esc(O)}之後要還基金${a}。`;
+  else if (o === 'shared') s = `<b>${esc(P)}先墊錢</b>，之後基金要還${esc(P)}${a}（結算會記著，存款時也可以直接抵掉）。`;
+  else if (p === o) s = `${esc(P)}用自己的錢買自己的東西，只記在${esc(P)}的個人開銷，<b>不影響基金</b>。`;
+  else if (isPerson(p) && isPerson(o)) s = `${esc(P)}幫${esc(O)}付，記在${esc(O)}的個人開銷；你們兩個之間的錢 App 不記。`;
+  else s = `${esc(P)}幫${esc(O)}付，記在${esc(O)}的個人開銷；跟${esc(P)}之間的錢 App 不記。`;
+  h.innerHTML = s;
+  h.className = 'payhint ' + (p === 'fund' && o === 'shared' ? 'fund' : p !== 'fund' && o === 'shared' ? 'adv' : p === 'fund' ? 'loan' : 'self');
+}
+$('#payRow').addEventListener('click', async e => {
+  const b = e.target.closest('[data-pay2],[data-own]'); if (!b || !F) return;
+  if (b.dataset.own) { F.owner = b.dataset.own; if (F.owner !== 'shared') F.big = false; }
+  else {
+    let v = b.dataset.pay2;
+    if (v === '+') {
+      const others = [...new Set(live().map(r => r.payer).concat(live().map(r => r.to)).filter(p => p && String(p).indexOf('o:') === 0))];
+      const x = await dialog(`<h3>其他人先墊</h3><p>例如爸媽先幫忙付，基金之後要還他們。</p>${others.map(o => `<button class="btn" data-v="${esc(o)}">${esc(N(o))}</button>`).join('')}<input name="nm" placeholder="或輸入名字，例如 爸媽" maxlength="10">${btns(['取消', ''], ['好', 'ok', 'primary'])}`);
+      if (x.v && x.v.indexOf('o:') === 0) v = x.v;
+      else { const nm = (x.vals.nm || '').trim().replace(/^o:/, ''); if (x.v !== 'ok' || !nm) return; v = 'o:' + nm; }
+    }
+    F.payer = v;
+  }
+  renderCalc();
+});
 function quickList() {
   const since = Date.now() - 60 * 864e5, cnt = {};
   live().forEach(r => {
@@ -844,9 +884,10 @@ function recRow(r, byId) {
   let ic, title, sub = '', amt = '$' + fmt(r.amount), cls = '';
   if (r.type === 'expense') {
     ic = CAT[r.cat] || CAT.other; title = r.note || ic.n;
-    sub = `${r.note && !r.priv ? ic.n + '・' : ''}${N(r.payer)}付・${r.owner === 'shared' ? '共同' : N(r.owner) + '個人'}`;
-    if (r.payer !== 'fund' && r.owner === 'shared') sub += '<span class="tag2 adv">墊付</span>';
-    if (r.payer === 'fund' && r.owner !== 'shared') sub += '<span class="tag2 loan">基金先付</span>';
+    const pay = r.payer === 'fund' ? '基金付' : r.payer === r.owner ? N(r.payer) + '自己付' : N(r.payer) + '先墊';
+    sub = `${r.note && !r.priv ? ic.n + '・' : ''}${pay}・${r.owner === 'shared' ? '共同' : N(r.owner) + '個人'}`;
+    if (r.payer !== 'fund' && r.owner === 'shared') sub += `<span class="tag2 adv">基金要還${esc(N(r.payer))}</span>`;
+    if (r.payer === 'fund' && r.owner !== 'shared') sub += `<span class="tag2 loan">${esc(N(r.owner))}要還基金</span>`;
     if (r.big) sub += '<span class="tag2 big">大筆</span>';
     if (r.group) sub += '<span class="tag2 mine">拆帳</span>';
     if (r.ownerProposal) sub += '<span class="tag2 loan">待確認</span>';

@@ -217,3 +217,25 @@
 @media (prefers-color-scheme: dark){ .tour .bubble{background:#2A231E} .tour .tbtns button{background:#3A3029;color:var(--ink)} .tour .tbtns .primary{background:var(--honey);color:#3A2A14} }
 .playbar .evbtn{background:#FFF1E6}
 .playbar .evic{font-size:18px;line-height:20px}
+
+/* 記一筆：錢誰付、算誰的 */
+.payrow{padding:6px 12px 0}
+.seg3{display:flex;align-items:center;gap:5px;margin-top:5px}
+.seg3 .lbl{flex:none;width:44px;font-size:11.5px;color:var(--ink2);font-weight:700}
+.seg3 button{flex:1;min-width:0;height:34px;padding:0 4px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-size:12.5px;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg3 button.on{background:#FFF3D6;border-color:var(--honey);color:var(--ink)}
+.payhint{margin:6px 2px 0;padding:6px 10px;border-radius:10px;font-size:12px;line-height:1.5;color:var(--ink)}
+.payhint.fund{background:#FFF7E6} .payhint.adv{background:#E8F1FB} .payhint.loan{background:#FDEDEA} .payhint.self{background:#F1EEE9}
+@media (prefers-color-scheme: dark){ .seg3 button{background:#2A231E;color:var(--ink2)} .seg3 button.on{background:#3A2F20;color:var(--ink)} .payhint.fund,.payhint.adv,.payhint.loan,.payhint.self{background:#2A231E} }
+
+/* 記一筆：上半部（分類、付款方式）放不下時可以捲，下面的數字鍵和存檔永遠完整 */
+.calcup{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.calc .keys{flex:0 0 auto;height:clamp(200px,34vh,300px);max-height:none}
+@media (max-height:760px){
+  .cats{gap:6px 2px;padding:8px 10px 4px}
+  .cat .ic{width:38px;height:38px}
+  .seg3 button{height:30px;font-size:12px}
+  .payhint{margin-top:4px;padding:5px 9px;font-size:11.5px}
+  .display{padding:2px 22px 2px}
+  .calc .keys{gap:6px}
+}

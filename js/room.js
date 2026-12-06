@@ -435,10 +435,12 @@ function renderWorld(){
   const bm=baseMap(), css=us>1.0005 ? `translate3d(${(bm.k*UZ.x.v+bm.offx*(1-us)).toFixed(1)}px,${(bm.k*UZ.y.v+bm.offy*(1-us)).toFixed(1)}px,0) scale(${us.toFixed(4)})` : 'translateZ(0)';
   if(css!==lastCss){ svg.style.transformOrigin='0 0'; svg.style.transform=css; lastCss=css; }
   const zb=$('#zoomReset'); if(zb){ const on=us>1.03&&z<.5; if(zb.classList.contains('on')!==on) zb.classList.toggle('on',on); }
-  const ui=1-clamp(z,0,1), uiKey=ui.toFixed(3);
+  const uz=clamp((us-1)/.12,0,1), hide=Math.max(clamp(z,0,1),uz);   // 看寵物特寫、或兩指放大時，把擋住房間的東西收起來
+  const ui=1-clamp(z,0,1), uiKey=ui.toFixed(3)+'|'+hide.toFixed(3);
   if(uiKey===lastUi) return; lastUi=uiKey;
-  for(const el of [$('#cards'),$('#nav'),$('#playbar')]){ if(!el) continue; el.style.opacity=ui.toFixed(3); el.style.transform=`translateY(${(z*24).toFixed(1)}px)`; el.style.pointerEvents=z>.5?'none':''; }
-  $('#timePill').style.opacity=ui; $('#timePill').style.pointerEvents=z>.5?'none':'';
+  for(const el of [$('#cards'),$('#playbar')]){ if(!el) continue; el.style.opacity=(1-hide).toFixed(3); el.style.transform=`translateY(${(hide*24).toFixed(1)}px)`; el.style.pointerEvents=hide>.5?'none':''; }
+  { const el=$('#nav'); el.style.opacity=ui.toFixed(3); el.style.transform=`translateY(${(z*24).toFixed(1)}px)`; el.style.pointerEvents=z>.5?'none':''; }
+  $('#timePill').style.opacity=(1-hide).toFixed(3); $('#timePill').style.pointerEvents=hide>.5?'none':'';
   const b=$('#backBtn'); b.style.opacity=clamp(z,0,1); b.style.pointerEvents=z>.5?'auto':'none'; b.style.transform=`translateX(${((1-z)*-12).toFixed(1)}px)`;
 }
 
