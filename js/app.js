@@ -170,7 +170,7 @@ $('#scrim').addEventListener('click', () => { if (calcS.t > 0) closeCalc(); else
 let F = null;
 function blankForm(type) {
   return { id: null, type: type || 'expense', cat: null, expr: '', payer: type === 'income' ? me : 'fund', owner: 'shared', date: today(), note: '', noteOpen: false,
-    big: false, refundOf: null, forMonth: ymOf(today()), settleOn: true, wishId: null, prev: null, photos: [], newId: Store.uid() };
+    big: false, refundOf: null, forMonth: ymOf(today()), settleOn: true, wishId: null, prev: null, photos: [], off: 0, newId: Store.uid() };
 }
 const isOp = c => '+−×÷'.includes(c);
 function evaluate(s) {
@@ -243,6 +243,7 @@ function renderCalc() {
     ch += chip('payer', '退到哪', N(F.payer), payerPic(F.payer));
   }
   ch += chip('date', '日期', dl, `<span class="dot" style="--c:#fff">${calIc}</span>`);
+  if (t === 'expense' && F.off > 0) ch += `<button class="pchip on" data-chip="off"><span class="k">折扣</span>省 $${fmt(F.off)}</button>`;
   if (t === 'expense' && (F.photos || []).length) ch += `<button class="pchip on" data-chip="photos"><span class="k">收據</span>${F.photos.length} 張</button>`;
   $('#chips').innerHTML = ch;
   $('#noteIn').placeholder = notePh();
@@ -359,7 +360,7 @@ function editRec(r) {
     openCalc(Object.assign(blankForm(r.type), {
       id: r.id, type: r.type, cat: r.type === 'income' ? (r.src || '其他') : r.cat, expr: String(r.amount), payer: r.type === 'refund' ? r.to : r.payer,
       owner: r.owner || 'shared', date: r.date, note: r.note || '', big: !!r.big, refundOf: r.refundOf || null,
-      forMonth: r.forMonth || ymOf(r.date), settleOn: !!r.settle, photos: (r.photos || []).slice(), prev: Object.assign({}, r)
+      forMonth: r.forMonth || ymOf(r.date), settleOn: !!r.settle, photos: (r.photos || []).slice(), off: +r.off || 0, prev: Object.assign({}, r)
     }));
     localStorage.removeItem('hy_draft');
   } else otherRecDialog(r);
@@ -405,6 +406,7 @@ $('#chips').addEventListener('click', async e => {
   } else if (c === 'big') F.big = !F.big;
   else if (c === 'month') { const m0 = ymOf(F.date), m1 = ymAdd(m0, -1); F.forMonth = F.forMonth === m0 ? m1 : m0; }
   else if (c === 'photos') { await photoDialog(); }
+  else if (c === 'off') { await offDialog(); }
   else if (c === 'date') {
     const x = await dialog(`<h3>哪一天？</h3><input type="date" name="d" value="${F.date}" max="${today()}" data-focus="no">${btns(['取消', ''], ['今天', 'today'], ['好', 'ok', 'primary'])}`);
     if (x.v === 'today') F.date = today(); else if (x.v === 'ok' && /^\d{4}-\d\d-\d\d$/.test(x.vals.d)) F.date = x.vals.d;
@@ -424,7 +426,7 @@ $('#delBtn').addEventListener('click', async () => {
   toast(okIcon() + '刪掉了', { undo: () => { Store.restore(o.id); kids.forEach(k => Store.restore(k.id)); } });
 });
 $('#moreBtn').addEventListener('click', async () => {
-  const opts = (F.id ? [['記一筆退款', 'refund'], ['複製成新的一筆', 'copy']] : [['拆成好幾筆（同一張發票）', 'split']]).concat(F.type === 'expense' && Sync.online() && (F.photos || []).length < 3 ? [['加收據照片（最多 3 張）', 'photo']] : []);
+  const opts = [[F.off > 0 ? '修改折扣' : '有折扣', 'off']].concat(F.id ? [['記一筆退款', 'refund'], ['複製成新的一筆', 'copy']] : [['拆成好幾筆（同一張發票）', 'split']]).concat(F.type === 'expense' && Sync.online() && (F.photos || []).length < 3 ? [['加收據照片（最多 3 張）', 'photo']] : []);
   const x = await dialog(`<h3>更多</h3>${opts.map(([l, v]) => `<button class="btn" data-v="${v}">${l}</button>`).join('')}${btns(['關閉', ''])}`);
   if (x.v === 'refund') {
     const o = Store.get(F.id);
@@ -434,7 +436,26 @@ $('#moreBtn').addEventListener('click', async () => {
     const keep = Object.assign({}, F); F = Object.assign(blankForm(), { cat: keep.cat, expr: keep.expr, payer: keep.payer, owner: keep.owner, note: keep.note, big: keep.big }); renderCalc();
   } else if (x.v === 'split') splitDialog();
   else if (x.v === 'photo') addPhoto();
+  else if (x.v === 'off') offDialog();
 });
+/* 折扣：記帳金額一律是實際付的錢，另外記下折了多少 */
+async function offDialog() {
+  const v = evaluate(F.expr);
+  if (v <= 0) { toast('先輸入金額，再加折扣'); return; }
+  const x = await dialog(`<h3>折扣</h3><p>記帳的金額會是<b>實際付的錢</b>，折了多少另外記下來。</p><input name="off" inputmode="numeric" placeholder="折了多少，例如 200" value="${F.off || ''}">` +
+    `<button class="btn primary" data-v="orig">$${fmt(v)} 是原價，幫我扣掉</button><button class="btn" data-v="paid">$${fmt(v)} 已經是折扣後的錢</button>` +
+    btns(['取消', ''], ...(F.off > 0 ? [['不算折扣', 'none', 'danger']] : [])));
+  if (!x.v) return;
+  if (x.v === 'none') { F.off = 0; renderCalc(); return; }
+  const off = toInt(x.vals.off);
+  if (off <= 0) { toast('折了多少要大於 0'); return; }
+  if (x.v === 'orig') {
+    if (off >= v) { toast('折扣不能比原價多'); return; }
+    F.expr = String(v - off);
+  }
+  F.off = off; renderCalc();
+  toast(`原價 $${fmt(evaluate(F.expr) + off)}，折扣 $${fmt(off)}，記 $${fmt(evaluate(F.expr))}`);
+}
 async function splitDialog() {
   const total = evaluate(F.expr);
   if (!F.cat || total <= 0) { toast('先選分類、輸入總金額，再拆'); return; }
@@ -464,7 +485,7 @@ async function save() {
   const amt = evaluate(F.expr); if (amt <= 0) return;
   let f;
   const note = (F.note || '').trim();
-  if (F.type === 'expense') f = { kind: 'rec', type: 'expense', amount: amt, cat: F.cat, payer: F.payer, owner: F.owner, big: F.owner === 'shared' && !!F.big, date: F.date, note, photos: (F.photos || []).slice(0, 3) };
+  if (F.type === 'expense') f = { kind: 'rec', type: 'expense', amount: amt, cat: F.cat, payer: F.payer, owner: F.owner, big: F.owner === 'shared' && !!F.big, date: F.date, note, photos: (F.photos || []).slice(0, 3), off: F.off > 0 ? F.off : 0 };
   else if (F.type === 'income') {
     const L = Money.ledger(recs().filter(r => r.id !== F.id)), debt = F.payer === 'other' ? 0 : Math.max(0, L.debts[F.payer] || 0);
     f = { kind: 'rec', type: 'income', amount: amt, payer: F.payer, src: F.cat, settle: debt > 0 && F.settleOn ? debt : 0, forMonth: F.payer === 'other' ? '' : F.forMonth, date: F.date, note };
@@ -870,7 +891,7 @@ function renderList() {
       case 'move': if (!(r.type === 'repay' || r.type === 'cash' || r.type === 'adjust')) return false; break;
     }
     if (!q) return true;
-    const hay = [r.note, r.amount, (CAT[r.cat] || {}).n, r.src, N(r.payer), N(r.by), r.ownerProposal ? '待確認' : ''].join(' ').toLowerCase();
+    const hay = [r.note, r.amount, (CAT[r.cat] || {}).n, r.src, N(r.payer), N(r.by), r.ownerProposal ? '待確認' : '', +r.off > 0 ? '折扣' : ''].join(' ').toLowerCase();
     return hay.indexOf(q) >= 0;
   }).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
   if (!list.length) { $('#mList').innerHTML = `<div class="empty">${q || LF !== 'all' ? '找不到符合的紀錄' : '這個月還沒有紀錄<br>按下面的＋記第一筆吧'}</div>`; return; }
@@ -890,6 +911,7 @@ function recRow(r, byId) {
     if (r.payer === 'fund' && r.owner !== 'shared') sub += `<span class="tag2 loan">${esc(N(r.owner))}要還基金</span>`;
     if (r.big) sub += '<span class="tag2 big">大筆</span>';
     if (r.group) sub += '<span class="tag2 mine">拆帳</span>';
+    if (+r.off > 0) sub += `<span class="tag2 off">折扣 $${fmt(r.off)}・原價 $${fmt(+r.amount + +r.off)}</span>`;
     if (r.ownerProposal) sub += '<span class="tag2 loan">待確認</span>';
     const rf = live().filter(x => x.type === 'refund' && x.refundOf === r.id).reduce((s, x) => s + +x.amount, 0);
     if (rf) sub += `<span class="tag2 adv">退 $${fmt(rf)}</span>`;

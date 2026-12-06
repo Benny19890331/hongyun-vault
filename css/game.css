@@ -239,3 +239,7 @@
   .display{padding:2px 22px 2px}
   .calc .keys{gap:6px}
 }
+
+/* 折扣 */
+.tag2.off{background:#EAF5E4;color:#4F8A3C}
+@media (prefers-color-scheme: dark){ .tag2.off{background:#25331F;color:#9CCB86} }

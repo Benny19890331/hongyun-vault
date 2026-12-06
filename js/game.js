@@ -397,6 +397,8 @@ var Game = (function () {
     { id: 'shop', n: '第一次逛街', d: '在商店買第一樣東西', coins: 20, ic: '🛍️', f: function (c) { return c.buys >= 1; } },
     { id: 'gacha10', n: '扭蛋迷', d: '轉了 10 次扭蛋', coins: 80, ic: '🎰', f: function (c) { return c.gachas >= 10; } },
     { id: 'adopt', n: '家裡更熱鬧了', d: '家裡有第二隻寵物', coins: 100, ic: '🏠', f: function (c) { return c.pets >= 2; } },
+    { id: 'off1', n: '第一次折扣', d: '第一次記下有折扣的帳', coins: 20, ic: '🏷️', f: function (c) { return c.offN >= 1; } },
+    { id: 'off1k', n: '折扣達人', d: '折扣累積省下 $1,000', coins: 80, ic: '✂️', f: function (c) { return c.offSum >= 1000; } },
     { id: 'anniv', n: '一起過紀念日', d: '11/6 結婚紀念日兩人都有記帳', coins: 200, ic: '💍', f: function (c) { return c.anniv; } }
   ];
   function achCtx(recs, S) {
@@ -413,7 +415,9 @@ var Game = (function () {
       saved: Money.savedSince(recs, S.start || '0000'), bothMonths: both,
       wishOpen: wishes.filter(function (w) { return !w.done; }).length, wishDone: wishes.filter(function (w) { return w.done && !w.seed; }).length,
       buys: es.filter(function (e) { return e.t === 'buy'; }).length, gachas: es.filter(function (e) { return e.t === 'gacha'; }).length,
-      pets: 1 + Store.all('pet').length, anniv: anniv, L: L
+      pets: 1 + Store.all('pet').length, anniv: anniv, L: L,
+      offN: recs.filter(function (r) { return !r.deleted && r.kind === 'rec' && r.type === 'expense' && +r.off > 0; }).length,
+      offSum: recs.reduce(function (s, r) { return s + (!r.deleted && r.kind === 'rec' && r.type === 'expense' ? (+r.off || 0) : 0); }, 0)
     };
   }
   /* 檢查成就，新達成的自動領（回傳新拿到的） */

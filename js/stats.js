@@ -123,6 +123,8 @@ function render(el, o) {
     const dep = { h: {}, w: {} }; let depT = { h: 0, w: 0 };
     recs.forEach(r => { if (!r.deleted && r.kind === 'rec' && r.type === 'income' && dep[r.payer]) { const m = r.forMonth || ym(r.date); const v = (+r.amount || 0) + (+r.settle || 0); dep[r.payer][m] = (dep[r.payer][m] || 0) + v; if (inRange(m + '-01', R)) depT[r.payer] += v; } });
     h += `<div class="hero"><div><span>日常共同開銷</span><b class="num">$${fmt(tot(cur))}</b>${prev && tot(prev) > 0 ? `<small>上期 $${fmt(tot(prev))}</small>` : ''}</div><div><span>一次性大筆</span><b class="num">$${fmt(big)}</b></div></div>`;
+    const offs = recs.filter(r => !r.deleted && r.kind === 'rec' && r.type === 'expense' && +r.off > 0 && r.owner !== other && inRange(r.date, R));
+    if (offs.length) h += `<p class="note2">🏷️ 這段期間折扣省下 <b>$${fmt(offs.reduce((s, r) => s + +r.off, 0))}</b>（${offs.length} 筆）</p>`;
     h += `<div class="group"><h3>花在哪裡</h3>${catBars(cur, prev, CAT, !!prev && tot(prev) > 0)}</div>`;
     const bud = R.kind === 'month' ? ((S.budgets && S.budgets[R.key]) || S.budget || 0) : 0;
     h += `<div class="group"><h3>每月日常共同開銷</h3>${monthChart(months, [{ key: 's', name: '共同開銷', color: C.bar, vals: perMonth(x => x.owner === 'shared' && !x.big) }], { ref: R.kind !== 'all' ? (S.budget || 0) : 0, hi: R.kind === 'month' ? R.key : '', label: '每月日常共同開銷' })}</div>`;
