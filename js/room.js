@@ -583,8 +583,8 @@ function spawnTapRing(x,y){ spawn(`<ellipse rx="9" ry="4.5" fill="none" stroke="
 
 /* ───────── pet actions ───────── */
 const ACTS=[
-  {id:'pet',  name:'摸摸',  hint:'記 3 次解鎖',   bg:'#FFE9EE', icon:'<ellipse cx="12" cy="15.5" rx="5" ry="4.2" fill="#EE8FA8"/><circle cx="6.3" cy="10.3" r="2" fill="#EE8FA8"/><circle cx="9.6" cy="7.2" r="2.1" fill="#EE8FA8"/><circle cx="14.4" cy="7.2" r="2.1" fill="#EE8FA8"/><circle cx="17.7" cy="10.3" r="2" fill="#EE8FA8"/>'},
-  {id:'hug',  name:'抱抱',  hint:'記 8 次解鎖',   bg:'#FFE9EE', icon:'<use href="#i-heart"/>'},
+  {id:'pet',  name:'摸摸',  hint:'累積記 3 次解鎖',   bg:'#FFE9EE', icon:'<ellipse cx="12" cy="15.5" rx="5" ry="4.2" fill="#EE8FA8"/><circle cx="6.3" cy="10.3" r="2" fill="#EE8FA8"/><circle cx="9.6" cy="7.2" r="2.1" fill="#EE8FA8"/><circle cx="14.4" cy="7.2" r="2.1" fill="#EE8FA8"/><circle cx="17.7" cy="10.3" r="2" fill="#EE8FA8"/>'},
+  {id:'hug',  name:'抱抱',  hint:'累積記 8 次解鎖',   bg:'#FFE9EE', icon:'<use href="#i-heart"/>'},
   {id:'snack',name:'零食',  hint:'吃飽飽',        bg:'#E5F0FB', icon:'<path d="M3 12c3.2-5 10-5.8 14-1l4-3.2v8.4l-4-3.2c-4 4.8-10.8 4-14-1z" fill="#8FB3DE"/><circle cx="8" cy="11.2" r="1.2" fill="#3E4F66"/><path d="M11 9.5q1.4 2.5 0 5" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round"/>'},
   {id:'play', name:'一起玩',hint:'兩人今天都記帳', bg:'#FFF3D6', icon:'<circle cx="12" cy="12" r="7.5" fill="#F4B948"/><path d="M6 9.5q6-3.5 12 1M5.5 13.5q6.5-3.5 13 0M8 18q4-5 9.5-4.5" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/>'},
   {id:'walk', name:'放風',  hint:'連續記帳 3 天', bg:'#E6F3E6', icon:'<path d="M5 19C5 10 11 5 19 5c0 8-5 14-14 14z" fill="#7DBB86"/><path d="M5 19l8-8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>'},

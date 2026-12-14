@@ -843,9 +843,10 @@ function renderPet() {
   $('#petName').textContent = P.name; $('#petLv').textContent = 'Lv.' + lv;
   $('#petSub').innerHTML = `${esc(Game.labelOf(P.species))}・${P.evo ? esc(Game.EVO[P.evo].n) : stg.n}・陪你們第 ${days} 天<span class="feed">今天 ${esc(N('h'))} 記 ${act.today.h} 次・${esc(N('w'))} ${act.today.w} 次${act.streak > 1 ? `・連續 ${act.streak} 天` : ''}</span>`;
   $('#intNum').textContent = act.totalDays * 5 + Game.playDays() * 5 + Math.min(50, Math.floor(coins / 20));
-  const tot = act.today.h + act.today.w, nm = P.name, L = {};
-  if (tot < 3) L.pet = `今天兩人再記 ${3 - tot} 次，就能摸摸${nm}`;
-  if (tot < 8) L.hug = `今天兩人再記 ${8 - tot} 次，就能抱抱${nm}`;
+  const nm = P.name, L = {};
+  // 摸摸、抱抱：兩人累積記帳次數達到就永久解鎖
+  if (act.total < 3) L.pet = `兩人再記 ${3 - act.total} 筆（累積），就能摸摸${nm}`;
+  if (act.total < 8) L.hug = `兩人再記 ${8 - act.total} 筆（累積），就能抱抱${nm}`;
   if (!act.today.h || !act.today.w) L.play = `等${N(!act.today.h ? 'h' : 'w')}今天也記一筆，就能一起玩`;
   if (act.streak < 3) L.walk = `再連續記帳 ${3 - act.streak} 天，就能帶${nm}出門散步`;
   // 洗澡打扮：近 7 天日常共同開銷沒有超過每日預算 ×7

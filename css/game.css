@@ -230,6 +230,7 @@
 
 /* 記一筆：上半部（分類、付款方式）放不下時可以捲，下面的數字鍵和存檔永遠完整 */
 .calcup{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#noteBox{flex:none;margin-top:8px}
 .calc .keys{flex:0 0 auto;height:clamp(200px,34vh,300px);max-height:none}
 @media (max-height:760px){
   .cats{gap:6px 2px;padding:8px 10px 4px}

@@ -152,19 +152,19 @@ var Money = (function () {
 
   /* 今天各自記了幾次（寵物特寫用），以及連續記帳天數 */
   function activity(recs, today) {
-    var per = { h: 0, w: 0 }, days = {}, seen = {};
+    var per = { h: 0, w: 0 }, days = {}, seen = {}, total = 0;
     live(recs).forEach(function (r) {
       if (!COIN_TYPES[r.type] || r.seed) return;
       var ev = r.group || r.id; if (seen[ev]) return; seen[ev] = 1;
       var d = localDay(r.createdAt);
-      days[d] = 1;
+      days[d] = 1; total++;
       if (d === today && per[r.by] !== undefined) per[r.by]++;
     });
     var streak = 0, x = new Date(today + 'T00:00:00');
     if (!days[today]) x.setDate(x.getDate() - 1);
     while (days[localDay(x.getTime())]) { streak++; x.setDate(x.getDate() - 1); }
     var lastDay = Object.keys(days).sort().pop() || null;
-    return { today: per, streak: streak, lastDay: lastDay, totalDays: Object.keys(days).length };
+    return { today: per, streak: streak, lastDay: lastDay, totalDays: Object.keys(days).length, total: total };
   }
 
   return { ledger: ledger, budget: budget, runway: runway, deposit: deposit, dailyShared: dailyShared,
