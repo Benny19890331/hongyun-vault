@@ -1,9 +1,9 @@
 /* 離線快取：程式和圖片先用快取，背景再更新；有新版本時由 App 顯示「更新」按鈕 */
-const VERSION = 'hy-2.3.5';
+const VERSION = 'hy-2.3.6';
 const CORE = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'css/base.css', 'css/app.css', 'css/game.css',
   'js/money.js', 'js/store.js', 'js/sync.js', 'js/game.js', 'js/stats.js', 'js/room.js', 'js/app.js',
   'assets/sprites/manifest.json', 'assets/husband-square.jpg', 'assets/wife-square.jpg', 'assets/icon-180.png', 'assets/icon-192.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE))); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' }))))); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
