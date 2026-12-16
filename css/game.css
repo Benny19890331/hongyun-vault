@@ -302,3 +302,6 @@
 .mealbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #C9831F}
 .mealbtn.done,.mealbtn.off{background:rgba(140,106,85,.14);color:var(--ink2);box-shadow:none}
 @media (prefers-color-scheme:dark){ .mealrow{background:#3A3020} }
+/* 特寫：卡片最多佔下面 58%，其餘往下滑，上面留給整隻寵物 */
+.petsheet{max-height:58%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.petsheet .grab{position:sticky;top:0}

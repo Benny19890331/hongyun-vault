@@ -442,7 +442,18 @@ function tickClock(){ if(timeState.mode==='auto'){ const ph=phaseNow(); if(ph!==
 const zoom = new Spring(0,{damping:.92,response:.55});
 const petS = new Spring(0,{damping:.86,response:.38});
 let zoomed=false, onSelect=null;
-function enterZoom(p){ if(zoomed||!p) return; resetUserZoom(); cur=p; zoomed=true; p.wake(); p.state='pose'; p.dir=1; p.afterArrive=null; zoom.to(1); petS.to(1); if(onSelect) onSelect(p.id); setTimeout(()=>{ p.moodSet('happy',1.2); p.squash.vel=-3; },260); }
+function enterZoom(p){ if(zoomed||!p) return; resetUserZoom(); cur=p; zoomed=true; p.wake(); p.state='pose'; p.dir=1; p.afterArrive=null; zoom.to(1); petS.to(1); if(onSelect) onSelect(p.id); zoomFit(p); setTimeout(()=>{ p.moodSet('happy',1.2); p.squash.vel=-3; },260); }
+/* 特寫：把整隻寵物放在「回房間」按鈕和下面卡片之間的空間正中間；空間不夠就放小一點 */
+let ZF={s:2.45,ay:212,off:26};
+function zoomFit(p){
+  const b=baseMap(), ps=$('#petSheet'), par=ps.offsetParent; if(!par) return;
+  const sheetTop=par.getBoundingClientRect().top+ps.offsetTop, bb=$('#backBtn').getBoundingClientRect();
+  const topV=(bb.bottom+6-b.oy)/b.k, botV=(sheetTop-10-b.oy)/b.k;
+  const sc=p.scale||1, up=64*sc, down=8;           // 腳底往上 64（含耳朵）、往下 8（影子）
+  const s=clamp((botV-topV)/(up+down),1.1,2.45);
+  ZF={s, ay:(topV+botV)/2, off:(up-down)/2};
+}
+addEventListener('resize',()=>{ if(zoomed&&cur) zoomFit(cur); });
 function exitZoom(){ if(!zoomed) return; zoomed=false; zoom.to(0); petS.to(0); if(cur){ cur.state='idle'; cur.timer=1.5; } }
 $('#backBtn').addEventListener('click',exitZoom);
 
@@ -455,7 +466,7 @@ const WT={ax:195,ay:262,s:1,fx:195,fy:262};   // 房間在畫面上的轉換（�
 function renderWorld(){
   const z=zoom.v, p=cur||pets[0], [cx,cy]=p?iso(p.x,p.y):[195,262];
   const base=Math.min(1,12/(NX+NY)), c0=iso(NX/2,NY/2), fx0=c0[0], fy0=c0[1]-78*base-(1-base)*40;
-  const s=lerp(base,2.45,z), fx=lerp(fx0,cx,z), fy=lerp(fy0,cy-26,z), ax=195, ay=lerp(262,212,z);
+  const s=lerp(base,ZF.s,z), fx=lerp(fx0,cx,z), fy=lerp(fy0,cy-ZF.off,z), ax=195, ay=lerp(262,ZF.ay,z);
   WT.ax=ax; WT.ay=ay; WT.s=s; WT.fx=fx; WT.fy=fy;
   const us=UZ.s.v, tf=`translate(${ax.toFixed(2)} ${ay.toFixed(2)}) scale(${s.toFixed(4)}) translate(${(-fx).toFixed(2)} ${(-fy).toFixed(2)})`;
   if(tf!==lastWorld){ world.setAttribute('transform',tf); lastWorld=tf; }   // 沒變就不要動，iPhone 才不會一直重畫
