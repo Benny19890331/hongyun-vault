@@ -104,25 +104,25 @@
       <h2 id="calcTitle">記一筆</h2>
       <button class="x" id="calcClose" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="#8E7A6B" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
+    <button class="display" id="amtBtn" aria-label="輸入金額"><span class="albl">金額<small id="amtTip">點這裡輸入</small></span><span class="aval"><span class="expr num" id="expr"></span><span class="amt num"><span class="cur">$</span><span id="amt">0</span></span></span></button>
     <div class="calcup" id="calcUp">
     <div class="quick" id="quick"></div>
     <div class="cats" id="cats"></div>
     <div class="payrow" id="payRow"></div>
     <div class="chips" id="chips"></div>
+    <div class="inline on note" id="noteBox"><svg viewBox="0 0 24 24" fill="none" stroke="#B9A796" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1-4L16 5l3 3L9 18z"/></svg><input id="noteIn" maxlength="60" placeholder="寫點什麼，例如：IKEA 書櫃" enterkeyhint="done"></div>
     <input type="date" class="datein" id="dateIn">
     <div class="hint" id="depHint"></div>
     </div>
-    <div class="inline on note" id="noteBox"><svg viewBox="0 0 24 24" fill="none" stroke="#B9A796" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1-4L16 5l3 3L9 18z"/></svg><input id="noteIn" maxlength="60" placeholder="寫點什麼，例如：IKEA 書櫃" enterkeyhint="done"></div>
-    <div class="display">
-      <div class="expr num" id="expr"></div>
-      <div class="amt num"><span class="cur">$</span><span id="amt">0</span></div>
-    </div>
-    <div class="keys" id="keys"></div>
     <div class="meta" id="recMeta"></div>
     <div class="calcfoot">
       <button class="side del" id="delBtn">刪除</button>
       <button class="side" id="moreBtn">更多</button>
       <button class="save" id="saveBtn" disabled>先選分類</button>
+    </div>
+    <div class="keypad" id="keypad">
+      <div class="keys" id="keys"></div>
+      <button class="kdone" id="kDone">好</button>
     </div>
   </div>
 

@@ -225,22 +225,40 @@
 .seg3 button{flex:1;min-width:0;height:34px;padding:0 4px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-size:12.5px;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg3 button.on{background:#FFF3D6;border-color:var(--honey);color:var(--ink)}
 .payhint{margin:6px 2px 0;padding:6px 10px;border-radius:10px;font-size:12px;line-height:1.5;color:var(--ink)}
-.payhint.fund{background:#FFF7E6} .payhint.adv{background:#E8F1FB} .payhint.loan{background:#FDEDEA} .payhint.self{background:#F1EEE9}
-@media (prefers-color-scheme: dark){ .seg3 button{background:#2A231E;color:var(--ink2)} .seg3 button.on{background:#3A2F20;color:var(--ink)} .payhint.fund,.payhint.adv,.payhint.loan,.payhint.self{background:#2A231E} }
+.payhint.ph-fund{background:#FFF7E6} .payhint.ph-adv{background:#E8F1FB} .payhint.ph-loan{background:#FDEDEA} .payhint.ph-self{background:#F1EEE9}
+@media (prefers-color-scheme: dark){ .seg3 button{background:#2A231E;color:var(--ink2)} .seg3 button.on{background:#3A2F20;color:var(--ink)} .payhint[class*=ph-]{background:#2A231E} }
 
 /* 記一筆：上半部（分類、付款方式）放不下時可以捲，下面的數字鍵和存檔永遠完整 */
 .calcup{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 #noteBox{flex:none;margin-top:8px}
-.calc .keys{flex:0 0 auto;height:clamp(200px,34vh,300px);max-height:none}
+
 @media (max-height:760px){
   .cats{gap:6px 2px;padding:8px 10px 4px}
   .cat .ic{width:38px;height:38px}
   .seg3 button{height:30px;font-size:12px}
   .payhint{margin-top:4px;padding:5px 9px;font-size:11.5px}
-  .display{padding:2px 22px 2px}
-  .calc .keys{gap:6px}
 }
 
 /* 折扣 */
 .tag2.off{background:#EAF5E4;color:#4F8A3C}
 @media (prefers-color-scheme: dark){ .tag2.off{background:#25331F;color:#9CCB86} }
+
+/* 記一筆：金額在最上面，計算機點了才跳出來 */
+.calc{overflow:hidden}
+.calc .display{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 14px 2px;padding:8px 14px;border-radius:18px;background:#fff;border:2px solid var(--line);text-align:right;width:calc(100% - 28px);font:inherit;color:var(--ink);transition:border-color .15s, box-shadow .15s}
+.calc.kp .display{border-color:var(--honey);box-shadow:0 0 0 4px rgba(244,185,72,.18)}
+.calc .display .albl{flex:none;text-align:left;font-size:13px;font-weight:800;color:var(--ink2);line-height:1.3}
+.calc .display .albl small{display:block;font-size:11px;font-weight:700;color:var(--honey-d)}
+.calc .display .aval{min-width:0;display:flex;flex-direction:column;align-items:flex-end}
+.calc .display .expr{min-height:0;font-size:12.5px}
+.calc .display .amt{font-size:38px}
+.calc.kp .display .amt::after{content:'';display:inline-block;width:2.5px;height:.8em;margin-left:3px;background:var(--honey-d);vertical-align:-.05em;animation:hyCaret 1s steps(1) infinite}
+@keyframes hyCaret{50%{opacity:0}}
+.calcup{padding-bottom:6px}
+.keypad{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;flex-direction:column;gap:8px;padding:10px 14px calc(12px + var(--sb));background:#FFFBF4;border-radius:24px 24px 0 0;box-shadow:0 -10px 30px rgba(90,60,40,.16);transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.9,.25,1);will-change:transform}
+.keypad.on{transform:none}
+.keypad .keys{flex:none;height:auto;max-height:none;grid-auto-rows:54px;padding:0;gap:8px}
+.kdone{height:50px;border-radius:16px;background:var(--honey-d);color:#fff;font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-height:700px){ .keypad .keys{grid-auto-rows:46px;gap:6px} .kdone{height:44px} }
+@media (prefers-color-scheme: dark){ .calc .display{background:#2A231E} .keypad{background:#241E1A} }
+@media (prefers-reduced-motion: reduce){ .keypad{transition:opacity .2s} .keypad:not(.on){opacity:0} }

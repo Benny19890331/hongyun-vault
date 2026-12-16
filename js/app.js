@@ -191,9 +191,18 @@ function key(k) {
   else { if (!F.expr) return; if (isOp(F.expr.slice(-1))) F.expr = F.expr.slice(0, -1); F.expr += k; }
   refreshAmt();
 }
+/* 計算機：平常收起來，點金額才跳出來 */
+let KP = false;
+function keypad(on) {
+  KP = !!on; $('#keypad').classList.toggle('on', KP); $('#calcSheet').classList.toggle('kp', KP);
+  if (KP) $('#noteIn').blur();
+  if (F) refreshAmt();
+}
 function refreshAmt() {
   const v = evaluate(F.expr);
   $('#amt').textContent = fmt(v);
+  $('#amtTip').textContent = KP ? '' : v > 0 ? '點一下修改' : '點這裡輸入';
+  $('#kDone').textContent = !F.cat && F.type !== 'refund' ? (v > 0 ? `好，$${fmt(v)}　接著選${F.type === 'income' ? '來源' : '分類'}` : '好') : v > 0 ? `好，$${fmt(v)}` : '好';
   $('#expr').textContent = /[+−×÷]/.test(F.expr) ? F.expr.replace(/([+−×÷])/g, ' $1 ').replace(/\d+/g, d => fmt(+d)) : '';
   const sb = $('#saveBtn');
   if (F.type !== 'refund' && !F.cat) { sb.disabled = true; sb.textContent = F.type === 'income' ? '先選來源' : '先選分類'; }
@@ -295,7 +304,7 @@ function renderPayHint() {
   else if (isPerson(p) && isPerson(o)) s = `${esc(P)}幫${esc(O)}付，記在${esc(O)}的個人開銷；你們兩個之間的錢 App 不記。`;
   else s = `${esc(P)}幫${esc(O)}付，記在${esc(O)}的個人開銷；跟${esc(P)}之間的錢 App 不記。`;
   h.innerHTML = s;
-  h.className = 'payhint ' + (p === 'fund' && o === 'shared' ? 'fund' : p !== 'fund' && o === 'shared' ? 'adv' : p === 'fund' ? 'loan' : 'self');
+  h.className = 'payhint ph-' + (p === 'fund' && o === 'shared' ? 'fund' : p !== 'fund' && o === 'shared' ? 'adv' : p === 'fund' ? 'loan' : 'self');
 }
 $('#payRow').addEventListener('click', async e => {
   const b = e.target.closest('[data-pay2],[data-own]'); if (!b || !F) return;
@@ -348,12 +357,13 @@ function openCalc(form) {
     } catch (e) { }
   }
   renderCalc(); calcS.to(1);
+  keypad(!F.id && !evaluate(F.expr));   // 新的一筆先跳出計算機；修改時先收著
 }
 const penIcW = () => '<svg viewBox="0 0 24 24" fill="none" stroke="#FFE3A3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1-4L16 5l3 3L9 18z"/></svg>';
 function closeCalc(vel, saved) {
   if (F && !saved && !F.id && F.type !== 'refund' && (F.expr || F.note)) localStorage.setItem('hy_draft', JSON.stringify({ at: Date.now(), f: Object.assign({}, F, { wishId: null }) }));
   else localStorage.removeItem('hy_draft');
-  calcS.to(0, vel); $('#noteIn').blur();
+  calcS.to(0, vel); $('#noteIn').blur(); keypad(false);
 }
 function editRec(r) {
   if (r.type === 'expense' || r.type === 'income' || r.type === 'refund') {
@@ -378,6 +388,11 @@ $('#typeSeg').addEventListener('click', e => {
 });
 $('#cats').addEventListener('click', e => { const b = e.target.closest('.cat'); if (!b) return; F.cat = b.dataset.c; $$('#cats .cat').forEach(c => c.classList.toggle('sel', c === b)); $('#noteIn').placeholder = notePh(); refreshAmt(); });
 $('#keys').addEventListener('click', e => { const b = e.target.closest('.k'); if (b) key(b.dataset.k); });
+$('#amtBtn').addEventListener('click', () => keypad(!KP));
+$('#kDone').addEventListener('click', () => keypad(false));
+// 計算機開著時，點其他地方就收起來（那一下照常有作用）
+$('#calcSheet').addEventListener('pointerdown', e => { if (KP && !e.target.closest('#keypad,#amtBtn,#calcHead')) keypad(false); }, true);
+$('#noteIn').addEventListener('focus', () => { if (KP) keypad(false); });
 $('#noteIn').addEventListener('input', e => { F.note = e.target.value; });
 $('#calcClose').addEventListener('click', () => closeCalc());
 $('#quick').addEventListener('click', e => {
