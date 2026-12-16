@@ -147,7 +147,7 @@
 
 /* 深色模式：畫面和面板變暗，房間的畫維持原本的顏色 */
 @media (prefers-color-scheme: dark){
-  :root{--paper:#1F1A17;--ink:#F2E8DC;--ink2:#B7A694;--ink3:#7E6F61;--card:rgba(48,40,34,.86);--line:rgba(242,232,220,.12);--shadow:0 1px 0 rgba(0,0,0,.2),0 6px 18px rgba(0,0,0,.25)}
+  :root{--paper:#1F1A17;--ink:#F2E8DC;--ink2:#B7A694;--ink3:#9A8977;--card:rgba(48,40,34,.86);--line:rgba(242,232,220,.12);--shadow:0 1px 0 rgba(0,0,0,.2),0 6px 18px rgba(0,0,0,.25)}
   html,body{background:#120F0D}
   .phone::before{background:none}
   .group,.hero>div,.sitem,.bd,.petmore button,.mbox,.petopt,.petgrid.small .petopt,.seg2 button.on,.rec,.wish,.day .rows,.sum>div,.card{background:#2A231E}
@@ -262,3 +262,28 @@
 @media (max-height:700px){ .keypad .keys{grid-auto-rows:46px;gap:6px} .kdone{height:44px} }
 @media (prefers-color-scheme: dark){ .calc .display{background:#2A231E} .keypad{background:#241E1A} }
 @media (prefers-reduced-motion: reduce){ .keypad{transition:opacity .2s} .keypad:not(.on){opacity:0} }
+
+/* 深色模式補漏：原本寫死淺色底、但字是淺色的地方 */
+@media (prefers-color-scheme: dark){
+  .intimacy{background:#3A2429}
+  .stats,.act{background:#2A231E}
+  .k:active{background:#3A3029}
+  .save[disabled]{background:#3A3029;color:var(--ink3)}
+  .card.wide.soft{background:#2E2820}
+  .private{background:#2A231E}
+  .rec:active{background:#2F2722}
+  .tag2.adv{background:#22303F;color:#9CC0EA} .tag2.loan{background:#3A2622;color:#F0A898} .tag2.big{background:#3A3020;color:#F2C46A} .tag2.mine{background:#332B25;color:var(--ink2)}
+  .wish .claim{background:#3A2F20;color:#F2C46A} .wish .claim.mine{background:var(--honey-d);color:#fff}
+  .pchip.on,.petopt.on,.petgrid.small .petopt:has(input:checked){background:#3A2F20}
+  .inline select,.field input:focus{background:#231D19;color:var(--ink)}
+  .hint{background:#2E2820;color:#F2D7A0}
+  .side{background:#3A3029;color:var(--ink)} .side.del{background:#3A2622;color:#F0A898}
+  .toggle{background:#4A3F36}
+  .av,.dbt .av{background:#3A3029;color:var(--ink)}
+  .mbox .btns button.danger{background:#3A2622;color:#F0A898}
+  .gacha .btn{background:#2A231E;color:var(--ink)} .gacha .btn.primary{background:var(--honey);color:#3A2A14}
+  .playbar .evbtn{background:#2E2420}
+  .calc .display .cur{color:var(--ink2)}
+  .save[disabled]{color:var(--ink2)}
+  .tag{background:#3A3020;color:#F2C46A}
+}
