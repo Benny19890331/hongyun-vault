@@ -15,7 +15,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 S = ROOT / "assets" / "sprites"
-NOT_PETS = {"furniture", "items", "kitchen", "balcony"}
+NOT_PETS = {"furniture", "items", "kitchen", "balcony", "event"}
 BACK = .97   # 背影比正面稍微小一點點，看起來比較自然
 
 
@@ -48,6 +48,12 @@ def main():
                 k = round(target / size(e), 4)
                 e["k"] = k
                 out.append(f"{n}={k:.2f}")
+        # 跳躍兩張（tools/cut_jump.py 已用走路圖的面積對齊）跟走路用同一個校正
+        w1 = m.get(f"{sp}/walk1-open")
+        for n in ("jump-crouch", "jump-air"):
+            e = m.get(f"{sp}/{n}")
+            if e and w1:
+                e["k"] = w1.get("k", 1)
         print(sp, " ".join(out))
     mf.write_text(json.dumps(m, ensure_ascii=False, indent=1), encoding="utf-8")
 

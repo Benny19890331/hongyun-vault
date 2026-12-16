@@ -309,7 +309,7 @@
   "a": "cat/lie-front.png",
   "m": "cat/lie-front-m.png",
   "r": [
-   844,
+   1382,
    903,
    311,
    220
@@ -325,7 +325,7 @@
   "a": "cat/sleep-front.png",
   "m": "cat/sleep-front-m.png",
   "r": [
-   560,
+   1098,
    903,
    282,
    223
@@ -341,7 +341,7 @@
   "a": "cat/stand-back.png",
   "m": "cat/stand-back-m.png",
   "r": [
-   0,
+   257,
    903,
    244,
    264
@@ -357,7 +357,7 @@
   "a": "cat/walk1-back.png",
   "m": "cat/walk1-back-m.png",
   "r": [
-   1370,
+   1762,
    608,
    246,
    265
@@ -374,7 +374,7 @@
   "a": "cat/walk2-back.png",
   "m": "cat/walk2-back-m.png",
   "r": [
-   1100,
+   1492,
    608,
    268,
    268
@@ -506,7 +506,7 @@
   "a": "abyssinian/lie-front.png",
   "m": "abyssinian/lie-front-m.png",
   "r": [
-   602,
+   1123,
    1189,
    296,
    221
@@ -522,7 +522,7 @@
   "a": "abyssinian/sleep-front.png",
   "m": "abyssinian/sleep-front-m.png",
   "r": [
-   900,
+   1421,
    1189,
    277,
    209
@@ -538,7 +538,7 @@
   "a": "abyssinian/stand-back.png",
   "m": "abyssinian/stand-back-m.png",
   "r": [
-   1337,
+   1733,
    903,
    246,
    273
@@ -554,7 +554,7 @@
   "a": "abyssinian/walk1-back.png",
   "m": "abyssinian/walk1-back-m.png",
   "r": [
-   1073,
+   1469,
    903,
    262,
    277
@@ -570,8 +570,8 @@
   "a": "abyssinian/walk2-back.png",
   "m": "abyssinian/walk2-back-m.png",
   "r": [
-   1585,
-   903,
+   0,
+   1189,
    264,
    269
   ]
@@ -636,7 +636,7 @@
   "a": "shiba/stand-front.png",
   "m": "shiba/stand-front-m.png",
   "r": [
-   1386,
+   1708,
    302,
    248,
    286
@@ -652,8 +652,8 @@
   "a": "shiba/walk1-front.png",
   "m": "shiba/walk1-front-m.png",
   "r": [
-   1636,
-   302,
+   0,
+   599,
    276,
    286
   ]
@@ -668,7 +668,7 @@
   "a": "shiba/walk2-front.png",
   "m": "shiba/walk2-front-m.png",
   "r": [
-   808,
+   1130,
    302,
    281,
    289
@@ -701,7 +701,7 @@
   "a": "shiba/lie-front.png",
   "m": "shiba/lie-front-m.png",
   "r": [
-   312,
+   834,
    887,
    294,
    227
@@ -717,7 +717,7 @@
   "a": "shiba/sleep-front.png",
   "m": "shiba/sleep-front-m.png",
   "r": [
-   916,
+   1438,
    887,
    279,
    225
@@ -733,7 +733,7 @@
   "a": "shiba/stand-back.png",
   "m": "shiba/stand-back-m.png",
   "r": [
-   1346,
+   1624,
    599,
    227,
    270
@@ -749,7 +749,7 @@
   "a": "shiba/walk1-back.png",
   "m": "shiba/walk1-back-m.png",
   "r": [
-   599,
+   877,
    599,
    225,
    279
@@ -766,8 +766,8 @@
   "a": "shiba/walk2-back.png",
   "m": "shiba/walk2-back-m.png",
   "r": [
-   1575,
-   599,
+   0,
+   887,
    240,
    270
   ],
@@ -833,7 +833,7 @@
   "a": "hamster/stand-front.png",
   "m": "hamster/stand-front-m.png",
   "r": [
-   1621,
+   1803,
    182,
    189,
    145
@@ -849,7 +849,7 @@
   "a": "hamster/walk1-front.png",
   "m": "hamster/walk1-front-m.png",
   "r": [
-   706,
+   888,
    182,
    184,
    151
@@ -865,7 +865,7 @@
   "a": "hamster/walk2-front.png",
   "m": "hamster/walk2-front-m.png",
   "r": [
-   517,
+   699,
    182,
    187,
    153
@@ -898,8 +898,8 @@
   "a": "hamster/lie-front.png",
   "m": "hamster/lie-front-m.png",
   "r": [
-   373,
-   341,
+   745,
+   344,
    189,
    128
   ]
@@ -914,7 +914,7 @@
   "a": "hamster/sleep-front.png",
   "m": "hamster/sleep-front-m.png",
   "r": [
-   1456,
+   1638,
    182,
    163,
    147
@@ -930,7 +930,7 @@
   "a": "hamster/stand-back.png",
   "m": "hamster/stand-back-m.png",
   "r": [
-   1417,
+   1598,
    0,
    156,
    166
@@ -963,7 +963,7 @@
   "a": "hamster/walk2-back.png",
   "m": "hamster/walk2-back-m.png",
   "r": [
-   1575,
+   1756,
    0,
    173,
    165
@@ -1046,7 +1046,7 @@
   "a": "cockatiel/walk1-front.png",
   "m": "cockatiel/walk1-front-m.png",
   "r": [
-   1033,
+   1264,
    461,
    202,
    190
@@ -1095,7 +1095,7 @@
   "a": "cockatiel/lie-front.png",
   "m": "cockatiel/lie-front-m.png",
   "r": [
-   623,
+   854,
    461,
    213,
    192
@@ -1111,7 +1111,7 @@
   "a": "cockatiel/sleep-front.png",
   "m": "cockatiel/sleep-front-m.png",
   "r": [
-   1237,
+   1468,
    461,
    190,
    181
@@ -1227,7 +1227,7 @@
   "a": "munchkin-cream/stand-front.png",
   "m": "munchkin-cream/stand-front-m.png",
   "r": [
-   788,
+   1131,
    530,
    264,
    246
@@ -1292,7 +1292,7 @@
   "a": "munchkin-cream/lie-front.png",
   "m": "munchkin-cream/lie-front-m.png",
   "r": [
-   281,
+   877,
    787,
    296,
    193
@@ -1308,7 +1308,7 @@
   "a": "munchkin-cream/sleep-front.png",
   "m": "munchkin-cream/sleep-front-m.png",
   "r": [
-   1148,
+   1744,
    787,
    256,
    186
@@ -1391,8 +1391,8 @@
   "a": "munchkin-cream/eat-back.png",
   "m": "munchkin-cream/eat-back-m.png",
   "r": [
-   1578,
-   530,
+   0,
+   787,
    315,
    227
   ],
@@ -1424,7 +1424,7 @@
   "a": "munchkin-graywhite/stand-front.png",
   "m": "munchkin-graywhite/stand-front-m.png",
   "r": [
-   1104,
+   1431,
    527,
    260,
    242
@@ -1456,7 +1456,7 @@
   "a": "munchkin-graywhite/walk2-front.png",
   "m": "munchkin-graywhite/walk2-front-m.png",
   "r": [
-   815,
+   1142,
    527,
    287,
    249
@@ -1489,7 +1489,7 @@
   "a": "munchkin-graywhite/lie-front.png",
   "m": "munchkin-graywhite/lie-front-m.png",
   "r": [
-   855,
+   1457,
    782,
    289,
    189
@@ -1505,7 +1505,7 @@
   "a": "munchkin-graywhite/sleep-front.png",
   "m": "munchkin-graywhite/sleep-front-m.png",
   "r": [
-   1146,
+   1748,
    782,
    258,
    185
@@ -1521,7 +1521,7 @@
   "a": "munchkin-graywhite/stand-back.png",
   "m": "munchkin-graywhite/stand-back-m.png",
   "r": [
-   551,
+   878,
    527,
    262,
    249
@@ -1588,8 +1588,8 @@
   "a": "munchkin-graywhite/eat-back.png",
   "m": "munchkin-graywhite/eat-back-m.png",
   "r": [
-   1622,
-   527,
+   0,
+   782,
    321,
    229
   ],
@@ -1621,7 +1621,7 @@
   "a": "munchkin-calico/stand-front.png",
   "m": "munchkin-calico/stand-front-m.png",
   "r": [
-   1347,
+   1673,
    534,
    251,
    234
@@ -1653,7 +1653,7 @@
   "a": "munchkin-calico/walk2-front.png",
   "m": "munchkin-calico/walk2-front-m.png",
   "r": [
-   810,
+   1136,
    534,
    274,
    239
@@ -1686,7 +1686,7 @@
   "a": "munchkin-calico/lie-front.png",
   "m": "munchkin-calico/lie-front-m.png",
   "r": [
-   268,
+   881,
    782,
    280,
    194
@@ -1702,7 +1702,7 @@
   "a": "munchkin-calico/sleep-front.png",
   "m": "munchkin-calico/sleep-front-m.png",
   "r": [
-   1114,
+   1727,
    782,
    248,
    182
@@ -1785,8 +1785,8 @@
   "a": "munchkin-calico/eat-back.png",
   "m": "munchkin-calico/eat-back-m.png",
   "r": [
-   1600,
-   534,
+   0,
+   782,
    333,
    232
   ],
@@ -1818,8 +1818,8 @@
   "a": "bordercollie/stand-front.png",
   "m": "bordercollie/stand-front-m.png",
   "r": [
-   992,
-   679,
+   1280,
+   681,
    322,
    290
   ]
@@ -1834,8 +1834,8 @@
   "a": "bordercollie/walk1-front.png",
   "m": "bordercollie/walk1-front-m.png",
   "r": [
-   355,
-   679,
+   643,
+   681,
    344,
    294
   ]
@@ -1850,8 +1850,8 @@
   "a": "bordercollie/walk2-front.png",
   "m": "bordercollie/walk2-front-m.png",
   "r": [
-   0,
-   679,
+   288,
+   681,
    353,
    296
   ]
@@ -1883,8 +1883,8 @@
   "a": "bordercollie/lie-front.png",
   "m": "bordercollie/lie-front-m.png",
   "r": [
-   1000,
-   977,
+   1380,
+   980,
    355,
    265
   ]
@@ -1899,8 +1899,8 @@
   "a": "bordercollie/sleep-front.png",
   "m": "bordercollie/sleep-front-m.png",
   "r": [
-   367,
-   1267,
+   1077,
+   1271,
    337,
    236
   ]
@@ -1915,7 +1915,7 @@
   "a": "bordercollie/stand-back.png",
   "m": "bordercollie/stand-back-m.png",
   "r": [
-   973,
+   1391,
    347,
    259,
    297
@@ -1931,7 +1931,7 @@
   "a": "bordercollie/walk1-back.png",
   "m": "bordercollie/walk1-back-m.png",
   "r": [
-   1234,
+   1652,
    347,
    281,
    297
@@ -1948,8 +1948,8 @@
   "a": "bordercollie/walk2-back.png",
   "m": "bordercollie/walk2-back-m.png",
   "r": [
-   701,
-   679,
+   989,
+   681,
    289,
    293
   ],
@@ -2015,7 +2015,7 @@
   "a": "djungarian/stand-front.png",
   "m": "djungarian/stand-front-m.png",
   "r": [
-   894,
+   1027,
    158,
    149,
    122
@@ -2031,7 +2031,7 @@
   "a": "djungarian/walk1-front.png",
   "m": "djungarian/walk1-front-m.png",
   "r": [
-   304,
+   437,
    158,
    163,
    127
@@ -2047,7 +2047,7 @@
   "a": "djungarian/walk2-front.png",
   "m": "djungarian/walk2-front-m.png",
   "r": [
-   137,
+   270,
    158,
    165,
    129
@@ -2080,8 +2080,8 @@
   "a": "djungarian/lie-front.png",
   "m": "djungarian/lie-front-m.png",
   "r": [
-   1811,
-   158,
+   0,
+   294,
    161,
    109
   ]
@@ -2096,7 +2096,7 @@
   "a": "djungarian/sleep-front.png",
   "m": "djungarian/sleep-front-m.png",
   "r": [
-   1519,
+   1652,
    158,
    129,
    115
@@ -2112,7 +2112,7 @@
   "a": "djungarian/stand-back.png",
   "m": "djungarian/stand-back-m.png",
   "r": [
-   607,
+   740,
    158,
    126,
    126
@@ -2128,8 +2128,8 @@
   "a": "djungarian/walk1-back.png",
   "m": "djungarian/walk1-back-m.png",
   "r": [
-   1854,
    0,
+   158,
    131,
    134
   ],
@@ -2145,7 +2145,7 @@
   "a": "djungarian/walk2-back.png",
   "m": "djungarian/walk2-back-m.png",
   "r": [
-   469,
+   602,
    158,
    136,
    127
@@ -2179,7 +2179,7 @@
   "a": "djungarian/eat-back.png",
   "m": "djungarian/eat-back-m.png",
   "r": [
-   1712,
+   1872,
    0,
    140,
    134
@@ -2228,7 +2228,7 @@
   "a": "budgie/walk1-front.png",
   "m": "budgie/walk1-front-m.png",
   "r": [
-   1506,
+   1737,
    418,
    210,
    167
@@ -2277,7 +2277,7 @@
   "a": "budgie/lie-front.png",
   "m": "budgie/lie-front-m.png",
   "r": [
-   1071,
+   1302,
    418,
    220,
    174
@@ -2293,7 +2293,7 @@
   "a": "budgie/sleep-front.png",
   "m": "budgie/sleep-front-m.png",
   "r": [
-   1293,
+   1524,
    418,
    211,
    168
@@ -2409,7 +2409,7 @@
   "a": "abyssinian/stand-open.png",
   "m": "abyssinian/stand-open-m.png",
   "r": [
-   822,
+   1218,
    903,
    249,
    277
@@ -2425,7 +2425,7 @@
   "a": "abyssinian/walk1-open.png",
   "m": "abyssinian/walk1-open-m.png",
   "r": [
-   288,
+   684,
    903,
    264,
    278
@@ -2442,7 +2442,7 @@
   "a": "abyssinian/walk2-open.png",
   "m": "abyssinian/walk2-open-m.png",
   "r": [
-   554,
+   950,
    903,
    266,
    278
@@ -2475,7 +2475,7 @@
   "a": "abyssinian/lie-open.png",
   "m": "abyssinian/lie-open-m.png",
   "r": [
-   315,
+   581,
    1189,
    285,
    228
@@ -2558,7 +2558,7 @@
   "a": "abyssinian/play.png",
   "m": "abyssinian/play-m.png",
   "r": [
-   0,
+   266,
    1189,
    313,
    249
@@ -2771,7 +2771,7 @@
   "a": "cat/lie-open.png",
   "m": "cat/lie-open-m.png",
   "r": [
-   1157,
+   1695,
    903,
    320,
    219
@@ -2837,7 +2837,7 @@
   "a": "cat/groom.png",
   "m": "cat/groom-m.png",
   "r": [
-   852,
+   1244,
    608,
    246,
    283
@@ -2854,7 +2854,7 @@
   "a": "cat/play.png",
   "m": "cat/play-m.png",
   "r": [
-   246,
+   503,
    903,
    312,
    251
@@ -2904,7 +2904,7 @@
   "a": "munchkin-cream/stand-open.png",
   "m": "munchkin-cream/stand-open-m.png",
   "r": [
-   1054,
+   1397,
    530,
    264,
    246
@@ -2970,7 +2970,7 @@
   "a": "munchkin-cream/lie-open.png",
   "m": "munchkin-cream/lie-open-m.png",
   "r": [
-   850,
+   1446,
    787,
    296,
    191
@@ -2986,7 +2986,7 @@
   "a": "munchkin-cream/meow.png",
   "m": "munchkin-cream/meow-m.png",
   "r": [
-   579,
+   1175,
    787,
    269,
    193
@@ -3053,7 +3053,7 @@
   "a": "munchkin-cream/play.png",
   "m": "munchkin-cream/play-m.png",
   "r": [
-   0,
+   596,
    787,
    279,
    201
@@ -3086,7 +3086,7 @@
   "a": "munchkin-cream/wake.png",
   "m": "munchkin-cream/wake-m.png",
   "r": [
-   1320,
+   1663,
    530,
    256,
    239
@@ -3169,7 +3169,7 @@
   "a": "munchkin-graywhite/lie-open.png",
   "m": "munchkin-graywhite/lie-open-m.png",
   "r": [
-   551,
+   1153,
    782,
    302,
    192
@@ -3185,7 +3185,7 @@
   "a": "munchkin-graywhite/meow.png",
   "m": "munchkin-graywhite/meow-m.png",
   "r": [
-   273,
+   875,
    782,
    276,
    200
@@ -3252,7 +3252,7 @@
   "a": "munchkin-graywhite/play.png",
   "m": "munchkin-graywhite/play-m.png",
   "r": [
-   0,
+   602,
    782,
    271,
    209
@@ -3285,7 +3285,7 @@
   "a": "munchkin-graywhite/wake.png",
   "m": "munchkin-graywhite/wake-m.png",
   "r": [
-   1366,
+   1693,
    527,
    254,
    236
@@ -3302,7 +3302,7 @@
   "a": "munchkin-calico/stand-open.png",
   "m": "munchkin-calico/stand-open-m.png",
   "r": [
-   549,
+   875,
    534,
    259,
    240
@@ -3368,7 +3368,7 @@
   "a": "munchkin-calico/lie-open.png",
   "m": "munchkin-calico/lie-open-m.png",
   "r": [
-   550,
+   1163,
    782,
    292,
    194
@@ -3384,7 +3384,7 @@
   "a": "munchkin-calico/meow.png",
   "m": "munchkin-calico/meow-m.png",
   "r": [
-   844,
+   1457,
    782,
    268,
    193
@@ -3451,7 +3451,7 @@
   "a": "munchkin-calico/play.png",
   "m": "munchkin-calico/play-m.png",
   "r": [
-   0,
+   613,
    782,
    266,
    213
@@ -3484,7 +3484,7 @@
   "a": "munchkin-calico/wake.png",
   "m": "munchkin-calico/wake-m.png",
   "r": [
-   1086,
+   1412,
    534,
    259,
    235
@@ -3501,7 +3501,7 @@
   "a": "shiba/stand-open.png",
   "m": "shiba/stand-open-m.png",
   "r": [
-   544,
+   866,
    302,
    262,
    289
@@ -3517,7 +3517,7 @@
   "a": "shiba/walk1-open.png",
   "m": "shiba/walk1-open-m.png",
   "r": [
-   0,
+   278,
    599,
    285,
    286
@@ -3567,7 +3567,7 @@
   "a": "shiba/lie-open.png",
   "m": "shiba/lie-open-m.png",
   "r": [
-   608,
+   1130,
    887,
    306,
    227
@@ -3583,7 +3583,7 @@
   "a": "shiba/meow.png",
   "m": "shiba/meow-m.png",
   "r": [
-   1197,
+   1719,
    887,
    273,
    218
@@ -3616,7 +3616,7 @@
   "a": "shiba/yawn.png",
   "m": "shiba/yawn-m.png",
   "r": [
-   1091,
+   1413,
    302,
    293,
    289
@@ -3633,7 +3633,7 @@
   "a": "shiba/groom.png",
   "m": "shiba/groom-m.png",
   "r": [
-   1066,
+   1344,
    599,
    278,
    276
@@ -3650,7 +3650,7 @@
   "a": "shiba/play.png",
   "m": "shiba/play-m.png",
   "r": [
-   0,
+   242,
    887,
    310,
    242
@@ -3700,8 +3700,8 @@
   "a": "bordercollie/stand-open.png",
   "m": "bordercollie/stand-open-m.png",
   "r": [
-   0,
-   977,
+   380,
+   980,
    323,
    288
   ]
@@ -3716,8 +3716,8 @@
   "a": "bordercollie/walk1-open.png",
   "m": "bordercollie/walk1-open-m.png",
   "r": [
-   1316,
-   679,
+   1604,
+   681,
    343,
    289
   ],
@@ -3733,8 +3733,8 @@
   "a": "bordercollie/walk2-open.png",
   "m": "bordercollie/walk2-open-m.png",
   "r": [
-   325,
-   977,
+   705,
+   980,
    355,
    286
   ],
@@ -3766,8 +3766,8 @@
   "a": "bordercollie/lie-open.png",
   "m": "bordercollie/lie-open-m.png",
   "r": [
-   1357,
-   977,
+   0,
+   1271,
    355,
    264
   ]
@@ -3782,8 +3782,8 @@
   "a": "bordercollie/meow.png",
   "m": "bordercollie/meow-m.png",
   "r": [
-   682,
-   977,
+   1062,
+   980,
    316,
    274
   ],
@@ -3799,7 +3799,7 @@
   "a": "bordercollie/stretch.png",
   "m": "bordercollie/stretch-m.png",
   "r": [
-   0,
+   418,
    347,
    342,
    330
@@ -3815,7 +3815,7 @@
   "a": "bordercollie/yawn.png",
   "m": "bordercollie/yawn-m.png",
   "r": [
-   344,
+   762,
    347,
    317,
    322
@@ -3832,7 +3832,7 @@
   "a": "bordercollie/groom.png",
   "m": "bordercollie/groom-m.png",
   "r": [
-   663,
+   1081,
    347,
    308,
    304
@@ -3849,8 +3849,8 @@
   "a": "bordercollie/play.png",
   "m": "bordercollie/play-m.png",
   "r": [
-   0,
-   1267,
+   357,
+   1271,
    365,
    258
   ]
@@ -3899,8 +3899,8 @@
   "a": "hamster/stand-open.png",
   "m": "hamster/stand-open-m.png",
   "r": [
-   1812,
-   182,
+   0,
+   344,
    186,
    145
   ]
@@ -3915,7 +3915,7 @@
   "a": "hamster/walk1-open.png",
   "m": "hamster/walk1-open-m.png",
   "r": [
-   892,
+   1074,
    182,
    188,
    151
@@ -3932,7 +3932,7 @@
   "a": "hamster/walk2-open.png",
   "m": "hamster/walk2-open-m.png",
   "r": [
-   144,
+   326,
    182,
    185,
    156
@@ -3965,8 +3965,8 @@
   "a": "hamster/lie-open.png",
   "m": "hamster/lie-open-m.png",
   "r": [
-   183,
-   341,
+   555,
+   344,
    188,
    129
   ]
@@ -3981,7 +3981,7 @@
   "a": "hamster/meow.png",
   "m": "hamster/meow-m.png",
   "r": [
-   1289,
+   1471,
    182,
    165,
    148
@@ -3998,8 +3998,8 @@
   "a": "hamster/stretch.png",
   "m": "hamster/stretch-m.png",
   "r": [
-   1750,
    0,
+   182,
    180,
    160
   ]
@@ -4014,8 +4014,8 @@
   "a": "hamster/yawn.png",
   "m": "hamster/yawn-m.png",
   "r": [
-   0,
-   341,
+   188,
+   344,
    181,
    140
   ],
@@ -4031,7 +4031,7 @@
   "a": "hamster/groom.png",
   "m": "hamster/groom-m.png",
   "r": [
-   0,
+   182,
    182,
    142,
    157
@@ -4048,7 +4048,7 @@
   "a": "hamster/play.png",
   "m": "hamster/play-m.png",
   "r": [
-   331,
+   513,
    182,
    184,
    155
@@ -4081,7 +4081,7 @@
   "a": "hamster/wake.png",
   "m": "hamster/wake-m.png",
   "r": [
-   1265,
+   1446,
    0,
    150,
    171
@@ -4098,7 +4098,7 @@
   "a": "djungarian/stand-open.png",
   "m": "djungarian/stand-open-m.png",
   "r": [
-   1371,
+   1504,
    158,
    146,
    118
@@ -4114,7 +4114,7 @@
   "a": "djungarian/walk1-open.png",
   "m": "djungarian/walk1-open-m.png",
   "r": [
-   1045,
+   1178,
    158,
    153,
    122
@@ -4131,7 +4131,7 @@
   "a": "djungarian/walk2-open.png",
   "m": "djungarian/walk2-open-m.png",
   "r": [
-   735,
+   868,
    158,
    157,
    123
@@ -4164,7 +4164,7 @@
   "a": "djungarian/lie-open.png",
   "m": "djungarian/lie-open-m.png",
   "r": [
-   1650,
+   1783,
    158,
    159,
    111
@@ -4379,7 +4379,7 @@
   "a": "cockatiel/meow.png",
   "m": "cockatiel/meow-m.png",
   "r": [
-   838,
+   1069,
    461,
    193,
    190
@@ -4562,7 +4562,7 @@
   "a": "budgie/lie-open.png",
   "m": "budgie/lie-open-m.png",
   "r": [
-   845,
+   1076,
    418,
    224,
    176
@@ -4700,8 +4700,8 @@
   "a": "cat/wb3.png",
   "m": "cat/wb3-m.png",
   "r": [
-   1618,
-   608,
+   0,
+   903,
    255,
    265
   ],
@@ -4887,7 +4887,7 @@
   "a": "shiba/wb3.png",
   "m": "shiba/wb3-m.png",
   "r": [
-   826,
+   1104,
    599,
    238,
    279
@@ -4904,7 +4904,7 @@
   "a": "shiba/wf3.png",
   "m": "shiba/wf3-m.png",
   "r": [
-   287,
+   565,
    599,
    310,
    286
@@ -4921,8 +4921,8 @@
   "a": "bordercollie/wb3.png",
   "m": "bordercollie/wb3-m.png",
   "r": [
-   1517,
-   347,
+   0,
+   681,
    286,
    297
   ],
@@ -4938,8 +4938,8 @@
   "a": "bordercollie/wf3.png",
   "m": "bordercollie/wf3-m.png",
   "r": [
-   1661,
-   679,
+   0,
+   980,
    378,
    289
   ],
@@ -4972,7 +4972,7 @@
   "a": "hamster/wf3.png",
   "m": "hamster/wf3-m.png",
   "r": [
-   1082,
+   1264,
    182,
    205,
    151
@@ -4989,7 +4989,7 @@
   "a": "djungarian/wb3.png",
   "m": "djungarian/wb3-m.png",
   "r": [
-   0,
+   133,
    158,
    135,
    134
@@ -5006,7 +5006,7 @@
   "a": "djungarian/wf3.png",
   "m": "djungarian/wf3-m.png",
   "r": [
-   1200,
+   1333,
    158,
    169,
    122
@@ -5091,7 +5091,7 @@
   "a": "blackcat/stand-front.png",
   "m": "blackcat/stand-front-m.png",
   "r": [
-   819,
+   1174,
    308,
    268,
    286
@@ -5107,8 +5107,8 @@
   "a": "blackcat/walk1-front.png",
   "m": "blackcat/walk1-front-m.png",
   "r": [
-   1640,
-   308,
+   0,
+   606,
    284,
    283
   ]
@@ -5123,7 +5123,7 @@
   "a": "blackcat/walk2-front.png",
   "m": "blackcat/walk2-front-m.png",
   "r": [
-   1089,
+   1444,
    308,
    293,
    285
@@ -5156,7 +5156,7 @@
   "a": "blackcat/lie-front.png",
   "m": "blackcat/lie-front-m.png",
   "r": [
-   535,
+   1095,
    891,
    300,
    218
@@ -5172,7 +5172,7 @@
   "a": "blackcat/sleep-front.png",
   "m": "blackcat/sleep-front-m.png",
   "r": [
-   1141,
+   1701,
    891,
    281,
    206
@@ -5188,7 +5188,7 @@
   "a": "blackcat/stand-back.png",
   "m": "blackcat/stand-back-m.png",
   "r": [
-   879,
+   1165,
    606,
    266,
    279
@@ -5204,7 +5204,7 @@
   "a": "blackcat/walk1-back.png",
   "m": "blackcat/walk1-back-m.png",
   "r": [
-   1421,
+   1707,
    606,
    268,
    273
@@ -5221,7 +5221,7 @@
   "a": "blackcat/walk2-back.png",
   "m": "blackcat/walk2-back-m.png",
   "r": [
-   1147,
+   1433,
    606,
    272,
    274
@@ -5255,7 +5255,7 @@
   "a": "blackcat/eat-back.png",
   "m": "blackcat/eat-back-m.png",
   "r": [
-   244,
+   804,
    891,
    289,
    237
@@ -5501,7 +5501,7 @@
   "a": "blackcat/stand-open.png",
   "m": "blackcat/stand-open-m.png",
   "r": [
-   544,
+   899,
    308,
    273,
    289
@@ -5517,7 +5517,7 @@
   "a": "blackcat/walk1-open.png",
   "m": "blackcat/walk1-open-m.png",
   "r": [
-   298,
+   584,
    606,
    289,
    282
@@ -5550,7 +5550,7 @@
   "a": "blackcat/lie-open.png",
   "m": "blackcat/lie-open-m.png",
   "r": [
-   837,
+   1397,
    891,
    302,
    218
@@ -5599,7 +5599,7 @@
   "a": "blackcat/yawn.png",
   "m": "blackcat/yawn-m.png",
   "r": [
-   1384,
+   1739,
    308,
    254,
    285
@@ -5616,7 +5616,7 @@
   "a": "blackcat/groom.png",
   "m": "blackcat/groom-m.png",
   "r": [
-   0,
+   267,
    891,
    242,
    269
@@ -5683,7 +5683,7 @@
   "a": "blackcat/walk2-open.png",
   "m": "blackcat/walk2-open-m.png",
   "r": [
-   0,
+   286,
    606,
    296,
    283
@@ -5700,7 +5700,7 @@
   "a": "ragdoll/stand-front.png",
   "m": "ragdoll/stand-front-m.png",
   "r": [
-   0,
+   338,
    661,
    319,
    321
@@ -5716,7 +5716,7 @@
   "a": "ragdoll/walk1-front.png",
   "m": "ragdoll/walk1-front-m.png",
   "r": [
-   0,
+   298,
    336,
    334,
    323
@@ -5732,7 +5732,7 @@
   "a": "ragdoll/walk2-front.png",
   "m": "ragdoll/walk2-front-m.png",
   "r": [
-   336,
+   634,
    336,
    336,
    323
@@ -5748,7 +5748,7 @@
   "a": "ragdoll/sit-front.png",
   "m": "ragdoll/sit-front-m.png",
   "r": [
-   631,
+   1057,
    0,
    302,
    324
@@ -5765,8 +5765,8 @@
   "a": "ragdoll/lie-front.png",
   "m": "ragdoll/lie-front-m.png",
   "r": [
-   1292,
-   984,
+   0,
+   1293,
    358,
    251
   ]
@@ -5781,8 +5781,8 @@
   "a": "ragdoll/sleep-front.png",
   "m": "ragdoll/sleep-front-m.png",
   "r": [
-   349,
-   1284,
+   1061,
+   1293,
    323,
    246
   ]
@@ -5797,8 +5797,8 @@
   "a": "ragdoll/stand-back.png",
   "m": "ragdoll/stand-back-m.png",
   "r": [
-   989,
-   984,
+   1289,
+   985,
    301,
    278
   ]
@@ -5813,8 +5813,8 @@
   "a": "ragdoll/walk1-back.png",
   "m": "ragdoll/walk1-back-m.png",
   "r": [
-   329,
-   984,
+   629,
+   985,
    314,
    289
   ],
@@ -5830,8 +5830,8 @@
   "a": "ragdoll/walk2-back.png",
   "m": "ragdoll/walk2-back-m.png",
   "r": [
-   0,
-   984,
+   300,
+   985,
    327,
    298
   ],
@@ -5847,7 +5847,7 @@
   "a": "ragdoll/pet-back.png",
   "m": "ragdoll/pet-back-m.png",
   "r": [
-   352,
+   778,
    0,
    277,
    324
@@ -5864,8 +5864,8 @@
   "a": "ragdoll/eat-back.png",
   "m": "ragdoll/eat-back-m.png",
   "r": [
-   0,
-   1284,
+   712,
+   1293,
    347,
    250
   ],
@@ -5881,7 +5881,7 @@
   "a": "ragdoll/hug-back.png",
   "m": "ragdoll/hug-back-m.png",
   "r": [
-   674,
+   972,
    336,
    315,
    322
@@ -5962,8 +5962,8 @@
   "a": "british/lie-front.png",
   "m": "british/lie-front-m.png",
   "r": [
-   1097,
-   913,
+   0,
+   1194,
    315,
    233
   ]
@@ -5978,7 +5978,7 @@
   "a": "british/sleep-front.png",
   "m": "british/sleep-front-m.png",
   "r": [
-   805,
+   1653,
    913,
    290,
    237
@@ -5994,7 +5994,7 @@
   "a": "british/stand-back.png",
   "m": "british/stand-back-m.png",
   "r": [
-   549,
+   1093,
    913,
    254,
    262
@@ -6010,8 +6010,8 @@
   "a": "british/walk1-back.png",
   "m": "british/walk1-back-m.png",
   "r": [
-   1763,
-   614,
+   288,
+   913,
    254,
    269
   ],
@@ -6027,7 +6027,7 @@
   "a": "british/walk2-back.png",
   "m": "british/walk2-back-m.png",
   "r": [
-   281,
+   825,
    913,
    266,
    266
@@ -6061,7 +6061,7 @@
   "a": "british/eat-back.png",
   "m": "british/eat-back-m.png",
   "r": [
-   914,
+   1302,
    614,
    274,
    291
@@ -6094,7 +6094,7 @@
   "a": "ragdoll/stand-open.png",
   "m": "ragdoll/stand-open-m.png",
   "r": [
-   657,
+   995,
    661,
    308,
    317
@@ -6110,7 +6110,7 @@
   "a": "ragdoll/walk1-open.png",
   "m": "ragdoll/walk1-open-m.png",
   "r": [
-   991,
+   1289,
    336,
    320,
    322
@@ -6127,7 +6127,7 @@
   "a": "ragdoll/walk2-open.png",
   "m": "ragdoll/walk2-open-m.png",
   "r": [
-   1313,
+   1611,
    336,
    321,
    322
@@ -6144,7 +6144,7 @@
   "a": "ragdoll/sit-open.png",
   "m": "ragdoll/sit-open-m.png",
   "r": [
-   935,
+   1361,
    0,
    294,
    324
@@ -6160,8 +6160,8 @@
   "a": "ragdoll/lie-open.png",
   "m": "ragdoll/lie-open-m.png",
   "r": [
-   1652,
-   984,
+   360,
+   1293,
    350,
    251
   ]
@@ -6176,7 +6176,7 @@
   "a": "ragdoll/meow.png",
   "m": "ragdoll/meow-m.png",
   "r": [
-   967,
+   1305,
    661,
    288,
    314
@@ -6193,7 +6193,7 @@
   "a": "ragdoll/stretch.png",
   "m": "ragdoll/stretch-m.png",
   "r": [
-   321,
+   659,
    661,
    334,
    318
@@ -6209,7 +6209,7 @@
   "a": "ragdoll/yawn.png",
   "m": "ragdoll/yawn-m.png",
   "r": [
-   1257,
+   1595,
    661,
    316,
    308
@@ -6226,8 +6226,8 @@
   "a": "ragdoll/groom.png",
   "m": "ragdoll/groom-m.png",
   "r": [
-   1575,
-   661,
+   0,
+   985,
    298,
    306
   ],
@@ -6259,7 +6259,7 @@
   "a": "ragdoll/tilt.png",
   "m": "ragdoll/tilt-m.png",
   "r": [
-   1231,
+   1657,
    0,
    278,
    324
@@ -6276,8 +6276,8 @@
   "a": "ragdoll/wake.png",
   "m": "ragdoll/wake-m.png",
   "r": [
-   1511,
    0,
+   336,
    296,
    323
   ],
@@ -6309,7 +6309,7 @@
   "a": "british/walk1-open.png",
   "m": "british/walk1-open-m.png",
   "r": [
-   291,
+   679,
    614,
    299,
    294
@@ -6359,8 +6359,8 @@
   "a": "british/lie-open.png",
   "m": "british/lie-open-m.png",
   "r": [
-   1414,
-   913,
+   317,
+   1194,
    318,
    231
   ]
@@ -6425,8 +6425,8 @@
   "a": "british/groom.png",
   "m": "british/groom-m.png",
   "r": [
-   1475,
-   614,
+   0,
+   913,
    286,
    279
   ],
@@ -6475,7 +6475,7 @@
   "a": "british/wake.png",
   "m": "british/wake-m.png",
   "r": [
-   1190,
+   1578,
    614,
    283,
    283
@@ -6492,7 +6492,7 @@
   "a": "corgi/stand-front.png",
   "m": "corgi/stand-front-m.png",
   "r": [
-   1464,
+   1711,
    287,
    258,
    252
@@ -6508,7 +6508,7 @@
   "a": "corgi/walk1-front.png",
   "m": "corgi/walk1-front-m.png",
   "r": [
-   973,
+   1220,
    287,
    260,
    254
@@ -6524,7 +6524,7 @@
   "a": "corgi/walk2-front.png",
   "m": "corgi/walk2-front-m.png",
   "r": [
-   0,
+   247,
    287,
    265,
    262
@@ -6557,8 +6557,8 @@
   "a": "corgi/lie-front.png",
   "m": "corgi/lie-front-m.png",
   "r": [
-   1533,
-   551,
+   0,
+   804,
    287,
    229
   ]
@@ -6573,7 +6573,7 @@
   "a": "corgi/sleep-front.png",
   "m": "corgi/sleep-front-m.png",
   "r": [
-   535,
+   1076,
    804,
    272,
    196
@@ -6589,7 +6589,7 @@
   "a": "corgi/stand-back.png",
   "m": "corgi/stand-back-m.png",
   "r": [
-   757,
+   1004,
    287,
    214,
    254
@@ -6605,7 +6605,7 @@
   "a": "corgi/walk1-back.png",
   "m": "corgi/walk1-back-m.png",
   "r": [
-   0,
+   240,
    551,
    229,
    251
@@ -6622,7 +6622,7 @@
   "a": "corgi/walk2-back.png",
   "m": "corgi/walk2-back-m.png",
   "r": [
-   1235,
+   1482,
    287,
    227,
    253
@@ -6656,7 +6656,7 @@
   "a": "corgi/eat-back.png",
   "m": "corgi/eat-back-m.png",
   "r": [
-   0,
+   541,
    804,
    250,
    225
@@ -6689,8 +6689,8 @@
   "a": "golden/stand-front.png",
   "m": "golden/stand-front-m.png",
   "r": [
-   1110,
-   1078,
+   1495,
+   1080,
    339,
    309
   ]
@@ -6705,8 +6705,8 @@
   "a": "golden/walk1-front.png",
   "m": "golden/walk1-front-m.png",
   "r": [
-   358,
-   1078,
+   743,
+   1080,
    374,
    313
   ]
@@ -6721,8 +6721,8 @@
   "a": "golden/walk2-front.png",
   "m": "golden/walk2-front-m.png",
   "r": [
-   734,
-   1078,
+   1119,
+   1080,
    374,
    312
   ]
@@ -6754,8 +6754,8 @@
   "a": "golden/lie-front.png",
   "m": "golden/lie-front-m.png",
   "r": [
-   394,
-   1397,
+   766,
+   1402,
    390,
    287
   ]
@@ -6770,8 +6770,8 @@
   "a": "golden/sleep-front.png",
   "m": "golden/sleep-front-m.png",
   "r": [
-   1194,
-   1397,
+   0,
+   1701,
    363,
    238
   ]
@@ -6786,7 +6786,7 @@
   "a": "golden/stand-back.png",
   "m": "golden/stand-back-m.png",
   "r": [
-   652,
+   1288,
    734,
    281,
    336
@@ -6802,7 +6802,7 @@
   "a": "golden/walk1-back.png",
   "m": "golden/walk1-back-m.png",
   "r": [
-   1028,
+   1473,
    368,
    303,
    344
@@ -6819,8 +6819,8 @@
   "a": "golden/walk2-back.png",
   "m": "golden/walk2-back-m.png",
   "r": [
-   1658,
-   368,
+   325,
+   734,
    309,
    342
   ],
@@ -6853,7 +6853,7 @@
   "a": "golden/eat-back.png",
   "m": "golden/eat-back-m.png",
   "r": [
-   330,
+   775,
    368,
    301,
    353
@@ -6886,7 +6886,7 @@
   "a": "guineapig/stand-front.png",
   "m": "guineapig/stand-front-m.png",
   "r": [
-   402,
+   601,
    398,
    194,
    160
@@ -6902,7 +6902,7 @@
   "a": "guineapig/walk1-front.png",
   "m": "guineapig/walk1-front-m.png",
   "r": [
-   972,
+   1197,
    215,
    195,
    166
@@ -6918,8 +6918,8 @@
   "a": "guineapig/walk2-front.png",
   "m": "guineapig/walk2-front-m.png",
   "r": [
-   1787,
-   215,
+   0,
+   398,
    197,
    164
   ]
@@ -6951,7 +6951,7 @@
   "a": "guineapig/lie-front.png",
   "m": "guineapig/lie-front-m.png",
   "r": [
-   1019,
+   1218,
    398,
    205,
    144
@@ -6967,7 +6967,7 @@
   "a": "guineapig/sleep-front.png",
   "m": "guineapig/sleep-front-m.png",
   "r": [
-   598,
+   797,
    398,
    200,
    153
@@ -7083,8 +7083,8 @@
   "a": "lop/stand-front.png",
   "m": "lop/stand-front-m.png",
   "r": [
-   0,
-   487,
+   221,
+   488,
    249,
    195
   ]
@@ -7099,8 +7099,8 @@
   "a": "lop/walk1-front.png",
   "m": "lop/walk1-front-m.png",
   "r": [
-   1259,
-   487,
+   1480,
+   488,
    274,
    188
   ]
@@ -7115,7 +7115,7 @@
   "a": "lop/walk2-front.png",
   "m": "lop/walk2-front-m.png",
   "r": [
-   955,
+   1224,
    261,
    255,
    208
@@ -7149,7 +7149,7 @@
   "m": "lop/lie-front-m.png",
   "r": [
    0,
-   684,
+   687,
    267,
    186
   ]
@@ -7164,8 +7164,8 @@
   "a": "lop/sleep-front.png",
   "m": "lop/sleep-front-m.png",
   "r": [
-   1535,
-   487,
+   1756,
+   488,
    274,
    187
   ]
@@ -7180,7 +7180,7 @@
   "a": "lop/stand-back.png",
   "m": "lop/stand-back-m.png",
   "r": [
-   1452,
+   1721,
    261,
    194,
    202
@@ -7196,7 +7196,7 @@
   "a": "lop/walk1-back.png",
   "m": "lop/walk1-back-m.png",
   "r": [
-   233,
+   502,
    261,
    231,
    214
@@ -7213,8 +7213,8 @@
   "a": "lop/walk2-back.png",
   "m": "lop/walk2-back-m.png",
   "r": [
-   1648,
-   261,
+   0,
+   488,
    219,
    197
   ],
@@ -7296,7 +7296,7 @@
   "a": "javasparrow/walk1-front.png",
   "m": "javasparrow/walk1-front-m.png",
   "r": [
-   1222,
+   1431,
    180,
    182,
    167
@@ -7345,7 +7345,7 @@
   "a": "javasparrow/lie-front.png",
   "m": "javasparrow/lie-front-m.png",
   "r": [
-   843,
+   1052,
    180,
    198,
    167
@@ -7361,7 +7361,7 @@
   "a": "javasparrow/sleep-front.png",
   "m": "javasparrow/sleep-front-m.png",
   "r": [
-   541,
+   684,
    355,
    194,
    160
@@ -7393,8 +7393,8 @@
   "a": "javasparrow/walk1-back.png",
   "m": "javasparrow/walk1-back-m.png",
   "r": [
-   1771,
-   180,
+   0,
+   355,
    141,
    165
   ],
@@ -7444,7 +7444,7 @@
   "a": "javasparrow/eat-back.png",
   "m": "javasparrow/eat-back-m.png",
   "r": [
-   1406,
+   1615,
    180,
    168,
    166
@@ -7477,7 +7477,7 @@
   "a": "corgi/stand-open.png",
   "m": "corgi/stand-open-m.png",
   "r": [
-   998,
+   1238,
    551,
    255,
    249
@@ -7493,7 +7493,7 @@
   "a": "corgi/walk1-open.png",
   "m": "corgi/walk1-open-m.png",
   "r": [
-   466,
+   706,
    551,
    258,
    250
@@ -7510,7 +7510,7 @@
   "a": "corgi/walk2-open.png",
   "m": "corgi/walk2-open-m.png",
   "r": [
-   267,
+   514,
    287,
    265,
    259
@@ -7543,7 +7543,7 @@
   "a": "corgi/lie-open.png",
   "m": "corgi/lie-open-m.png",
   "r": [
-   252,
+   793,
    804,
    281,
    223
@@ -7576,7 +7576,7 @@
   "a": "corgi/stretch.png",
   "m": "corgi/stretch-m.png",
   "r": [
-   1255,
+   1495,
    551,
    276,
    249
@@ -7592,7 +7592,7 @@
   "a": "corgi/yawn.png",
   "m": "corgi/yawn-m.png",
   "r": [
-   534,
+   781,
    287,
    221,
    256
@@ -7609,8 +7609,8 @@
   "a": "corgi/groom.png",
   "m": "corgi/groom-m.png",
   "r": [
-   1552,
    0,
+   287,
    245,
    262
   ],
@@ -7626,8 +7626,8 @@
   "a": "corgi/play.png",
   "m": "corgi/play-m.png",
   "r": [
-   1724,
-   287,
+   0,
+   551,
    238,
    251
   ]
@@ -7676,8 +7676,8 @@
   "a": "golden/stand-open.png",
   "m": "golden/stand-open-m.png",
   "r": [
-   0,
-   1078,
+   385,
+   1080,
    356,
    317
   ]
@@ -7692,8 +7692,8 @@
   "a": "golden/walk1-open.png",
   "m": "golden/walk1-open-m.png",
   "r": [
-   1451,
-   1078,
+   0,
+   1402,
    370,
    297
   ],
@@ -7709,7 +7709,7 @@
   "a": "golden/walk2-open.png",
   "m": "golden/walk2-open-m.png",
   "r": [
-   935,
+   1571,
    734,
    378,
    321
@@ -7742,8 +7742,8 @@
   "a": "golden/lie-open.png",
   "m": "golden/lie-open-m.png",
   "r": [
-   786,
-   1397,
+   1158,
+   1402,
    406,
    272
   ]
@@ -7775,7 +7775,7 @@
   "a": "golden/stretch.png",
   "m": "golden/stretch-m.png",
   "r": [
-   633,
+   1078,
    368,
    393,
    353
@@ -7791,7 +7791,7 @@
   "a": "golden/yawn.png",
   "m": "golden/yawn-m.png",
   "r": [
-   0,
+   636,
    734,
    292,
    342
@@ -7808,7 +7808,7 @@
   "a": "golden/groom.png",
   "m": "golden/groom-m.png",
   "r": [
-   294,
+   930,
    734,
    356,
    336
@@ -7825,8 +7825,8 @@
   "a": "golden/play.png",
   "m": "golden/play-m.png",
   "r": [
-   1315,
-   734,
+   0,
+   1080,
    383,
    320
   ]
@@ -7875,7 +7875,7 @@
   "a": "guineapig/stand-open.png",
   "m": "guineapig/stand-open-m.png",
   "r": [
-   196,
+   395,
    398,
    204,
    162
@@ -7891,7 +7891,7 @@
   "a": "guineapig/walk1-open.png",
   "m": "guineapig/walk1-open-m.png",
   "r": [
-   1169,
+   1394,
    215,
    201,
    166
@@ -7908,7 +7908,7 @@
   "a": "guineapig/walk2-open.png",
   "m": "guineapig/walk2-open-m.png",
   "r": [
-   1582,
+   1807,
    215,
    203,
    165
@@ -7941,7 +7941,7 @@
   "a": "guineapig/lie-open.png",
   "m": "guineapig/lie-open-m.png",
   "r": [
-   800,
+   999,
    398,
    217,
    145
@@ -7990,7 +7990,7 @@
   "a": "guineapig/yawn.png",
   "m": "guineapig/yawn-m.png",
   "r": [
-   0,
+   199,
    398,
    194,
    163
@@ -8074,8 +8074,8 @@
   "a": "lop/stand-open.png",
   "m": "lop/stand-open-m.png",
   "r": [
-   1021,
-   487,
+   1242,
+   488,
    236,
    188
   ]
@@ -8090,8 +8090,8 @@
   "a": "lop/walk1-open.png",
   "m": "lop/walk1-open-m.png",
   "r": [
-   495,
-   487,
+   716,
+   488,
    259,
    194
   ],
@@ -8107,8 +8107,8 @@
   "a": "lop/walk2-open.png",
   "m": "lop/walk2-open-m.png",
   "r": [
-   251,
-   487,
+   472,
+   488,
    242,
    195
   ],
@@ -8141,7 +8141,7 @@
   "m": "lop/lie-open-m.png",
   "r": [
    269,
-   684,
+   687,
    257,
    180
   ]
@@ -8189,7 +8189,7 @@
   "a": "lop/yawn.png",
   "m": "lop/yawn-m.png",
   "r": [
-   1212,
+   1481,
    261,
    238,
    204
@@ -8206,7 +8206,7 @@
   "a": "lop/groom.png",
   "m": "lop/groom-m.png",
   "r": [
-   726,
+   995,
    261,
    227,
    212
@@ -8223,7 +8223,7 @@
   "a": "lop/play.png",
   "m": "lop/play-m.png",
   "r": [
-   0,
+   269,
    261,
    231,
    224
@@ -8289,7 +8289,7 @@
   "a": "javasparrow/walk1-open.png",
   "m": "javasparrow/walk1-open-m.png",
   "r": [
-   0,
+   143,
    355,
    185,
    165
@@ -8372,7 +8372,7 @@
   "a": "javasparrow/stretch.png",
   "m": "javasparrow/stretch-m.png",
   "r": [
-   1576,
+   1785,
    180,
    193,
    165
@@ -8455,7 +8455,7 @@
   "a": "javasparrow/wake.png",
   "m": "javasparrow/wake-m.png",
   "r": [
-   1043,
+   1252,
    180,
    177,
    167
@@ -8472,7 +8472,7 @@
   "a": "monster/stand-front.png",
   "m": "monster/stand-front-m.png",
   "r": [
-   1300,
+   1554,
    259,
    214,
    240
@@ -8504,7 +8504,7 @@
   "a": "monster/walk2-front.png",
   "m": "monster/walk2-front-m.png",
   "r": [
-   0,
+   221,
    508,
    216,
    237
@@ -8520,7 +8520,7 @@
   "a": "monster/sit-front.png",
   "m": "monster/sit-front-m.png",
   "r": [
-   881,
+   1135,
    259,
    205,
    240
@@ -8537,8 +8537,8 @@
   "a": "monster/lie-front.png",
   "m": "monster/lie-front-m.png",
   "r": [
-   1715,
-   508,
+   243,
+   750,
    238,
    192
   ]
@@ -8553,8 +8553,8 @@
   "a": "monster/sleep-front.png",
   "m": "monster/sleep-front-m.png",
   "r": [
-   1472,
-   508,
+   0,
+   750,
    241,
    193
   ]
@@ -8569,7 +8569,7 @@
   "a": "monster/stand-back.png",
   "m": "monster/stand-back-m.png",
   "r": [
-   1042,
+   1472,
    508,
    194,
    217
@@ -8585,7 +8585,7 @@
   "a": "monster/walk1-back.png",
   "m": "monster/walk1-back-m.png",
   "r": [
-   641,
+   1071,
    508,
    198,
    221
@@ -8602,7 +8602,7 @@
   "a": "monster/walk2-back.png",
   "m": "monster/walk2-back-m.png",
   "r": [
-   435,
+   865,
    508,
    204,
    223
@@ -8619,7 +8619,7 @@
   "a": "monster/pet-back.png",
   "m": "monster/pet-back-m.png",
   "r": [
-   671,
+   925,
    259,
    208,
    240
@@ -8636,7 +8636,7 @@
   "a": "monster/eat-back.png",
   "m": "monster/eat-back-m.png",
   "r": [
-   456,
+   710,
    259,
    213,
    241
@@ -8669,7 +8669,7 @@
   "a": "monster/stand-open.png",
   "m": "monster/stand-open-m.png",
   "r": [
-   1516,
+   1770,
    259,
    214,
    240
@@ -8702,7 +8702,7 @@
   "a": "monster/walk2-open.png",
   "m": "monster/walk2-open-m.png",
   "r": [
-   218,
+   439,
    508,
    215,
    235
@@ -8719,7 +8719,7 @@
   "a": "monster/sit-open.png",
   "m": "monster/sit-open-m.png",
   "r": [
-   1088,
+   1342,
    259,
    210,
    240
@@ -8735,7 +8735,7 @@
   "a": "monster/lie-open.png",
   "m": "monster/lie-open-m.png",
   "r": [
-   1238,
+   1668,
    508,
    232,
    193
@@ -8834,8 +8834,8 @@
   "a": "monster/tilt.png",
   "m": "monster/tilt-m.png",
   "r": [
-   1732,
-   259,
+   0,
+   508,
    219,
    240
   ],
@@ -8868,7 +8868,7 @@
   "a": "blackcat/wf3.png",
   "m": "blackcat/wf3-m.png",
   "r": [
-   589,
+   875,
    606,
    288,
    282
@@ -8885,8 +8885,8 @@
   "a": "blackcat/wb3.png",
   "m": "blackcat/wb3-m.png",
   "r": [
-   1691,
-   606,
+   0,
+   891,
    265,
    273
   ],
@@ -8902,8 +8902,8 @@
   "a": "ragdoll/wf3.png",
   "m": "ragdoll/wf3-m.png",
   "r": [
-   1636,
-   336,
+   0,
+   661,
    336,
    322
   ],
@@ -8919,8 +8919,8 @@
   "a": "ragdoll/wb3.png",
   "m": "ragdoll/wb3-m.png",
   "r": [
-   645,
-   984,
+   945,
+   985,
    342,
    289
   ],
@@ -8936,7 +8936,7 @@
   "a": "british/wf3.png",
   "m": "british/wf3-m.png",
   "r": [
-   592,
+   980,
    614,
    320,
    294
@@ -8953,7 +8953,7 @@
   "a": "british/wb3.png",
   "m": "british/wb3-m.png",
   "r": [
-   0,
+   544,
    913,
    279,
    269
@@ -8970,7 +8970,7 @@
   "a": "corgi/wf3.png",
   "m": "corgi/wf3-m.png",
   "r": [
-   726,
+   966,
    551,
    270,
    250
@@ -8987,7 +8987,7 @@
   "a": "corgi/wb3.png",
   "m": "corgi/wb3-m.png",
   "r": [
-   231,
+   471,
    551,
    233,
    251
@@ -9004,8 +9004,8 @@
   "a": "golden/wf3.png",
   "m": "golden/wf3-m.png",
   "r": [
-   0,
-   1397,
+   372,
+   1402,
    392,
    297
   ],
@@ -9021,8 +9021,8 @@
   "a": "golden/wb3.png",
   "m": "golden/wb3-m.png",
   "r": [
-   1333,
-   368,
+   0,
+   734,
    323,
    344
   ],
@@ -9038,7 +9038,7 @@
   "a": "guineapig/wf3.png",
   "m": "guineapig/wf3-m.png",
   "r": [
-   1372,
+   1597,
    215,
    208,
    166
@@ -9072,8 +9072,8 @@
   "a": "lop/wf3.png",
   "m": "lop/wf3-m.png",
   "r": [
-   756,
-   487,
+   977,
+   488,
    263,
    194
   ],
@@ -9089,7 +9089,7 @@
   "a": "lop/wb3.png",
   "m": "lop/wb3-m.png",
   "r": [
-   466,
+   735,
    261,
    258,
    214
@@ -9106,7 +9106,7 @@
   "a": "javasparrow/wf3.png",
   "m": "javasparrow/wf3-m.png",
   "r": [
-   345,
+   488,
    355,
    194,
    165
@@ -9123,7 +9123,7 @@
   "a": "javasparrow/wb3.png",
   "m": "javasparrow/wb3-m.png",
   "r": [
-   187,
+   330,
    355,
    156,
    165
@@ -9157,7 +9157,7 @@
   "a": "monster/wb3.png",
   "m": "monster/wb3-m.png",
   "r": [
-   841,
+   1271,
    508,
    199,
    221
@@ -9167,32 +9167,32 @@
  "abyssinian/_atlas": {
   "a": "abyssinian/atlas.png",
   "w": 2048,
-  "h": 1438
+  "h": 1458
  },
  "blackcat/_atlas": {
   "a": "blackcat/atlas.png",
   "w": 2048,
-  "h": 1160
+  "h": 1164
  },
  "bordercollie/_atlas": {
   "a": "bordercollie/atlas.png",
   "w": 2048,
-  "h": 1525
+  "h": 1535
  },
  "british/_atlas": {
   "a": "british/atlas.png",
   "w": 2048,
-  "h": 1182
+  "h": 1427
  },
  "budgie/_atlas": {
   "a": "budgie/atlas.png",
   "w": 2048,
-  "h": 600
+  "h": 744
  },
  "cat/_atlas": {
   "a": "cat/atlas.png",
   "w": 2048,
-  "h": 1167
+  "h": 1168
  },
  "cockatiel/_atlas": {
   "a": "cockatiel/atlas.png",
@@ -9202,27 +9202,27 @@
  "corgi/_atlas": {
   "a": "corgi/atlas.png",
   "w": 2048,
-  "h": 1029
+  "h": 1033
  },
  "djungarian/_atlas": {
   "a": "djungarian/atlas.png",
   "w": 2048,
-  "h": 292
+  "h": 403
  },
  "golden/_atlas": {
   "a": "golden/atlas.png",
   "w": 2048,
-  "h": 1694
+  "h": 1939
  },
  "guineapig/_atlas": {
   "a": "guineapig/atlas.png",
   "w": 2048,
-  "h": 561
+  "h": 562
  },
  "hamster/_atlas": {
   "a": "hamster/atlas.png",
   "w": 2048,
-  "h": 481
+  "h": 489
  },
  "javasparrow/_atlas": {
   "a": "javasparrow/atlas.png",
@@ -9232,37 +9232,37 @@
  "lop/_atlas": {
   "a": "lop/atlas.png",
   "w": 2048,
-  "h": 870
+  "h": 873
  },
  "monster/_atlas": {
   "a": "monster/atlas.png",
   "w": 2048,
-  "h": 745
+  "h": 943
  },
  "munchkin-calico/_atlas": {
   "a": "munchkin-calico/atlas.png",
   "w": 2048,
-  "h": 995
+  "h": 1014
  },
  "munchkin-cream/_atlas": {
   "a": "munchkin-cream/atlas.png",
   "w": 2048,
-  "h": 988
+  "h": 1014
  },
  "munchkin-graywhite/_atlas": {
   "a": "munchkin-graywhite/atlas.png",
   "w": 2048,
-  "h": 991
+  "h": 1011
  },
  "ragdoll/_atlas": {
   "a": "ragdoll/atlas.png",
   "w": 2048,
-  "h": 1534
+  "h": 1544
  },
  "shiba/_atlas": {
   "a": "shiba/atlas.png",
   "w": 2048,
-  "h": 1129
+  "h": 1157
  },
  "event/tree": {
   "w": 425,
@@ -9376,5 +9376,685 @@
    620
   ],
   "a": "event/lanterns.png"
+ },
+ "abyssinian/jump-crouch": {
+  "w": 253,
+  "h": 225,
+  "anchor": [
+   126,
+   225
+  ],
+  "a": "abyssinian/jump-crouch.png",
+  "m": "abyssinian/jump-crouch-m.png",
+  "r": [
+   868,
+   1189,
+   253,
+   225
+  ],
+  "k": 1.0291
+ },
+ "abyssinian/jump-air": {
+  "w": 394,
+  "h": 282,
+  "anchor": [
+   197,
+   282
+  ],
+  "a": "abyssinian/jump-air.png",
+  "m": "abyssinian/jump-air-m.png",
+  "r": [
+   288,
+   903,
+   394,
+   282
+  ],
+  "k": 1.0291
+ },
+ "cat/jump-crouch": {
+  "w": 279,
+  "h": 239,
+  "anchor": [
+   140,
+   239
+  ],
+  "a": "cat/jump-crouch.png",
+  "m": "cat/jump-crouch-m.png",
+  "r": [
+   817,
+   903,
+   279,
+   239
+  ],
+  "k": 1.0209
+ },
+ "cat/jump-air": {
+  "w": 390,
+  "h": 286,
+  "anchor": [
+   195,
+   286
+  ],
+  "a": "cat/jump-air.png",
+  "m": "cat/jump-air-m.png",
+  "r": [
+   852,
+   608,
+   390,
+   286
+  ],
+  "k": 1.0209
+ },
+ "munchkin-cream/jump-crouch": {
+  "w": 277,
+  "h": 212,
+  "anchor": [
+   138,
+   212
+  ],
+  "a": "munchkin-cream/jump-crouch.png",
+  "m": "munchkin-cream/jump-crouch-m.png",
+  "r": [
+   317,
+   787,
+   277,
+   212
+  ],
+  "k": 0.9846
+ },
+ "munchkin-cream/jump-air": {
+  "w": 341,
+  "h": 246,
+  "anchor": [
+   170,
+   246
+  ],
+  "a": "munchkin-cream/jump-air.png",
+  "m": "munchkin-cream/jump-air-m.png",
+  "r": [
+   788,
+   530,
+   341,
+   246
+  ],
+  "k": 0.9846
+ },
+ "munchkin-graywhite/jump-crouch": {
+  "w": 277,
+  "h": 227,
+  "anchor": [
+   138,
+   227
+  ],
+  "a": "munchkin-graywhite/jump-crouch.png",
+  "m": "munchkin-graywhite/jump-crouch-m.png",
+  "r": [
+   323,
+   782,
+   277,
+   227
+  ],
+  "k": 1.009
+ },
+ "munchkin-graywhite/jump-air": {
+  "w": 325,
+  "h": 250,
+  "anchor": [
+   162,
+   250
+  ],
+  "a": "munchkin-graywhite/jump-air.png",
+  "m": "munchkin-graywhite/jump-air-m.png",
+  "r": [
+   551,
+   527,
+   325,
+   250
+  ],
+  "k": 1.009
+ },
+ "munchkin-calico/jump-crouch": {
+  "w": 276,
+  "h": 215,
+  "anchor": [
+   138,
+   215
+  ],
+  "a": "munchkin-calico/jump-crouch.png",
+  "m": "munchkin-calico/jump-crouch-m.png",
+  "r": [
+   335,
+   782,
+   276,
+   215
+  ],
+  "k": 0.9879
+ },
+ "munchkin-calico/jump-air": {
+  "w": 324,
+  "h": 240,
+  "anchor": [
+   162,
+   240
+  ],
+  "a": "munchkin-calico/jump-air.png",
+  "m": "munchkin-calico/jump-air-m.png",
+  "r": [
+   549,
+   534,
+   324,
+   240
+  ],
+  "k": 0.9879
+ },
+ "shiba/jump-crouch": {
+  "w": 278,
+  "h": 241,
+  "anchor": [
+   139,
+   241
+  ],
+  "a": "shiba/jump-crouch.png",
+  "m": "shiba/jump-crouch-m.png",
+  "r": [
+   554,
+   887,
+   278,
+   241
+  ],
+  "k": 1.0149
+ },
+ "shiba/jump-air": {
+  "w": 320,
+  "h": 290,
+  "anchor": [
+   160,
+   290
+  ],
+  "a": "shiba/jump-air.png",
+  "m": "shiba/jump-air-m.png",
+  "r": [
+   544,
+   302,
+   320,
+   290
+  ],
+  "k": 1.0149
+ },
+ "bordercollie/jump-crouch": {
+  "w": 351,
+  "h": 242,
+  "anchor": [
+   176,
+   242
+  ],
+  "a": "bordercollie/jump-crouch.png",
+  "m": "bordercollie/jump-crouch-m.png",
+  "r": [
+   724,
+   1271,
+   351,
+   242
+  ],
+  "k": 1.0267
+ },
+ "bordercollie/jump-air": {
+  "w": 416,
+  "h": 332,
+  "anchor": [
+   208,
+   332
+  ],
+  "a": "bordercollie/jump-air.png",
+  "m": "bordercollie/jump-air-m.png",
+  "r": [
+   0,
+   347,
+   416,
+   332
+  ],
+  "k": 1.0267
+ },
+ "hamster/jump-crouch": {
+  "w": 182,
+  "h": 129,
+  "anchor": [
+   91,
+   129
+  ],
+  "a": "hamster/jump-crouch.png",
+  "m": "hamster/jump-crouch-m.png",
+  "r": [
+   371,
+   344,
+   182,
+   129
+  ],
+  "k": 1.0266
+ },
+ "hamster/jump-air": {
+  "w": 179,
+  "h": 171,
+  "anchor": [
+   90,
+   171
+  ],
+  "a": "hamster/jump-air.png",
+  "m": "hamster/jump-air-m.png",
+  "r": [
+   1265,
+   0,
+   179,
+   171
+  ],
+  "k": 1.0266
+ },
+ "djungarian/jump-crouch": {
+  "w": 149,
+  "h": 106,
+  "anchor": [
+   74,
+   106
+  ],
+  "a": "djungarian/jump-crouch.png",
+  "m": "djungarian/jump-crouch-m.png",
+  "r": [
+   163,
+   294,
+   149,
+   106
+  ],
+  "k": 0.9935
+ },
+ "djungarian/jump-air": {
+  "w": 158,
+  "h": 139,
+  "anchor": [
+   79,
+   139
+  ],
+  "a": "djungarian/jump-air.png",
+  "m": "djungarian/jump-air-m.png",
+  "r": [
+   1712,
+   0,
+   158,
+   139
+  ],
+  "k": 0.9935
+ },
+ "cockatiel/jump-crouch": {
+  "w": 223,
+  "h": 161,
+  "anchor": [
+   112,
+   161
+  ],
+  "a": "cockatiel/jump-crouch.png",
+  "m": "cockatiel/jump-crouch-m.png",
+  "r": [
+   1660,
+   461,
+   223,
+   161
+  ],
+  "k": 1.0551
+ },
+ "cockatiel/jump-air": {
+  "w": 229,
+  "h": 193,
+  "anchor": [
+   114,
+   193
+  ],
+  "a": "cockatiel/jump-air.png",
+  "m": "cockatiel/jump-air-m.png",
+  "r": [
+   623,
+   461,
+   229,
+   193
+  ],
+  "k": 1.0551
+ },
+ "budgie/jump-crouch": {
+  "w": 232,
+  "h": 142,
+  "anchor": [
+   116,
+   142
+  ],
+  "a": "budgie/jump-crouch.png",
+  "m": "budgie/jump-crouch-m.png",
+  "r": [
+   0,
+   602,
+   232,
+   142
+  ],
+  "k": 1.0397
+ },
+ "budgie/jump-air": {
+  "w": 229,
+  "h": 179,
+  "anchor": [
+   114,
+   179
+  ],
+  "a": "budgie/jump-air.png",
+  "m": "budgie/jump-air-m.png",
+  "r": [
+   845,
+   418,
+   229,
+   179
+  ],
+  "k": 1.0397
+ },
+ "blackcat/jump-crouch": {
+  "w": 291,
+  "h": 243,
+  "anchor": [
+   146,
+   243
+  ],
+  "a": "blackcat/jump-crouch.png",
+  "m": "blackcat/jump-crouch-m.png",
+  "r": [
+   511,
+   891,
+   291,
+   243
+  ],
+  "k": 1.0296
+ },
+ "blackcat/jump-air": {
+  "w": 353,
+  "h": 295,
+  "anchor": [
+   176,
+   295
+  ],
+  "a": "blackcat/jump-air.png",
+  "m": "blackcat/jump-air-m.png",
+  "r": [
+   544,
+   308,
+   353,
+   295
+  ],
+  "k": 1.0296
+ },
+ "ragdoll/jump-crouch": {
+  "w": 326,
+  "h": 277,
+  "anchor": [
+   163,
+   277
+  ],
+  "a": "ragdoll/jump-crouch.png",
+  "m": "ragdoll/jump-crouch-m.png",
+  "r": [
+   1592,
+   985,
+   326,
+   277
+  ],
+  "k": 1.0101
+ },
+ "ragdoll/jump-air": {
+  "w": 424,
+  "h": 331,
+  "anchor": [
+   212,
+   331
+  ],
+  "a": "ragdoll/jump-air.png",
+  "m": "ragdoll/jump-air-m.png",
+  "r": [
+   352,
+   0,
+   424,
+   331
+  ],
+  "k": 1.0101
+ },
+ "british/jump-crouch": {
+  "w": 302,
+  "h": 239,
+  "anchor": [
+   151,
+   239
+  ],
+  "a": "british/jump-crouch.png",
+  "m": "british/jump-crouch-m.png",
+  "r": [
+   1349,
+   913,
+   302,
+   239
+  ],
+  "k": 1.0493
+ },
+ "british/jump-air": {
+  "w": 386,
+  "h": 294,
+  "anchor": [
+   193,
+   294
+  ],
+  "a": "british/jump-air.png",
+  "m": "british/jump-air-m.png",
+  "r": [
+   291,
+   614,
+   386,
+   294
+  ],
+  "k": 1.0493
+ },
+ "corgi/jump-crouch": {
+  "w": 250,
+  "h": 227,
+  "anchor": [
+   125,
+   227
+  ],
+  "a": "corgi/jump-crouch.png",
+  "m": "corgi/jump-crouch-m.png",
+  "r": [
+   289,
+   804,
+   250,
+   227
+  ],
+  "k": 1.0344
+ },
+ "corgi/jump-air": {
+  "w": 310,
+  "h": 272,
+  "anchor": [
+   155,
+   272
+  ],
+  "a": "corgi/jump-air.png",
+  "m": "corgi/jump-air-m.png",
+  "r": [
+   1552,
+   0,
+   310,
+   272
+  ],
+  "k": 1.0344
+ },
+ "golden/jump-crouch": {
+  "w": 369,
+  "h": 259,
+  "anchor": [
+   184,
+   259
+  ],
+  "a": "golden/jump-crouch.png",
+  "m": "golden/jump-crouch-m.png",
+  "r": [
+   1566,
+   1402,
+   369,
+   259
+  ],
+  "k": 1.0281
+ },
+ "golden/jump-air": {
+  "w": 443,
+  "h": 358,
+  "anchor": [
+   222,
+   358
+  ],
+  "a": "golden/jump-air.png",
+  "m": "golden/jump-air-m.png",
+  "r": [
+   330,
+   368,
+   443,
+   358
+  ],
+  "k": 1.0281
+ },
+ "guineapig/jump-crouch": {
+  "w": 197,
+  "h": 142,
+  "anchor": [
+   98,
+   142
+  ],
+  "a": "guineapig/jump-crouch.png",
+  "m": "guineapig/jump-crouch-m.png",
+  "r": [
+   1425,
+   398,
+   197,
+   142
+  ],
+  "k": 1.0224
+ },
+ "guineapig/jump-air": {
+  "w": 223,
+  "h": 171,
+  "anchor": [
+   112,
+   171
+  ],
+  "a": "guineapig/jump-air.png",
+  "m": "guineapig/jump-air-m.png",
+  "r": [
+   972,
+   215,
+   223,
+   171
+  ],
+  "k": 1.0224
+ },
+ "javasparrow/jump-crouch": {
+  "w": 206,
+  "h": 137,
+  "anchor": [
+   103,
+   137
+  ],
+  "a": "javasparrow/jump-crouch.png",
+  "m": "javasparrow/jump-crouch-m.png",
+  "r": [
+   880,
+   355,
+   206,
+   137
+  ],
+  "k": 1.0454
+ },
+ "javasparrow/jump-air": {
+  "w": 207,
+  "h": 167,
+  "anchor": [
+   104,
+   167
+  ],
+  "a": "javasparrow/jump-air.png",
+  "m": "javasparrow/jump-air-m.png",
+  "r": [
+   843,
+   180,
+   207,
+   167
+  ],
+  "k": 1.0454
+ },
+ "monster/jump-crouch": {
+  "w": 207,
+  "h": 223,
+  "anchor": [
+   104,
+   223
+  ],
+  "a": "monster/jump-crouch.png",
+  "m": "monster/jump-crouch-m.png",
+  "r": [
+   656,
+   508,
+   207,
+   223
+  ],
+  "k": 1.0063
+ },
+ "monster/jump-air": {
+  "w": 252,
+  "h": 243,
+  "anchor": [
+   126,
+   243
+  ],
+  "a": "monster/jump-air.png",
+  "m": "monster/jump-air-m.png",
+  "r": [
+   456,
+   259,
+   252,
+   243
+  ],
+  "k": 1.0063
+ },
+ "lop/jump-crouch": {
+  "w": 241,
+  "h": 178,
+  "anchor": [
+   120,
+   178
+  ],
+  "a": "lop/jump-crouch.png",
+  "m": "lop/jump-crouch-m.png",
+  "r": [
+   528,
+   687,
+   241,
+   178
+  ],
+  "k": 1.001
+ },
+ "lop/jump-air": {
+  "w": 267,
+  "h": 225,
+  "anchor": [
+   134,
+   225
+  ],
+  "a": "lop/jump-air.png",
+  "m": "lop/jump-air-m.png",
+  "r": [
+   0,
+   261,
+   267,
+   225
+  ],
+  "k": 1.001
  }
 }

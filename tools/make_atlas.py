@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 S = ROOT / "assets" / "sprites"
 MAXW = 2048
 PAD = 2
-NOT_PETS = {"furniture", "items", "kitchen", "balcony"}
+NOT_PETS = {"furniture", "items", "kitchen", "balcony", "event"}
 
 
 def build(sp, man):

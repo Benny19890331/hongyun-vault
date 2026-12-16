@@ -223,10 +223,10 @@ const POSE_KEY=(sp,k)=>{
   const ab = sp==='abyssinian';
   const M={ sit:'sit-front', pet:'pet-back', hug:'hug-back', eat:'eat-back', sleep:'sleep-front',
     'sit-open':'sit-open','lie-open':'lie-open', meow:'meow', stretch:'stretch', yawn:'yawn', groom:'groom', play:'play', tilt:'tilt', wake:'wake',
-    wf1:'walk1-open', wf2:'walk2-open', wf3: ab?'wf3c':'wf3', wb1: ab?'wb1':'walk1-back', wb2: ab?'wb2b':'walk2-back', wb3: ab?'wb3b':'wb3' };
+    wf1:'walk1-open', wf2:'walk2-open', wf3: ab?'wf3c':'wf3', wb1: ab?'wb1':'walk1-back', wb2: ab?'wb2b':'walk2-back', wb3: ab?'wb3b':'wb3', jc:'jump-crouch', ja:'jump-air' };
   return M[k]||k;
 };
-const NO_WEAR={sleep:1,'lie-open':1,eat:1,groom:1,stretch:1,hug:1,pet:1,wb1:1,wb2:1,wb3:1,play:1,yawn:1};
+const NO_WEAR={jc:1,ja:1,sleep:1,'lie-open':1,eat:1,groom:1,stretch:1,hug:1,pet:1,wb1:1,wb2:1,wb3:1,play:1,yawn:1};
 const CYC=['1','2','3','2'];
 const IDLE_ACTS=[['stretch',1.8],['yawn',1.5],['groom',2.4],['play',2.6],['tilt',1.6],['meow',1.2]];
 const LOW_ACTS=[['meow',1.6],['tilt',2],['play',2.6]];
@@ -377,7 +377,14 @@ class Pet {
     if(!path||!path.length){ this.path=null; this.state='idle'; this.timer=rand(1,2); return; }
     [this.tx,this.ty]=path.shift(); this.path=path; this.state='walk'; this.afterArrive=then||null; this.poseT=0;
   }
-  hopTo(x,y,z,then){ this.path=null; this.state='hop'; this.poseT=0; this.hop={fx:this.x,fy:this.y,fz:this.z,tx:x,ty:y,tz:z,k:0,then}; this.squash.vel=RM?0:2.5; }
+  hopTo(x,y,z,then){
+    // 有畫跳躍圖的寵物：先蹲低蓄力 → 空中 → 落地蹲一下；沒有的維持原本的小跳
+    const art=!!MAN[this.sp+'/jump-air'], sd=(x-y)-(this.x-this.y);
+    if(Math.abs(sd)>.02) this.dir=sd>0?1:-1;
+    this.path=null; this.state='hop'; this.poseT=0;
+    this.hop={fx:this.x,fy:this.y,fz:this.z,tx:x,ty:y,tz:z,k:0,then,art,pre:art?.22:0,post:art?.18:0};
+    this.squash.vel=RM?0:(art?-1.5:2.5);
+  }
   /* 跳上沙發、抱枕、吊椅、貓跳台；鑽進帳篷 */
   jumpOn(f,sleep){
     this.walkTo(...approachOf(f),()=>{
@@ -403,6 +410,7 @@ class Pet {
   pick(){
     if(this.poseT>0) return this.pose;
     if(this.state==='sleep') return 'sleep';
+    if(this.state==='hop' && this.hop && this.hop.art) return (this.hop.pre>0||this.hop.k>=1)?'jc':'ja';
     const happy=this.mood==='happy';
     if(this.state==='walk'){ const up=(this.tx-this.x+this.ty-this.y)<0, f=CYC[Math.floor(this.walkPh/(Math.PI/2))%4]; return (up?'wb':'wf')+f; }
     if(this.state==='pose') return happy?'pet':'sit-open';
@@ -418,9 +426,14 @@ class Pet {
       else if(d<=sp){ this.x=this.tx; this.y=this.ty; this.path=null; this.state='idle'; this.timer=rand(2,5); const f=this.afterArrive; this.afterArrive=null; if(f) f(); }
       else { this.x+=dx/d*sp; this.y+=dy/d*sp; const sdx=(dx-dy); if(Math.abs(sdx)>.02) this.dir = sdx>0?1:-1; this.walkPh+=dt*11; }
     } else if(this.state==='hop'){
-      const h=this.hop; h.k=Math.min(1,h.k+dt/.45); const e=h.k<.5?2*h.k*h.k:1-(-2*h.k+2)**2/2;
-      this.x=lerp(h.fx,h.tx,e); this.y=lerp(h.fy,h.ty,e); this.z=lerp(h.fz,h.tz,e)+(RM?0:30*Math.sin(Math.PI*h.k));
-      if(h.k>=1){ this.z=h.tz; this.zv=0; this.state='idle'; this.timer=rand(1,2); this.squash.vel=RM?0:-4; this.hop=null; if(h.then) h.then(); }
+      const h=this.hop;
+      if(h.pre>0){ h.pre-=dt; if(h.pre<=0) this.squash.vel=RM?0:2.5; }   // 蹲低蓄力
+      else if(h.k<1){
+        h.k=Math.min(1,h.k+dt/.45); const e=h.k<.5?2*h.k*h.k:1-(-2*h.k+2)**2/2;
+        this.x=lerp(h.fx,h.tx,e); this.y=lerp(h.fy,h.ty,e); this.z=lerp(h.fz,h.tz,e)+(RM?0:30*Math.sin(Math.PI*h.k));
+        if(h.k>=1){ this.z=h.tz; this.squash.vel=RM?0:-4; }
+      } else h.post-=dt;   // 落地蹲一下
+      if(h.k>=1 && h.post<=0){ this.z=h.tz; this.zv=0; this.state='idle'; this.timer=rand(1,2); this.hop=null; if(h.then) h.then(); }
     } else if(this.state==='idle' && this.pending){
       this.pending.t-=dt; if(this.pending.t<=0){ const pd=this.pending; this.walkTo(pd.x,pd.y); }
     } else if(this.state==='idle'){
