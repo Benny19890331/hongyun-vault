@@ -357,7 +357,7 @@ function openCalc(form) {
     } catch (e) { }
   }
   renderCalc(); calcS.to(1);
-  keypad(!F.id && !evaluate(F.expr));   // 新的一筆先跳出計算機；修改時先收著
+  keypad(false);   // 計算機平常收著，點金額才跳出來
 }
 const penIcW = () => '<svg viewBox="0 0 24 24" fill="none" stroke="#FFE3A3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1-4L16 5l3 3L9 18z"/></svg>';
 function closeCalc(vel, saved) {
