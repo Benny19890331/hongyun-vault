@@ -66,7 +66,7 @@ function buildRoom(){
   // 壁紙、地板花紋：疊在房間圖上（multiply），換了就換
   s += `<g id="paper" style="pointer-events:none"></g>`;
   s += `<g id="grid" style="display:none;pointer-events:none"></g>`;
-  s += `<g id="flatL"></g><g id="wallL"></g><g id="festW"></g><g id="furn"></g>`;
+  s += `<g id="flatL"></g><g id="kibL"></g><g id="wallL"></g><g id="festW"></g><g id="furn"></g>`;
   s += `<g id="selRing" style="pointer-events:none"></g>`;
   s += `<polygon id="nightOv" points="0,0" fill="#2E3470" opacity="0" style="pointer-events:none"/>`;
   s += `<image id="moonImg" href="assets/room/room-moon.png" x="0" y="0" width="1244" height="1240" preserveAspectRatio="none" opacity="0" style="pointer-events:none;display:none"/>`;
@@ -155,6 +155,7 @@ function derive(){
     if(it.bed && !BED) BED=[x.x,x.y]; if(it.bowl && !BOWL) BOWL=[x.x,x.y]; if(it.toy) TOYS++;
     if(x.k==='cattree' && !TREE){ const ar=itemArt(x); TREE=[x.x,x.y,ar.h*.8]; } });
   if(!BED) BED=[4.6,4.4]; if(!BOWL) BOWL=[4.6,2.3];
+  BOWLX=LAYOUT.items.find(x=>x.k==='bowl')||null; drawKib();
   // 燈光（夜晚）：跟著立燈走；同一個元素只改位置，不重建（重建會閃一下）
   if(!$('#glow')) $('#glowL').innerHTML='<g id="glow" opacity="0"><ellipse id="glow1" rx="105" ry="80" fill="url(#glowG)"/><ellipse id="glow2" rx="95" ry="40" fill="url(#glowG)"/></g>';
   const lamp=LAYOUT.items.find(x=>x.k==='lamp'), g=$('#glow');
@@ -229,7 +230,18 @@ const CYC=['1','2','3','2'];
 const IDLE_ACTS=[['stretch',1.8],['yawn',1.5],['groom',2.4],['play',2.6],['tilt',1.6],['meow',1.2]];
 const LOW_ACTS=[['meow',1.6],['tilt',2],['play',2.6]];
 const WALK={x0:.9,x1:5.6,y0:.9,y1:5.5};
-let LOW=false, AWAY=false;
+let LOW=false, AWAY=false, BOWLX=null, KIB=0, kibKey='';
+/* 碗裡的飼料：0–1，倒進去後慢慢吃完（只改這一層，不動家具圖） */
+function drawKib(){
+  const g=$('#kibL'); if(!g) return;
+  const lv=Math.round(KIB*8)/8, k=BOWLX?`${BOWLX.x},${BOWLX.y},${lv}`:'';
+  if(k===kibKey) return; kibKey=k;
+  if(!BOWLX||lv<=0){ g.innerHTML=''; return; }
+  const a=itemArt(BOWLX), [px,py]=itemPos(BOWLX), s=a.w/287, cx=px, cy=py-a.h+70*s, rx=(52+26*lv)*s, ry=(14+8*lv)*s, up=10*lv*s;
+  let dots=''; const n=Math.round(6+16*lv);
+  for(let i=0;i<n;i++){ const t=i*2.399, rr=Math.sqrt((i+.5)/n); dots+=`<circle cx="${(cx+Math.cos(t)*rr*rx*.85).toFixed(1)}" cy="${(cy-up+Math.sin(t)*rr*ry*.8).toFixed(1)}" r="${(7*s).toFixed(2)}" fill="${i%3?'#A0623A':'#C07D47'}"/>`; }
+  g.innerHTML=`<ellipse cx="${cx.toFixed(1)}" cy="${(cy-up*.5).toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="#8A5230"/>${dots}`;
+}
 const pets=[];
 class Pet {
   constructor(d,i){
@@ -691,6 +703,9 @@ window.Room = {
   setRoomArt(src,geom){ const im=$('#roomImg'); if(im && im.getAttribute('href')!==src){ im.setAttribute('href',src); $('#nightImg').setAttribute('href',src.replace(/\.png$/,'-night.png')); $('#moonImg').setAttribute('href',src.replace(/\.png$/,'-moon.png')); } if(geom && JSON.stringify(geom)!==JSON.stringify(GEOM)){ applyGeom(geom); renderPaper(LAYOUT); renderItems(); pets.forEach(p=>{ p.x=clamp(p.x,WALK.x0,WALK.x1); p.y=clamp(p.y,WALK.y0,WALK.y1); p.tx=p.x; p.ty=p.y; if(p.state==='walk'||p.state==='perch'){ p.state='idle'; p.z=0; } }); } },
   setLocks(l){ LOCKS=l||{}; buildActs(); },
   setLow(v){ LOW=!!v; },
+  setBowl(v){ KIB=Math.max(0,Math.min(1,+v||0)); drawKib(); },
+  eatAtBowl(){ pets.forEach((p,i)=>{ if(p===cur&&zoomed) return; setTimeout(()=>{ if(p.state==='sleep'){ p.state='idle'; }
+    p.walkTo(BOWL[0]-.25+(i?(i%2?.55:-.55):0),BOWL[1]+.35+(i>1?.3:0),()=>{ p.dir=1; p.pose='eat'; p.poseT=3.2; p.timer=3.7; p.squash.vel=-3; hearts(1,p); }); }, i*450); }); },
   setAway(v){ AWAY=!!v; if(v) exitZoom(); },
   onAct(f){ onAct=f; },
   onSelect(f){ onSelect=f; },

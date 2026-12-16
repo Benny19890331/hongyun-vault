@@ -737,7 +737,8 @@ async function settingsAction(a, el) {
   }
   if (a === 'vacation') {
     const on = !el.classList.contains('on');
-    Store.put({ id: 'settings', vacation: on ? { on: true, since: today(), stats: petStats(true) } : { on: false } });
+    if (!on && S.vacation && S.vacation.at) Game.addEv(null, { t: 'vac', from: S.vacation.at, to: Date.now(), coins: 0 });
+    Store.put({ id: 'settings', vacation: on ? { on: true, since: today(), at: Date.now(), stats: petStats(true) } : { on: false } });
     el.classList.toggle('on', on); toast(on ? heartIcon() + `${S.pet.name}會乖乖等你們回來` : heartIcon() + `歡迎回來！${S.pet.name}好想你們`);
     return;
   }
@@ -832,34 +833,78 @@ $('#meBtn').addEventListener('click', syncDialog);
 $('#plusBtn').addEventListener('click', () => openCalc());
 
 /* ───────── 寵物狀態與解鎖 ───────── */
+function bedMin() { const [h, m] = (S.bedtime || '23:30').split(':').map(Number); return h * 60 + m; }
+let FEEDST = null;
+function feedState() { FEEDST = Game.fullness(recs(), S, Date.now(), bedMin()); return FEEDST; }
 function petStats(raw) {
-  if (!raw && S.vacation && S.vacation.on && S.vacation.stats) return S.vacation.stats;
+  const F = feedState(), fullV = Math.round(F.v);
+  if (!raw && S.vacation && S.vacation.on && S.vacation.stats) return Object.assign({}, S.vacation.stats, { full: fullV, tier: F.tier });
   const R = recs(), td = today(), d0 = new Date(td + 'T00:00:00');
   const since = d0.getTime() - 2 * 864e5, seen = {};
   let ev = 0;
   live().forEach(r => { if ((r.type === 'expense' || r.type === 'income' || r.type === 'refund') && !r.seed && r.createdAt >= since) { const k = r.group || r.id; if (!seen[k]) { seen[k] = 1; ev++; } } });
   const snacks = Store.all('ev').filter(e => e.t === 'snack' && e.createdAt >= d0.getTime()).reduce((s, e) => s + ((Game.ITEMS[e.item] || {}).food || 0), 0);
-  const full = clamp(25 + ev * 12 + snacks, 0, 100);
+  const full = fullV;
   const B = Money.budget(R, S, td), last = new Date(d0.getFullYear(), d0.getMonth() + 1, 0).getDate(), elapsed = d0.getDate() / last * 100;
   let mood = B.budget ? clamp(Math.round(100 - Math.max(0, B.pct - elapsed) * 1.5), 15, 100) : 80;
   if (B.budget && B.pct > 100) mood = Math.min(mood, 35);
   if (Room.toys() > 0) mood = Math.min(100, mood + 5 * Math.min(2, Room.toys()));
+  if (F.tier >= 1) mood = Math.max(mood, 80);   // 吃飽了心情不會往下掉
   const m = ymOf(td), L = Money.ledger(R);
   let tg = 0, dn = 0;
   ['h', 'w'].forEach(p => { const dp = Money.deposit(R, S, p, m, L.debts); tg += dp.target; dn += Math.min(dp.done, dp.target); });
   const prog = tg ? dn / tg : 1;
   const hp = Math.round(d0.getDate() < 15 ? 60 + 40 * prog : 30 + 70 * prog);
-  return { full, mood, hp };
+  return { full, mood, hp, tier: F.tier };
+}
+const TIERS = [null, { ic: '😋', n: '精神很好', b: '記帳金幣 +10%' }, { ic: '🌟', n: '吃得超飽', b: '記帳金幣 +20%・親密度每天 +5' }];
+function fullHint(v) { return v >= 150 ? '吃得超飽' : v >= 100 ? '吃撐了' : v >= 80 ? '飽飽的' : v >= 30 ? '有點餓' : '很餓'; }
+let lastPours = -1;
+function renderFeed(st) {
+  const F = FEEDST, v = st.full;
+  $('#bar-full').style.setProperty('--v', Math.min(100, v) / 100);
+  $('#bar-full2').style.setProperty('--v', Math.max(0, v - 100) / 100);
+  $('#v-full').textContent = v + '%';
+  const t = TIERS[st.tier], now = Date.now(), slot = Game.mealSlot(now);
+  let btn, sub;
+  if (slot) {
+    const fb = Game.fedBy(today(), slot.id);
+    const mine = fb[me], oth = fb[other()];
+    sub = `${slot.n}時間・${esc(N('h'))} ${fb.h ? '✓' : '還沒餵'}・${esc(N('w'))} ${fb.w ? '✓' : '還沒餵'}`;
+    btn = mine ? `<button class="mealbtn done" data-meal="1">這餐餵過了</button>` : `<button class="mealbtn" data-meal="1">🍚 餵${slot.n}</button>`;
+    if (mine && !oth) sub += `・換${esc(N(other()))}來餵`;
+  } else {
+    const nx = Game.nextMeal(now);
+    sub = `下一餐：${nx.tomorrow ? '明天' : ''}${nx.m.n} ${nx.m.from}:00`;
+    btn = `<button class="mealbtn off" data-meal="1">🍚 餵飯</button>`;
+  }
+  $('#mealRow').innerHTML = `<div class="mtx"><b>${t ? `${t.ic} ${t.n}` : v < 30 ? '🥺 肚子好餓' : '🍽️ ' + fullHint(v)}</b><small>${t ? t.b + '・' : v < 30 ? '該餵飯或記帳了・' : ''}${sub}</small></div>${btn}`;
+  // 碗：倒進飼料、寵物過去吃
+  Room.setBowl(Game.bowlLevel(F, now));
+  if (lastPours >= 0 && F.pours.length > lastPours) Room.eatAtBowl();
+  lastPours = F.pours.length;
+  const got = Game.feedRewards(F, recs());
+  if (got > 0) Room.pulseCoin();
+}
+function feedMeal() {
+  const st = petStats(), r = Game.feedMeal(me, Date.now(), st.full);
+  if (r.err === 'time') { toast(`還沒到吃飯時間，下一餐是${r.next.tomorrow ? '明天' : ''}${r.next.m.n} ${r.next.m.from}:00`); return; }
+  if (r.err === 'done') { const ob = Game.fedBy(today(), r.m.id)[other()]; toast(ob ? `這餐你們兩個都餵過了，等下一餐` : `這餐你餵過了，換${esc(N(other()))}來餵`); return; }
+  if (r.err === 'full') { toast(`${esc(curPet().name)}肚子撐了，等等再餵`); return; }
+  practice('meal');
+  toast(`🍚 ${esc(N(me))} 餵了${r.m.n}，飽足 +${Game.FEED.meal}%`);
+  renderPet();
 }
 function renderPet() {
   if (!S || !S.pet) return;
   const R = recs(), td = today(), act = Money.activity(R, td), st = petStats(), P = curPet(), stg = Game.stage(P, td);
-  ['full', 'mood', 'hp'].forEach(k => { $('#bar-' + k).style.setProperty('--v', st[k] / 100); $('#v-' + k).textContent = st[k]; });
+  ['mood', 'hp'].forEach(k => { $('#bar-' + k).style.setProperty('--v', st[k] / 100); $('#v-' + k).textContent = st[k]; });
+  renderFeed(st);
   const coins = Money.coins(R).total, lv = 1 + Math.floor(Math.sqrt(coins / 100));
   const days = Math.max(1, Math.round((new Date(td) - new Date(P.born || td)) / 864e5) + 1);
   $('#petName').textContent = P.name; $('#petLv').textContent = 'Lv.' + lv;
   $('#petSub').innerHTML = `${esc(Game.labelOf(P.species))}・${P.evo ? esc(Game.EVO[P.evo].n) : stg.n}・陪你們第 ${days} 天<span class="feed">今天 ${esc(N('h'))} 記 ${act.today.h} 次・${esc(N('w'))} ${act.today.w} 次${act.streak > 1 ? `・連續 ${act.streak} 天` : ''}</span>`;
-  $('#intNum').textContent = act.totalDays * 5 + Game.playDays() * 5 + Math.min(50, Math.floor(coins / 20));
+  $('#intNum').textContent = act.totalDays * 5 + Game.playDays() * 5 + Game.superDayCount() * 5 + Math.min(50, Math.floor(coins / 20));
   const nm = P.name, L = {};
   // 摸摸、抱抱：兩人累積記帳次數達到就永久解鎖
   if (act.total < 3) L.pet = `兩人再記 ${3 - act.total} 筆（累積），就能摸摸${nm}`;
@@ -875,7 +920,7 @@ function renderPet() {
   const inv = Game.inventory(), sn = ['sn_cookie', 'sn_fish', 'sn_paste'].reduce((s, k) => s + Math.max(0, inv[k] || 0), 0);
   L.snackHint = sn ? `還有 ${sn} 份零食` : '吃飽飽';
   Room.setLocks(L);
-  Room.setLow(!(S.vacation && S.vacation.on) && (st.full < 40 || st.mood < 40 || st.hp < 40));
+  Room.setLow(!(S.vacation && S.vacation.on) && (st.full < 30 || st.mood < 40 || st.hp < 40));
 }
 
 /* ───────── 明細 ───────── */
@@ -1102,6 +1147,7 @@ function gameClick(e) {
   return false;
 }
 $('#playbar').addEventListener('click', e => { gameClick(e); });
+$('#mealRow').addEventListener('click', e => { if (e.target.closest('[data-meal]')) feedMeal(); });
 $('#petMore').addEventListener('click', e => { const b = e.target.closest('[data-pm]'); if (!b) return; const k = b.dataset.pm; if (k === 'wear') wardrobe(curPet()); else openPanel(k); });
 
 /* 零食：有買零食就用掉一份 */
@@ -1614,11 +1660,12 @@ async function boot() {
   Room.onSelect(() => renderPet());
   Room.onDecor(onDecorSel);
   Store.onChange(renderAll);
+  setInterval(() => { if (S && S.pet && !document.hidden) renderPet(); }, 60000);   // 飽足慢慢變餓、用餐時段到了要更新
   renderAll();
   Sync.start();
   setInterval(() => { if (!document.hidden) renderAll(); }, 60000);
   // 休假模式最多 14 天
-  if (S.vacation && S.vacation.on && S.vacation.since && (new Date(today()) - new Date(S.vacation.since)) / 864e5 > 14) Store.put({ id: 'settings', vacation: { on: false } });
+  if (S.vacation && S.vacation.on && S.vacation.since && (new Date(today()) - new Date(S.vacation.since)) / 864e5 > 14) { if (S.vacation.at) Game.addEv(null, { t: 'vac', from: S.vacation.at, to: S.vacation.at + 14 * 864e5, coins: 0 }); Store.put({ id: 'settings', vacation: { on: false } }); }
   registerSW();
 }
 

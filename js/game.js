@@ -183,6 +183,83 @@ var Game = (function () {
     }
     return null;
   }
+  /* ───────── 飽足度：0–200%，會慢慢變餓 ─────────
+     餵飯（早餐 6–10、晚餐 17–21，每餐每人一次）+40；當天第一次記帳（開飯）+20；之後每筆 +5（一天最多 +30）；
+     兩人當天都記帳（加菜）+10；零食照原本。每小時 -2，熄燈時間 -1，休假時不變。 */
+  var FEED = { cap: 200, decay: 2, decaySleep: 1, meal: 40, first: 20, per: 5, perMax: 30, both: 10 };
+  var MEALS = [{ id: 'b', n: '早餐', from: 6, to: 10 }, { id: 'd', n: '晚餐', from: 17, to: 21 }];
+  function mealSlot(now) { var d = new Date(now), h = d.getHours() + d.getMinutes() / 60; return MEALS.filter(function (m) { return h >= m.from && h < m.to; })[0] || null; }
+  function nextMeal(now) { var h = new Date(now).getHours(); var m = MEALS.filter(function (x) { return h < x.from; })[0]; return m ? { m: m, tomorrow: false } : { m: MEALS[0], tomorrow: true }; }
+  function mealId(date, slot, who) { return 'meal-' + date + '-' + slot + '-' + who; }
+  function fedBy(date, slot) { var o = {}; ['h', 'w'].forEach(function (p) { var e = Store.get(mealId(date, slot, p)); o[p] = !!(e && !e.deleted); }); return o; }
+  function feedMeal(who, now, full) {
+    var m = mealSlot(now), date = dayOf(now);
+    if (!m) return { err: 'time', next: nextMeal(now) };
+    if (fedBy(date, m.id)[who]) return { err: 'done', m: m };
+    if (full >= FEED.cap - .5) return { err: 'full', m: m };
+    var e = addEv(mealId(date, m.id, who), { t: 'meal', date: date, slot: m.id, who: who, coins: 0 });
+    return e ? { ok: true, m: m } : { err: 'done', m: m };
+  }
+  function sleepAt(ms, bed) { var d = new Date(ms), m = d.getHours() * 60 + d.getMinutes(); return bed >= 1140 ? (m >= bed || m < 300) : (m >= bed && m < 300); }
+  function fullness(recs, S, now, bed) {
+    var start = Store.get('feed-start');
+    if (!start) start = addEv('feed-start', { t: 'fstart', coins: 0 }) || { createdAt: now };
+    var t0 = Math.max(start.createdAt || now, now - 7 * 864e5), v = 100;
+    var vac = evs().filter(function (e) { return e.t === 'vac'; }).map(function (e) { return [e.from, e.to]; });
+    if (S && S.vacation && S.vacation.on && S.vacation.at) vac.push([S.vacation.at, now + 1]);
+    var onVac = function (ms) { return vac.some(function (x) { return ms >= x[0] && ms < x[1]; }); };
+    // 事件：記帳、餵飯、零食
+    var list = [], logs = logEvents(recs, dayOf(t0 - 864e5), '9999').sort(function (a, b) { return a.createdAt - b.createdAt; });
+    var per = {};
+    logs.forEach(function (r) {
+      var d = dayOf(r.createdAt), st = per[d] || (per[d] = { n: 0, add: 0, who: {} }), amt;
+      st.n++;
+      if (st.n === 1) amt = FEED.first; else { amt = Math.max(0, Math.min(FEED.per, FEED.perMax - st.add)); st.add += amt; }
+      var both = !st.who[r.by] && Object.keys(st.who).length === 1 && (r.by === 'h' || r.by === 'w');
+      st.who[r.by] = 1;
+      if (r.createdAt >= t0) list.push({ t: r.createdAt, amt: amt + (both ? FEED.both : 0), rec: r.group || r.id, kind: st.n === 1 ? 'first' : 'log' });
+    });
+    evs().forEach(function (e) {
+      if ((e.createdAt || 0) < t0) return;
+      if (e.t === 'meal') list.push({ t: e.createdAt, amt: FEED.meal, kind: 'meal' });
+      else if (e.t === 'snack') list.push({ t: e.createdAt, amt: (ITEMS[e.item] || {}).food || 10, kind: 'snack' });
+    });
+    list.sort(function (a, b) { return a.t - b.t; });
+    var cur = t0, bonus = [], superDays = {}, pours = [];
+    var decayTo = function (t) {
+      while (cur < t) {
+        var step = Math.min(t - cur, 15 * 60e3);
+        if (!onVac(cur)) v -= (sleepAt(cur, bed) ? FEED.decaySleep : FEED.decay) * step / 3600e3;
+        if (v < 0) v = 0;
+        cur += step;
+      }
+    };
+    list.forEach(function (x) {
+      decayTo(x.t);
+      if (x.rec) { var pct = v >= 150 ? 20 : v >= 80 ? 10 : 0; if (pct) bonus.push({ rec: x.rec, pct: pct, date: dayOf(x.t) }); }
+      v = Math.min(FEED.cap, v + x.amt);
+      if (v >= 150) superDays[dayOf(x.t)] = 1;
+      if (x.kind !== 'snack') pours.push({ t: x.t, kind: x.kind });
+    });
+    decayTo(now);
+    if (v >= 150) superDays[dayOf(now)] = 1;
+    return { v: v, tier: v >= 150 ? 2 : v >= 80 ? 1 : 0, bonus: bonus, superDays: Object.keys(superDays), pours: pours };
+  }
+  /* 吃飽的加成：記帳金幣（記帳當下的飽足決定）、吃超飽的天數（親密度）；寫成事件才不會變來變去 */
+  function feedRewards(f, recs) {
+    var byRec = Money.coins(recs).byRec, got = 0;
+    f.bonus.forEach(function (b) { var c = Math.round((byRec[b.rec] || 0) * b.pct / 100); if (c > 0 && addEv('fb-' + b.rec, { t: 'fbonus', date: b.date, pct: b.pct, coins: c })) got += c; });
+    f.superDays.forEach(function (d) { addEv('fs-' + d, { t: 'fsuper', date: d, coins: 0 }); });
+    return got;
+  }
+  function superDayCount() { return evs().filter(function (e) { return e.t === 'fsuper'; }).length; }
+  /* 碗裡還有多少飼料：最近倒的，慢慢吃完（餵飯 3 小時、開飯 2 小時、記一筆 40 分鐘） */
+  function bowlLevel(f, now) {
+    var lv = 0;
+    f.pours.forEach(function (p) { var dur = p.kind === 'meal' ? 3 : p.kind === 'first' ? 2 : .67, full = p.kind === 'meal' ? 1 : p.kind === 'first' ? .75 : .35; lv = Math.max(lv, full * (1 - (now - p.t) / (dur * 3600e3))); });
+    return Math.max(0, Math.min(1, lv));
+  }
+
   /* ───────── 活動：聖誕節（12 月整個月）、過年（除夕前兩週到元宵） ─────────
      活動期間每天最多 3 個章：有人記帳 1、兩人都記帳再 1、完成當天的小任務再 1。
      集到指定的章數就送期間限定的服飾和家具（只有活動期間拿得到，拿到就永遠留著）。 */
@@ -341,6 +418,7 @@ var Game = (function () {
     return {
       logs: logs, per: per, days: Object.keys(days).length, wishDone: wishDone, fixed: fixed,
       snacks: es.filter(function (e) { return e.t === 'snack' && inR(e); }).length,
+      meals: es.filter(function (e) { return e.t === 'meal' && e.date >= from && e.date <= to; }).length,
       zero: es.filter(function (e) { return e.t === 'zero' && e.date >= from && e.date <= to && zeroValid(e, recs); }).length,
       deps: logs.filter(function (r) { return r.type === 'income' && (r.payer === 'h' || r.payer === 'w'); }).length
     };
@@ -354,7 +432,7 @@ var Game = (function () {
         return { id: id, tid: t.id, key: key, n: t.n, goal: t.goal, v: v, coins: coins, done: v >= t.goal, claimed: !!(Store.get(id) && !Store.get(id).deleted) };
       });
     };
-    var daily = mk(pickN(DAILY, 3, 'd' + date), dc, date, DAILY_COINS);
+    var daily = mk(pickN(DAILY, 3, 'd' + date).concat([{ id: 'd_meal', n: '餵寵物吃一餐', goal: 1, f: function (c) { return c.meals; } }]), dc, date, DAILY_COINS);
     var fe = festival(date);
     if (fe) {
       var bothToday = dc.logs.some(function (r) { return r.by === 'h'; }) && dc.logs.some(function (r) { return r.by === 'w'; });
@@ -399,6 +477,7 @@ var Game = (function () {
     { id: 'adopt', n: '家裡更熱鬧了', d: '家裡有第二隻寵物', coins: 100, ic: '🏠', f: function (c) { return c.pets >= 2; } },
     { id: 'off1', n: '第一次折扣', d: '第一次記下有折扣的帳', coins: 20, ic: '🏷️', f: function (c) { return c.offN >= 1; } },
     { id: 'off1k', n: '折扣達人', d: '折扣累積省下 $1,000', coins: 80, ic: '✂️', f: function (c) { return c.offSum >= 1000; } },
+    { id: 'dinner7', n: '一起顧家', d: '連續 7 天兩個人都有餵晚餐', coins: 100, ic: '🍚', f: function (c) { return c.dinner >= 7; } },
     { id: 'anniv', n: '一起過紀念日', d: '11/6 結婚紀念日兩人都有記帳', coins: 200, ic: '💍', f: function (c) { return c.anniv; } }
   ];
   function achCtx(recs, S) {
@@ -415,10 +494,17 @@ var Game = (function () {
       saved: Money.savedSince(recs, S.start || '0000'), bothMonths: both,
       wishOpen: wishes.filter(function (w) { return !w.done; }).length, wishDone: wishes.filter(function (w) { return w.done && !w.seed; }).length,
       buys: es.filter(function (e) { return e.t === 'buy'; }).length, gachas: es.filter(function (e) { return e.t === 'gacha'; }).length,
-      pets: 1 + Store.all('pet').length, anniv: anniv, L: L,
+      pets: 1 + Store.all('pet').length, anniv: anniv, L: L, dinner: dinnerStreak(es),
       offN: recs.filter(function (r) { return !r.deleted && r.kind === 'rec' && r.type === 'expense' && +r.off > 0; }).length,
       offSum: recs.reduce(function (s, r) { return s + (!r.deleted && r.kind === 'rec' && r.type === 'expense' ? (+r.off || 0) : 0); }, 0)
     };
+  }
+  function dinnerStreak(es) {
+    var days = {};
+    es.forEach(function (e) { if (e.t === 'meal' && e.slot === 'd') { days[e.date] = days[e.date] || {}; days[e.date][e.who] = 1; } });
+    var ks = Object.keys(days).filter(function (d) { return days[d].h && days[d].w; }).sort(), best = 0, cur = 0, prev = null;
+    ks.forEach(function (d) { cur = prev && addDays(prev, 1) === d ? cur + 1 : 1; best = Math.max(best, cur); prev = d; });
+    return best;
   }
   /* 檢查成就，新達成的自動領（回傳新拿到的） */
   function checkAch(recs, S) {
@@ -628,7 +714,7 @@ var Game = (function () {
   return {
     ITEMS: ITEMS, SHOP_TABS: SHOP_TABS, geomOf: geomOf, shopTab: shopTab, ROOMS: ROOMS, roomsOpen: roomsOpen, layout: layout, saveLayout: saveLayout,
     balance: balance, inventory: inventory, placedCount: placedCount, owns: owns, buy: buy, tickets: tickets, addEv: addEv,
-    tasks: tasks, claim: claim, petBuff: petBuff, currentEvent: currentEvent, nextEvent: nextEvent, eventStamps: eventStamps, checkEvent: checkEvent, markLogin: markLogin, practice: practice, playDays: playDays, checkAch: checkAch, badges: badges, zeroState: zeroState, zeroCheckin: zeroCheckin, ZERO_COINS: ZERO_COINS,
+    tasks: tasks, claim: claim, petBuff: petBuff, FEED: FEED, MEALS: MEALS, mealSlot: mealSlot, nextMeal: nextMeal, fedBy: fedBy, feedMeal: feedMeal, fullness: fullness, feedRewards: feedRewards, superDayCount: superDayCount, bowlLevel: bowlLevel, currentEvent: currentEvent, nextEvent: nextEvent, eventStamps: eventStamps, checkEvent: checkEvent, markLogin: markLogin, practice: practice, playDays: playDays, checkAch: checkAch, badges: badges, zeroState: zeroState, zeroCheckin: zeroCheckin, ZERO_COINS: ZERO_COINS,
     SPECIES: SPECIES, RARE: RARE, future: future, rareReady: rareReady, hasArt: HAS_ART, pets: pets, activePets: activePets, savePet: savePet, adopt: adopt, adoptSlots: adoptSlots,
     stage: stage, ageDays: ageDays, EVO: EVO, decideEvo: decideEvo, GACHA_COST: GACHA_COST, ODDS: ODDS, gacha: gacha, labelOf: labelOf,
     festival: festival, awayState: awayState, diary: diary, CATNAME: CATNAME, SVGS: SVGS, wearSvg: wearSvg, itemIcon: itemIcon,
