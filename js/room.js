@@ -156,6 +156,7 @@ function derive(){
     if(x.k==='cattree' && !TREE){ const ar=itemArt(x); TREE=[x.x,x.y,ar.h*.8]; } });
   if(!BED) BED=[4.6,4.4]; if(!BOWL) BOWL=[4.6,2.3];
   BOWLX=LAYOUT.items.find(x=>x.k==='bowl')||null; drawKib();
+  buildNav(); fixPets();
   // 燈光（夜晚）：跟著立燈走；同一個元素只改位置，不重建（重建會閃一下）
   if(!$('#glow')) $('#glowL').innerHTML='<g id="glow" opacity="0"><ellipse id="glow1" rx="105" ry="80" fill="url(#glowG)"/><ellipse id="glow2" rx="95" ry="40" fill="url(#glowG)"/></g>';
   const lamp=LAYOUT.items.find(x=>x.k==='lamp'), g=$('#glow');
@@ -242,12 +243,85 @@ function drawKib(){
   for(let i=0;i<n;i++){ const t=i*2.399, rr=Math.sqrt((i+.5)/n); dots+=`<circle cx="${(cx+Math.cos(t)*rr*rx*.85).toFixed(1)}" cy="${(cy-up+Math.sin(t)*rr*ry*.8).toFixed(1)}" r="${(7*s).toFixed(2)}" fill="${i%3?'#A0623A':'#C07D47'}"/>`; }
   g.innerHTML=`<ellipse cx="${cx.toFixed(1)}" cy="${(cy-up*.5).toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="#8A5230"/>${dots}`;
 }
+/* ───────── 家具和走路 ─────────
+   直接走過去：地上平平的（地毯、毛毯、寵物窩、碗、餐墊、毛線球）
+   跳上去：沙發、抱枕、吊椅、貓跳台（數字＝坐的高度佔圖片高度的比例）；帳篷是鑽進去
+   鑽過去：桌子、椅子、晾衣架（可以從底下走過，但不會停在底下）
+   其他家具一律繞路。家具占的地方＝以位置為中心、邊長 dd 的方塊（dd 本來就是家具前緣到中心的深度） */
+const JUMP={sofa:.2,armchair:.24,pillow:.5,swing:.42,cattree:.8,tent:0};
+const UNDER={sidetable:1,diningtable:1,chair:1,bistro:1,dryrack:1};
+const SNIFF={rug:1,blanket:1,yarn:1,catbed:1,petmat:1};
+const CELL=.25, PAD=.18;
+let NAV={items:[],nx:0,ny:0,x0:0,y0:0,blk:[],und:[]};
+function buildNav(){
+  const I=G().ITEMS, items=[];
+  LAYOUT.items.forEach(x=>{ const it=I[x.k]; if(!it||it.t!=='furn') return;
+    const r=Math.max(.13,(it.dd||.3)/2), cls=JUMP[x.k]!==undefined?'jump':UNDER[x.k]?'under':'block';
+    items.push({x,k:x.k,u:x.u,cls,r,cx:x.x,cy:x.y,d:x.x+x.y+(it.dd||.3)}); });
+  const x0=WALK.x0, y0=WALK.y0, nx=Math.floor((WALK.x1-x0)/CELL)+1, ny=Math.floor((WALK.y1-y0)/CELL)+1, blk=[], und=[];
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ const cx=x0+i*CELL, cy=y0+j*CELL; let b=0,u=0;
+    items.forEach(f=>{ const inF=Math.abs(cx-f.cx)<f.r+PAD && Math.abs(cy-f.cy)<f.r+PAD; if(!inF) return; if(f.cls==='under') u=1; else b=1; });
+    blk.push(b); und.push(u); }
+  NAV={items,nx,ny,x0,y0,blk,und};
+}
+const cellOf=(x,y)=>[Math.round((x-NAV.x0)/CELL),Math.round((y-NAV.y0)/CELL)];
+function cellOk(i,j){ return i>=0&&j>=0&&i<NAV.nx&&j<NAV.ny&&!NAV.blk[j*NAV.nx+i]; }
+function isFree(x,y){ const [i,j]=cellOf(x,y); return cellOk(i,j); }
+function canStand(x,y){ const [i,j]=cellOf(x,y); return cellOk(i,j)&&!NAV.und[j*NAV.nx+i]; }
+/* 離 (x,y) 最近、可以走（stand=可以停下來）的地方 */
+function nearestFree(x,y,stand){
+  let best=null, bd=1e9;
+  for(let j=0;j<NAV.ny;j++) for(let i=0;i<NAV.nx;i++){ if(!cellOk(i,j)||(stand&&NAV.und[j*NAV.nx+i])) continue;
+    const cx=NAV.x0+i*CELL, cy=NAV.y0+j*CELL, d=(cx-x)**2+(cy-y)**2; if(d<bd){ bd=d; best=[cx,cy]; } }
+  return best||[x,y];
+}
+function los(ax,ay,bx,by){ const n=Math.ceil(Math.hypot(bx-ax,by-ay)/.08); for(let k=1;k<=n;k++){ const t=k/n; if(!isFree(ax+(bx-ax)*t,ay+(by-ay)*t)) return false; } return true; }
+/* 從 (sx,sy) 走到 (gx,gy) 的路：回傳轉彎點；走不到回傳 null */
+function findPath(sx,sy,gx,gy){
+  if(!NAV.nx) return [[gx,gy]];
+  const pre=[];
+  if(!isFree(sx,sy)){ const o=nearestFree(sx,sy); pre.push(o); sx=o[0]; sy=o[1]; }   // 卡在家具裡：先走出來
+  if(!isFree(gx,gy)) [gx,gy]=nearestFree(gx,gy,true);
+  if(los(sx,sy,gx,gy)) return pre.concat([[gx,gy]]);
+  const W=NAV.nx, [si,sj]=cellOf(sx,sy), [ti,tj]=cellOf(gx,gy), S=sj*W+si, T=tj*W+ti;
+  const g=new Map([[S,0]]), from=new Map(), open=[[Math.hypot(ti-si,tj-sj),S]], done=new Set();
+  while(open.length){
+    let bi=0; for(let k=1;k<open.length;k++) if(open[k][0]<open[bi][0]) bi=k;
+    const [,c]=open.splice(bi,1)[0]; if(c===T) break; if(done.has(c)) continue; done.add(c);
+    const ci=c%W, cj=(c-ci)/W;
+    for(let dj=-1;dj<=1;dj++) for(let di=-1;di<=1;di++){ if(!di&&!dj) continue; const ni=ci+di, nj=cj+dj;
+      if(!cellOk(ni,nj)) continue; if(di&&dj&&(!cellOk(ci+di,cj)||!cellOk(ci,cj+dj))) continue;   // 不切家具的角
+      const n=nj*W+ni, ng=g.get(c)+(di&&dj?1.414:1);
+      if(ng<(g.has(n)?g.get(n):1e9)){ g.set(n,ng); from.set(n,c); open.push([ng+Math.hypot(ti-ni,tj-nj),n]); } }
+  }
+  if(!from.has(T) && S!==T) return null;
+  const cells=[]; for(let c=T;c!==S;c=from.get(c)) cells.unshift([NAV.x0+(c%W)*CELL, NAV.y0+Math.floor(c/W)*CELL]);
+  cells[cells.length-1]=[gx,gy];
+  // 拉直：能直接看到的轉彎點就跳過
+  const out=[]; let ax=sx, ay=sy, k=0;
+  while(k<cells.length){ let far=k; for(let m=cells.length-1;m>k;m--) if(los(ax,ay,cells[m][0],cells[m][1])){ far=m; break; }
+    out.push(cells[far]); [ax,ay]=cells[far]; k=far+1; }
+  return pre.concat(out);
+}
+/* 跳上家具前要站的地方：家具前面（靠近畫面這一側）找一個能站的點 */
+function approachOf(f){
+  const d=f.r+PAD+.2, c=[[f.cx+d,f.cy+d*.4],[f.cx+d*.4,f.cy+d],[f.cx+d,f.cy],[f.cx,f.cy+d],[f.cx-d,f.cy+d*.3],[f.cx+d*.3,f.cy-d]];
+  return c.find(([x,y])=>canStand(x,y)) || nearestFree(f.cx,f.cy,true);
+}
+function seatOf(f){ if(f.k==='tent') return 0; if(f.k==='cattree'&&TREE) return TREE[2]; const a=itemArt(f.x); return a?a.h*JUMP[f.k]:20; }
+function fixPets(){
+  pets.forEach(p=>{
+    if(p.onF){ const still=NAV.items.find(f=>f.u===p.onF.u&&f.cx===p.onF.cx&&f.cy===p.onF.cy); if(still) p.onF=still; else { p.onF=null; p.dOver=null; if(p.state==='perch'||p.state==='sleep') { p.state='idle'; p.timer=1; } } }
+    if(!p.onF && p.state!=='hop' && !isFree(p.x,p.y)){ if(p.state==='sleep') p.wake(); p.walkTo(p.x,p.y); }
+  });
+}
+
 const pets=[];
 class Pet {
   constructor(d,i){
     this.id=d.id; this.sp=d.species; this.name=d.name; this.wear=d.wear||''; this.evoWear=d.evoWear||''; this.scale=d.scale||1;
     const [x,y]=i===0?[3.1,3.3]:[rand(2,4.5),rand(2,4.5)];
-    Object.assign(this,{x,y,tx:x,ty:y,dir:1,state:'idle',timer:rand(1,3),walkPh:0,z:0,zv:0,mood:null,moodT:0,afterArrive:null,pose:null,poseT:0,cur:''});
+    Object.assign(this,{path:null,onF:null,dOver:null,hop:null,x,y,tx:x,ty:y,dir:1,state:'idle',timer:rand(1,3),walkPh:0,z:0,zv:0,mood:null,moodT:0,afterArrive:null,pose:null,poseT:0,cur:''});
     this.squash=new Spring(1,{damping:.38,response:.34});
     this.copies=[]; this.a=0; this.depth=x+y;
     this.makeCopies();
@@ -296,9 +370,34 @@ class Pet {
       if((c.flip.getAttribute('transform')||'')!==fl) c.flip.setAttribute('transform',fl);
       if(c.wg.innerHTML!==wear) c.wg.innerHTML=wear; });
   }
-  walkTo(x,y,then){ this.tx=clamp(x,WALK.x0,WALK.x1); this.ty=clamp(y,WALK.y0,WALK.y1); this.state='walk'; this.afterArrive=then||null; this.poseT=0; this.pending=null; }
+  walkTo(x,y,then){
+    if(this.onF){ this.hopDown(()=>this.walkTo(x,y,then)); return; }   // 在家具上：先跳下來
+    x=clamp(x,WALK.x0,WALK.x1); y=clamp(y,WALK.y0,WALK.y1);
+    const path=findPath(this.x,this.y,x,y); this.pending=null;
+    if(!path||!path.length){ this.path=null; this.state='idle'; this.timer=rand(1,2); return; }
+    [this.tx,this.ty]=path.shift(); this.path=path; this.state='walk'; this.afterArrive=then||null; this.poseT=0;
+  }
+  hopTo(x,y,z,then){ this.path=null; this.state='hop'; this.poseT=0; this.hop={fx:this.x,fy:this.y,fz:this.z,tx:x,ty:y,tz:z,k:0,then}; this.squash.vel=RM?0:2.5; }
+  /* 跳上沙發、抱枕、吊椅、貓跳台；鑽進帳篷 */
+  jumpOn(f,sleep){
+    this.walkTo(...approachOf(f),()=>{
+      if(!NAV.items.includes(f)) return;
+      const tent=f.k==='tent', z=seatOf(f), fw=tent?.55:(f.k==='sofa'||f.k==='armchair')?.3:0, px=f.cx+f.r*fw, py=f.cy+f.r*fw;
+      this.dOver=tent?f.d-.05:f.d+.02; this.dir=(px-py)-(this.x-this.y)>0?1:-1;
+      this.hopTo(px,py,z,()=>{ this.onF=f;
+        if(sleep){ this.state='sleep'; this.timer=rand(14,24); }
+        else { this.state='perch'; this.timer=rand(5,10); this.pose=tent?'sit-open':(Math.random()<.55?'lie-open':'sit-open'); this.poseT=this.timer; }
+      });
+    });
+  }
+  hopDown(then){
+    const f=this.onF; if(!f){ if(then) then(); return; }
+    const [ax,ay]=approachOf(f); this.onF=null; this.poseT=0;
+    this.hopTo(ax,ay,0,()=>{ this.dOver=null; this.state='idle'; this.timer=rand(1.5,3); if(then) then(); });
+  }
   moodSet(m,s){ this.mood=m; this.moodT=s; }
-  jump(v=200){ if(this.z<=0){ this.zv=RM?0:v; this.squash.vel=RM?0:3; } }
+  get ground(){ return this.onF?seatOf(this.onF):0; }
+  jump(v=200){ if(this.z<=this.ground+.01){ this.zv=RM?0:v; this.squash.vel=RM?0:3; } }
   wake(){ if(this.state==='sleep'){ this.state='idle'; this.timer=rand(3,5); this.squash.vel=-3; this.pose='wake'; this.poseT=1.8; } }
   head(){ const [sx,sy]=iso(this.x,this.y); return [sx, sy-this.z-40*this.scale]; }
   pick(){
@@ -311,12 +410,17 @@ class Pet {
     if(happy) return 'sit';
     return this.timer>3?'lie-open':'sit-open';
   }
-  free(){ for(let i=0;i<20;i++){ const x=rand(WALK.x0+.6,WALK.x1), y=rand(WALK.y0+.6,WALK.y1); if(Math.hypot(x-BED[0],y-BED[1])>1.1 && pets.every(p=>p===this||Math.hypot(p.x-x,p.y-y)>.9)) return [x,y]; } return [3,3]; }
+  free(){ for(let i=0;i<30;i++){ const x=rand(WALK.x0+.6,WALK.x1), y=rand(WALK.y0+.6,WALK.y1); if(canStand(x,y) && Math.hypot(x-BED[0],y-BED[1])>1.1 && pets.every(p=>p===this||Math.hypot(p.x-x,p.y-y)>.9)) return [x,y]; } return nearestFree(3,3,true); }
   update(dt,t){
     if(this.state==='walk'){
       const dx=this.tx-this.x, dy=this.ty-this.y, d=Math.hypot(dx,dy), sp=1.15*dt;
-      if(d<=sp){ this.x=this.tx; this.y=this.ty; this.state='idle'; this.timer=rand(2,5); const f=this.afterArrive; this.afterArrive=null; if(f) f(); }
+      if(d<=sp && this.path && this.path.length){ this.x=this.tx; this.y=this.ty; [this.tx,this.ty]=this.path.shift(); }
+      else if(d<=sp){ this.x=this.tx; this.y=this.ty; this.path=null; this.state='idle'; this.timer=rand(2,5); const f=this.afterArrive; this.afterArrive=null; if(f) f(); }
       else { this.x+=dx/d*sp; this.y+=dy/d*sp; const sdx=(dx-dy); if(Math.abs(sdx)>.02) this.dir = sdx>0?1:-1; this.walkPh+=dt*11; }
+    } else if(this.state==='hop'){
+      const h=this.hop; h.k=Math.min(1,h.k+dt/.45); const e=h.k<.5?2*h.k*h.k:1-(-2*h.k+2)**2/2;
+      this.x=lerp(h.fx,h.tx,e); this.y=lerp(h.fy,h.ty,e); this.z=lerp(h.fz,h.tz,e)+(RM?0:30*Math.sin(Math.PI*h.k));
+      if(h.k>=1){ this.z=h.tz; this.zv=0; this.state='idle'; this.timer=rand(1,2); this.squash.vel=RM?0:-4; this.hop=null; if(h.then) h.then(); }
     } else if(this.state==='idle' && this.pending){
       this.pending.t-=dt; if(this.pending.t<=0){ const pd=this.pending; this.walkTo(pd.x,pd.y); }
     } else if(this.state==='idle'){
@@ -324,21 +428,28 @@ class Pet {
       if(this.timer<=0 && this.poseT>0){ this.timer=this.poseT+.5; }   // 動作還沒做完，等做完再決定下一步
       else if(this.timer<=0){
         const ph=timeState.phase, night=ph==='night'||ph==='sleep', i=pets.indexOf(this);
-        if(Math.random()<(ph==='sleep'?.6:ph==='night'?.22:.16)){ const bx=BED[0]+(i?(i===1?.7:-.7):0), by=BED[1]+.05+(i?.4:0); this.walkTo(bx,by,()=>{ this.state='sleep'; this.timer=rand(10,18); }); }
-        else if(!night && !LOW && Math.random()<.14 && TREE){ const [tx,ty,th]=TREE; if(pets.every(q=>q===this||q.state!=='perch')) this.walkTo(tx+.45,ty+.45,()=>{ this.state='perch'; this.zT=th; this.timer=rand(6,11); this.dir=1; }); }
+        const jumps=NAV.items.filter(f=>f.cls==='jump'&&pets.every(q=>q===this||q.onF!==f));
+        if(this.onF && Math.random()<.5){ this.hopDown(); }
+        else if(Math.random()<(ph==='sleep'?.6:ph==='night'?.22:.16)){
+          const beds=jumps.filter(f=>f.k==='sofa'||f.k==='armchair'||f.k==='tent'||f.k==='pillow');
+          if(beds.length && Math.random()<.3){ this.jumpOn(beds[Math.floor(Math.random()*beds.length)],true); }
+          else { const bx=BED[0]+(i?(i===1?.7:-.7):0), by=BED[1]+.05+(i?.4:0); this.walkTo(bx,by,()=>{ this.state='sleep'; this.timer=rand(10,18); }); } }
+        else if(!LOW && jumps.length && Math.random()<(night?.1:.18)){ this.jumpOn(jumps[Math.floor(Math.random()*jumps.length)]); }
+        else if(!night && Math.random()<.08){ const fl=LAYOUT.items.filter(x=>SNIFF[x.k]); if(fl.length){ const x=fl[Math.floor(Math.random()*fl.length)]; this.walkTo(x.x+rand(-.3,.3),x.y+rand(-.3,.3),()=>{ this.pose='tilt'; this.poseT=1.8; this.timer=2.6; }); } else { const [x,y]=this.free(); this.walkTo(x,y); } }
         else if(!night && !LOW && Math.random()<.1 && WINS.length){ const [wx,wy]=WINS[Math.floor(Math.random()*WINS.length)]; this.walkTo(wx+.35,wy,()=>{ this.dir=-1; this.pose='lie-open'; this.poseT=rand(6,9); this.timer=this.poseT+.5; }); }
         else if(LOW && Math.random()<.35){ this.walkTo(BOWL[0]-.25,BOWL[1]+.35,()=>{ this.pose='sit-open'; this.poseT=2.5; setTimeout(()=>{ if(!zoomed) toastSoft(this); },400); }); }
         else if(Math.random()<.45){ const L2=LOW?LOW_ACTS:IDLE_ACTS; const [k,tt]=L2[Math.floor(Math.random()*L2.length)]; this.pose=k; this.poseT=tt; if(k==='meow') this.squash.vel=-2.5; this.timer=tt+rand(1,2.5); }
         else { const [x,y]=this.free(); this.walkTo(x,y); }
       }
     } else if(this.state==='sleep'){ this.timer-=dt; if(this.timer<=0 && timeState.phase!=='sleep') this.wake(); }
-    else if(this.state==='perch'){ this.z+=(this.zT-this.z)*Math.min(1,dt*5); this.timer-=dt; if(this.timer<=0){ this.state='idle'; this.timer=rand(2,4); this.zv=60; this.squash.vel=-3; } }
-    if(this.state!=='perch' && (this.z>0 || this.zv!==0)){ this.zv-=900*dt; this.z+=this.zv*dt; if(this.z<=0){ this.z=0; this.zv=0; this.squash.vel=RM?0:-4.5; } }
+    else if(this.state==='perch'){ this.timer-=dt; if(this.timer<=0){ this.hopDown(); } }
+    const gz=this.ground;
+    if(this.state!=='hop' && (this.z>gz+.01 || this.zv!==0 || this.z<gz-.01)){ if(this.z<gz-.01&&this.zv===0) this.z=gz; else { this.zv-=900*dt; this.z+=this.zv*dt; if(this.z<=gz){ this.z=gz; this.zv=0; this.squash.vel=RM?0:-4.5; } } }
     this.squash.step(dt);
     if(this.moodT>0){ this.moodT-=dt; if(this.moodT<=0) this.mood=null; }
     if(this.poseT>0) this.poseT-=dt;
     this.setImg(this.pick());
-    this.depth=this.x+this.y;
+    this.depth=this.dOver!=null?this.dOver:this.x+this.y;
     const [sx,sy]=iso(this.x,this.y);
     this.g.setAttribute('transform',`translate(${sx.toFixed(2)} ${sy.toFixed(2)})`);
     const walking=this.state==='walk', sleeping=this.state==='sleep';
@@ -578,7 +689,7 @@ function floorTap(e){
   const w=toWorld(e), [gx,gy]=toGrid(w);
   if(gx>0&&gx<NX&&gy>0&&gy<NY&&pets.length&&!AWAY){
     // 優先叫醒著的寵物；大家都在睡，才叫醒最近的那隻，讓牠先揉眼睛再走過去
-    const awake=pets.filter(p=>p.state!=='sleep'&&p.state!=='perch'), pool=awake.length?awake:pets;
+    const awake=pets.filter(p=>p.state!=='sleep'&&p.state!=='perch'&&p.state!=='hop'), pool=awake.length?awake:pets;
     const q=pool.reduce((a,b)=>Math.hypot(a.x-gx,a.y-gy)<Math.hypot(b.x-gx,b.y-gy)?a:b);
     if(q.state==='sleep'){ q.wake(); q.pending={x:gx,y:gy,t:1.3}; } else q.walkTo(gx,gy);
     spawnTapRing(w.x,w.y);
@@ -711,7 +822,7 @@ window.Room = {
   onDecor(f){ onDecor=f; },
   setFestival(d){ renderFest(d); },
   setBedtime(hm){ const m=/^(\d{1,2}):(\d{2})$/.exec(hm||''); const v=m?(+m[1])*60+(+m[2]):23*60+30; if(v===BEDTIME) return; BEDTIME=v; tickClock(); },
-  setRoomArt(src,geom){ const im=$('#roomImg'); if(im && im.getAttribute('href')!==src){ im.setAttribute('href',src); $('#nightImg').setAttribute('href',src.replace(/\.png$/,'-night.png')); $('#moonImg').setAttribute('href',src.replace(/\.png$/,'-moon.png')); } if(geom && JSON.stringify(geom)!==JSON.stringify(GEOM)){ applyGeom(geom); renderPaper(LAYOUT); renderItems(); pets.forEach(p=>{ p.x=clamp(p.x,WALK.x0,WALK.x1); p.y=clamp(p.y,WALK.y0,WALK.y1); p.tx=p.x; p.ty=p.y; if(p.state==='walk'||p.state==='perch'){ p.state='idle'; p.z=0; } }); } },
+  setRoomArt(src,geom){ const im=$('#roomImg'); if(im && im.getAttribute('href')!==src){ im.setAttribute('href',src); $('#nightImg').setAttribute('href',src.replace(/\.png$/,'-night.png')); $('#moonImg').setAttribute('href',src.replace(/\.png$/,'-moon.png')); } if(geom && JSON.stringify(geom)!==JSON.stringify(GEOM)){ applyGeom(geom); renderPaper(LAYOUT); renderItems(); pets.forEach(p=>{ p.x=clamp(p.x,WALK.x0,WALK.x1); p.y=clamp(p.y,WALK.y0,WALK.y1); p.tx=p.x; p.ty=p.y; p.onF=null; p.dOver=null; p.path=null; p.hop=null; if(p.state==='walk'||p.state==='perch'||p.state==='hop'){ p.state='idle'; p.z=0; } }); fixPets(); } },
   setLocks(l){ LOCKS=l||{}; buildActs(); },
   setLow(v){ LOW=!!v; },
   setBowl(v){ KIB=Math.max(0,Math.min(1,+v||0)); drawKib(); },
@@ -730,6 +841,7 @@ window.Room = {
   zoomPet(){ const p=cur||pets[0]; if(p && !AWAY) enterZoom(p); },
   manifest(){ return MAN; },
   toys(){ return TOYS; },
+  _nav(){ return {NAV,findPath,isFree,canStand,pets}; },
   _sim(sec,setPhaseTo){ if(setPhaseTo) setPhase(setPhaseTo,true); const out={perch:0,window:0,sleep:0}; for(let i=0;i<sec*30;i++){ sortFurn(); pets.forEach(p=>{ p.update(1/30,i/30); if(p.state==='perch'&&p.z>40) out.perch++; if(p.pose==='lie-open'&&p.poseT>0&&p.dir===-1) out.window++; if(p.state==='sleep') out.sleep++; }); } return out; }
 };
 
