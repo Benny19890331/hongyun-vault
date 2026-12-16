@@ -62,12 +62,14 @@ function buildRoom(){
     <g id="twinkles" fill="#F4C25E">${[[38,120,1],[352,112,.8],[22,262,.7],[370,236,1],[60,400,.8],[336,412,.7]].map(([x,y,k],i)=>`<path data-i="${i}" transform="translate(${x} ${y}) scale(${k})" d="M0 -6 Q1 -1 6 0 Q1 1 0 6 Q-1 1 -6 0 Q-1 -1 0 -6Z"/>`).join('')}</g>`;
   s += `<ellipse cx="195" cy="446" rx="176" ry="15" fill="#8C6A55" opacity=".22" filter="url(#soft)"/>`;
   s += `<image id="roomImg" href="assets/room/room.png" x="0" y="0" width="1244" height="1240" preserveAspectRatio="none"/>`;
+  s += `<image id="nightImg" href="assets/room/room-night.png" x="0" y="0" width="1244" height="1240" preserveAspectRatio="none" opacity="0" style="pointer-events:none;display:none"/>`;
   // 壁紙、地板花紋：疊在房間圖上（multiply），換了就換
   s += `<g id="paper" style="pointer-events:none"></g>`;
   s += `<g id="grid" style="display:none;pointer-events:none"></g>`;
   s += `<g id="flatL"></g><g id="wallL"></g><g id="festW"></g><g id="furn"></g>`;
   s += `<g id="selRing" style="pointer-events:none"></g>`;
   s += `<polygon id="nightOv" points="0,0" fill="#2E3470" opacity="0" style="pointer-events:none"/>`;
+  s += `<image id="moonImg" href="assets/room/room-moon.png" x="0" y="0" width="1244" height="1240" preserveAspectRatio="none" opacity="0" style="pointer-events:none;display:none"/>`;
   s += `<g id="glowL" style="pointer-events:none"></g>`;
   s += `<g id="fx" style="pointer-events:none"></g>`;
   $('#world').innerHTML = s;
@@ -83,7 +85,8 @@ function applyGeom(g){
   const a=((Rr[0]-B[0])*(ly-by)-(L[0]-B[0])*(ry-by))/det, c=((L[0]-B[0])*(rx-bx)-(Rr[0]-B[0])*(lx-bx))/det;
   const b=((Rr[1]-B[1])*(ly-by)-(L[1]-B[1])*(ry-by))/det, d=((L[1]-B[1])*(rx-bx)-(Rr[1]-B[1])*(lx-bx))/det;
   const e=B[0]-a*bx-c*by, f=B[1]-b*bx-d*by;
-  const im=$('#roomImg'); im.setAttribute('width',g.w); im.setAttribute('height',g.h); im.setAttribute('transform',`matrix(${[a,b,c,d,e,f].map(v=>v.toFixed(5)).join(' ')})`);
+  const mt=`matrix(${[a,b,c,d,e,f].map(v=>v.toFixed(5)).join(' ')})`;
+  ['#roomImg','#nightImg','#moonImg'].forEach(id=>{ const im=$(id); if(!im) return; im.setAttribute('width',g.w); im.setAttribute('height',g.h); im.setAttribute('transform',mt); });
   WH=d*by;   // 後角從地板到牆頂（圖的最上面）的高度
   if(!(WH>60&&WH<400)) WH=180;
   const sil=[iso(0,0,WH),iso(NX,0,WH),iso(NX,0,-6),iso(NX,NY,-6),iso(0,NY,-6),iso(0,NY,WH)];
@@ -308,15 +311,15 @@ class Pet {
       this.timer-=dt;
       if(this.timer<=0 && this.poseT>0){ this.timer=this.poseT+.5; }   // 動作還沒做完，等做完再決定下一步
       else if(this.timer<=0){
-        const night=timeState.phase==='night', i=pets.indexOf(this);
-        if(Math.random()<(night?.5:.16)){ const bx=BED[0]+(i?(i===1?.7:-.7):0), by=BED[1]+.05+(i?.4:0); this.walkTo(bx,by,()=>{ this.state='sleep'; this.timer=rand(10,18); }); }
+        const ph=timeState.phase, night=ph==='night'||ph==='sleep', i=pets.indexOf(this);
+        if(Math.random()<(ph==='sleep'?.6:ph==='night'?.22:.16)){ const bx=BED[0]+(i?(i===1?.7:-.7):0), by=BED[1]+.05+(i?.4:0); this.walkTo(bx,by,()=>{ this.state='sleep'; this.timer=rand(10,18); }); }
         else if(!night && !LOW && Math.random()<.14 && TREE){ const [tx,ty,th]=TREE; if(pets.every(q=>q===this||q.state!=='perch')) this.walkTo(tx+.45,ty+.45,()=>{ this.state='perch'; this.zT=th; this.timer=rand(6,11); this.dir=1; }); }
         else if(!night && !LOW && Math.random()<.1 && WINS.length){ const [wx,wy]=WINS[Math.floor(Math.random()*WINS.length)]; this.walkTo(wx+.35,wy,()=>{ this.dir=-1; this.pose='lie-open'; this.poseT=rand(6,9); this.timer=this.poseT+.5; }); }
         else if(LOW && Math.random()<.35){ this.walkTo(BOWL[0]-.25,BOWL[1]+.35,()=>{ this.pose='sit-open'; this.poseT=2.5; setTimeout(()=>{ if(!zoomed) toastSoft(this); },400); }); }
         else if(Math.random()<.45){ const L2=LOW?LOW_ACTS:IDLE_ACTS; const [k,tt]=L2[Math.floor(Math.random()*L2.length)]; this.pose=k; this.poseT=tt; if(k==='meow') this.squash.vel=-2.5; this.timer=tt+rand(1,2.5); }
         else { const [x,y]=this.free(); this.walkTo(x,y); }
       }
-    } else if(this.state==='sleep'){ this.timer-=dt; if(this.timer<=0 && timeState.phase!=='night') this.wake(); }
+    } else if(this.state==='sleep'){ this.timer-=dt; if(this.timer<=0 && timeState.phase!=='sleep') this.wake(); }
     else if(this.state==='perch'){ this.z+=(this.zT-this.z)*Math.min(1,dt*5); this.timer-=dt; if(this.timer<=0){ this.state='idle'; this.timer=rand(2,4); this.zv=60; this.squash.vel=-3; } }
     if(this.state!=='perch' && (this.z>0 || this.zv!==0)){ this.zv-=900*dt; this.z+=this.zv*dt; if(this.z<=0){ this.z=0; this.zv=0; this.squash.vel=RM?0:-4.5; } }
     this.squash.step(dt);
@@ -378,36 +381,49 @@ function updateParts(dt){
 }
 
 /* ───────── time of day ───────── */
+/* 白天、黃昏、晚上（還沒睡：窗外天黑、室內開燈）、熄燈（就寢後：室內變暗、月光照進來） */
 const PAL = {
-  day:  {ov:'#2E3470',ovA:0,  glow:0},
-  dusk: {ov:'#E8865A',ovA:.2, glow:.55},
-  night:{ov:'#2B3170',ovA:.46,glow:1}
+  day:  {ov:'#2E3470',ovA:0,  glow:0,  win:0,  moon:0},
+  dusk: {ov:'#E8865A',ovA:.2, glow:.55,win:.45,moon:0},
+  night:{ov:'#FFB45C',ovA:.07,glow:1,  win:1,  moon:0},
+  sleep:{ov:'#1F2560',ovA:.6, glow:.35,win:1,  moon:1}
 };
+let BEDTIME=23*60+30;   // 就寢時間（分鐘），設定裡可以改
 const hex2=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), mix=(a,b,t)=>'#'+hex2(a).map((v,i)=>Math.round(lerp(v,hex2(b)[i],t)).toString(16).padStart(2,'0')).join('');
 const timeState={mode:'auto',phase:'day',from:PAL.day,to:PAL.day,k:1};
-function phaseNow(){ const h=new Date().getHours()+new Date().getMinutes()/60; return (h>=6.5&&h<16.5)?'day':(h>=16.5&&h<19)||(h>=5&&h<6.5)?'dusk':'night'; }
+function phaseNow(){
+  const d=new Date(), m=d.getHours()*60+d.getMinutes();
+  if(m>=390&&m<990) return 'day';                         // 6:30–16:30
+  if((m>=990&&m<1140)||(m>=300&&m<390)) return 'dusk';     // 16:30–19:00、5:00–6:30
+  const bed=BEDTIME;                                       // 19:00 以後：就寢前開燈，就寢後熄燈（就寢可以過午夜）
+  const asleep = bed>=1140 ? (m>=bed||m<300) : (m>=bed&&m<300);
+  return asleep?'sleep':'night';
+}
 function setPhase(ph,instant){
   if(ph===timeState.phase && !instant) return;
   timeState.from=curPal(); timeState.to=PAL[ph]; timeState.phase=ph; timeState.k=instant?1:0; timeState.t0=performance.now();
-  if(ph!=='night') pets.forEach(p=>{ if(p.state==='sleep' && Math.random()<.7) p.wake(); });
+  if(ph!=='sleep') pets.forEach(p=>{ if(p.state==='sleep' && Math.random()<.7) p.wake(); });
 }
 function curPal(){ const {from,to,k}=timeState, e=k<.5?2*k*k:1-(-2*k+2)**2/2; const o={}; for(const key in to) o[key]= typeof to[key]==='string' ? mix(from[key],to[key],e) : lerp(from[key],to[key],e); return o; }
 let lastTimeKey='';
 function updateTime(){
   if(timeState.k<1){ timeState.k=Math.min(1,(performance.now()-timeState.t0)/1600); }
-  const p=curPal(), key=p.ov+p.ovA.toFixed(3)+p.glow.toFixed(3);
+  const p=curPal(), key=p.ov+p.ovA.toFixed(3)+p.glow.toFixed(3)+p.win.toFixed(3)+p.moon.toFixed(3);
   if(key===lastTimeKey) return; lastTimeKey=key;
   const ov=$('#nightOv'); ov.setAttribute('fill',p.ov); ov.setAttribute('opacity',(p.ovA*.92).toFixed(3)); ov.style.display=p.ovA>.005?'':'none';
-  const g=$('#glow'); if(g) g.setAttribute('opacity',(p.glow*.28).toFixed(3));
+  const g=$('#glow'); if(g) g.setAttribute('opacity',(p.glow*.42).toFixed(3));
+  const ni=$('#nightImg'); ni.setAttribute('opacity',p.win.toFixed(3)); ni.style.display=p.win>.005?'':'none';
+  const mi=$('#moonImg'); mi.setAttribute('opacity',p.moon.toFixed(3)); mi.style.display=p.moon>.005?'':'none';
 }
 const TIME_ICONS={
   day:'<circle cx="12" cy="12" r="4.2" fill="#F4B948"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" stroke="#F4B948" stroke-width="2" stroke-linecap="round"/>',
   dusk:'<path d="M4 17h16" stroke="#E88A5E" stroke-width="2" stroke-linecap="round"/><path d="M7.5 17a4.5 4.5 0 0 1 9 0z" fill="#F4A26E"/><path d="M12 6v3M5.5 9.5l1.6 1.6M18.5 9.5l-1.6 1.6" stroke="#E88A5E" stroke-width="2" stroke-linecap="round"/>',
-  night:'<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" fill="#7C83C8"/>'
+  night:'<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" fill="#7C83C8"/><circle cx="17.5" cy="6.5" r="2.2" fill="#F4C25E"/>',
+  sleep:'<path d="M17 15.5A7 7 0 0 1 8.5 7a7 7 0 1 0 8.5 8.5z" fill="#7C83C8"/><path d="M14 4h4l-4 4h4" stroke="#9AA2E0" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
 };
-const MODES=['auto','day','dusk','night'], MODE_LBL={auto:'自動',day:'白天',dusk:'黃昏',night:'晚上'};
+const MODES=['auto','day','dusk','night','sleep'], MODE_LBL={auto:'自動',day:'白天',dusk:'黃昏',night:'晚上',sleep:'熄燈'};
 function refreshTimePill(){ const ph=timeState.phase; $('#timeIcon').innerHTML=TIME_ICONS[ph]; $('#timeLbl').textContent = timeState.mode==='auto' ? '自動 · '+MODE_LBL[ph] : MODE_LBL[ph]; }
-$('#timePill').addEventListener('click',()=>{ timeState.mode=MODES[(MODES.indexOf(timeState.mode)+1)%4]; setPhase(timeState.mode==='auto'?phaseNow():timeState.mode); refreshTimePill(); });
+$('#timePill').addEventListener('click',()=>{ timeState.mode=MODES[(MODES.indexOf(timeState.mode)+1)%MODES.length]; setPhase(timeState.mode==='auto'?phaseNow():timeState.mode); refreshTimePill(); });
 function tickClock(){ if(timeState.mode==='auto'){ const ph=phaseNow(); if(ph!==timeState.phase){ setPhase(ph); refreshTimePill(); } } }
 
 /* ───────── zoom into a pet ───────── */
@@ -671,7 +687,8 @@ window.Room = {
   select(u){ SEL=u; markSel(); },
   onDecor(f){ onDecor=f; },
   setFestival(d){ renderFest(d); },
-  setRoomArt(src,geom){ const im=$('#roomImg'); if(im && im.getAttribute('href')!==src) im.setAttribute('href',src); if(geom && JSON.stringify(geom)!==JSON.stringify(GEOM)){ applyGeom(geom); renderPaper(LAYOUT); renderItems(); pets.forEach(p=>{ p.x=clamp(p.x,WALK.x0,WALK.x1); p.y=clamp(p.y,WALK.y0,WALK.y1); p.tx=p.x; p.ty=p.y; if(p.state==='walk'||p.state==='perch'){ p.state='idle'; p.z=0; } }); } },
+  setBedtime(hm){ const m=/^(\d{1,2}):(\d{2})$/.exec(hm||''); const v=m?(+m[1])*60+(+m[2]):23*60+30; if(v===BEDTIME) return; BEDTIME=v; tickClock(); },
+  setRoomArt(src,geom){ const im=$('#roomImg'); if(im && im.getAttribute('href')!==src){ im.setAttribute('href',src); $('#nightImg').setAttribute('href',src.replace(/\.png$/,'-night.png')); $('#moonImg').setAttribute('href',src.replace(/\.png$/,'-moon.png')); } if(geom && JSON.stringify(geom)!==JSON.stringify(GEOM)){ applyGeom(geom); renderPaper(LAYOUT); renderItems(); pets.forEach(p=>{ p.x=clamp(p.x,WALK.x0,WALK.x1); p.y=clamp(p.y,WALK.y0,WALK.y1); p.tx=p.x; p.ty=p.y; if(p.state==='walk'||p.state==='perch'){ p.state='idle'; p.z=0; } }); } },
   setLocks(l){ LOCKS=l||{}; buildActs(); },
   setLow(v){ LOW=!!v; },
   setAway(v){ AWAY=!!v; if(v) exitZoom(); },

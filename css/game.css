@@ -287,3 +287,5 @@
   .save[disabled]{color:var(--ink2)}
   .tag{background:#3A3020;color:#F2C46A}
 }
+
+@media (prefers-color-scheme: dark){ .field input[type=time]{background:#231D19;color:var(--ink)} }

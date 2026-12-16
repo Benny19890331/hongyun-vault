@@ -695,6 +695,7 @@ function panelSettings() {
     <div class="field"><span>每月 15 號提醒信<small>還沒存到目標時寄 Gmail 給${esc(N(me))}</small></span><button class="toggle${mail ? ' on' : ''}" data-tg="mail" aria-label="提醒信"></button></div></div>
   <div class="group"><h3>寵物</h3>
     <div class="field"><span>名字</span><input type="text" data-set="pet.name" value="${esc((S.pet || {}).name || '')}" maxlength="8"></div>
+    <div class="field"><span>我們幾點睡<small>晚上 7 點到這個時間，房間開燈；過了就熄燈，寵物回窩睡覺</small></span><input type="time" data-set="bedtime" value="${esc(S.bedtime || '23:30')}"></div>
     <button class="btn" data-play="pets">所有寵物、領養、圖鑑</button>
     <div class="field"><span>休假模式<small>出國、回娘家時打開，寵物的狀態先暫停（最多 14 天）</small></span><button class="toggle${vac ? ' on' : ''}" data-tg="vacation" aria-label="休假模式"></button></div></div>
   <div class="group"><h3>分類</h3><button class="btn" data-play="cats">新增、改名、排序分類</button></div>
@@ -708,6 +709,7 @@ function panelSettings() {
   $('#panelBody').innerHTML = h;
   $$('#panelBody [data-set]').forEach(inp => inp.onchange = () => {
     const path = inp.dataset.set.split('.'), v = inp.type === 'number' ? toInt(inp.value) : inp.value.trim();
+    if (inp.type === 'time' && !v) { inp.value = S.bedtime || '23:30'; return; }
     if (inp.type !== 'number' && !v) { inp.value = path[0] === 'pet' ? S.pet.name : path[0] === 'fundName' ? N('fund') : N(path[1]); return; }
     const patch = {};
     if (path.length === 1) patch[path[0]] = v;
@@ -1012,7 +1014,7 @@ function gameTick() {
   Room.setRoomArt((Game.ROOMS.find(r => r.id === ROOM) || Game.ROOMS[0]).art, Game.geomOf(ROOM));
   if (Store.get('ach-streak100') && Game.hasArt('monster') && !Game.pets(S).some(p => p.species === 'monster')) { Game.adopt('monster', '金庫小怪獸', 'gacha'); setTimeout(() => { Room.celebrate(true); toast('👾 金庫小怪獸出現了！牠搬進你們家了', { ms: 4000 }); }, 1200); }
   Game.pets(S).forEach(p => Game.decideEvo(p, recs(), S, today()));
-  Room.setPets(petList());
+  Room.setPets(petList()); Room.setBedtime(S.bedtime || '23:30');
   const fe = Game.festival(today(), S); Room.setFestival(fe ? fe.decor : '');
   if (fe && localStorage.getItem('hy_fest') !== today()) { localStorage.setItem('hy_fest', today()); setTimeout(() => { Room.celebrate(true); toast(heartIcon() + esc(fe.msg), { ms: 4000 }); }, 900); }
   const aw = Game.awayState(recs(), S, Date.now()); Room.setAway(aw.away);
