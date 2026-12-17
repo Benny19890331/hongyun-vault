@@ -308,6 +308,11 @@ function approachOf(f){
   const d=f.r+PAD+.2, c=[[f.cx+d,f.cy+d*.4],[f.cx+d*.4,f.cy+d],[f.cx+d,f.cy],[f.cx,f.cy+d],[f.cx-d,f.cy+d*.3],[f.cx+d*.3,f.cy-d]];
   return c.find(([x,y])=>canStand(x,y)) || nearestFree(f.cx,f.cy,true);
 }
+/* 寵物在地上的前後：家具占的是一塊方形，寵物只要在它右前方或左前方（x 或 y 超過家具前緣）就畫在家具前面。
+   只看 x+y 的話，站在長沙發旁邊的寵物會被當成在沙發後面、被沙發圖蓋住 */
+function depthAt(x,y){ let D=x+y; const sx=x-y;
+  NAV.items.forEach(f=>{ if(f.d>D && Math.abs(sx-(f.cx-f.cy))<2*f.r+.45 && (x>=f.cx+f.r-.02 || y>=f.cy+f.r-.02)) D=f.d+.001; });   // 只管畫面上會疊到的家具
+  return D; }
 function seatOf(f){ if(f.k==='tent') return 0; if(f.k==='cattree'&&TREE) return TREE[2]; const a=itemArt(f.x); return a?a.h*JUMP[f.k]:20; }
 function fixPets(){
   pets.forEach(p=>{
@@ -462,7 +467,7 @@ class Pet {
     if(this.moodT>0){ this.moodT-=dt; if(this.moodT<=0) this.mood=null; }
     if(this.poseT>0) this.poseT-=dt;
     this.setImg(this.pick());
-    this.depth=this.dOver!=null?this.dOver:this.x+this.y;
+    this.depth=this.dOver!=null?this.dOver:depthAt(this.x,this.y);
     const [sx,sy]=iso(this.x,this.y);
     this.g.setAttribute('transform',`translate(${sx.toFixed(2)} ${sy.toFixed(2)})`);
     const walking=this.state==='walk', sleeping=this.state==='sleep';
