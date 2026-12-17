@@ -27,8 +27,8 @@ def mask_of(rgb):
     return a
 
 
-def cut(sp, m):
-    rgb = np.array(Image.open(A / f"{sp}.png").convert("RGB")).astype(int)
+def cut(sp, m, src=A, names=("jump-crouch", "jump-air")):
+    rgb = np.array(Image.open(src / f"{sp}.png").convert("RGB")).astype(int)
     a = mask_of(rgb)
     lab, n = ndimage.label(a)
     sizes = ndimage.sum(a, lab, range(1, n + 1))
@@ -40,7 +40,7 @@ def cut(sp, m):
     g, gx = max(gaps)
     split = gx + g // 2
     out = {}
-    for name, sl in (("jump-crouch", slice(0, split)), ("jump-air", slice(split, rgb.shape[1]))):
+    for name, sl in ((names[0], slice(0, split)), (names[1], slice(split, rgb.shape[1]))):
         sub = np.isin(lab, big) & False
         sub[:, sl] = np.isin(lab[:, sl], big)
         # 把小碎片（鬍鬚、金幣）也收進來：離主體近的都算
@@ -56,7 +56,7 @@ def cut(sp, m):
         out[name] = (Image.fromarray(o), int(sub.sum()))
     ref = Image.open(S / sp / "walk1-open.png").convert("RGBA")
     ref_area = int((np.array(ref)[:, :, 3] > 128).sum())
-    k = (ref_area / out["jump-crouch"][1]) ** .5
+    k = (ref_area / out[names[0]][1]) ** .5
     for name, (im, _) in out.items():
         im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
         im.save(S / sp / f"{name}.png")

@@ -223,10 +223,10 @@ const POSE_KEY=(sp,k)=>{
   const ab = sp==='abyssinian';
   const M={ sit:'sit-front', pet:'pet-back', hug:'hug-back', eat:'eat-back', sleep:'sleep-front',
     'sit-open':'sit-open','lie-open':'lie-open', meow:'meow', stretch:'stretch', yawn:'yawn', groom:'groom', play:'play', tilt:'tilt', wake:'wake',
-    wf1:'walk1-open', wf2:'walk2-open', wf3: ab?'wf3c':'wf3', wb1: ab?'wb1':'walk1-back', wb2: ab?'wb2b':'walk2-back', wb3: ab?'wb3b':'wb3', jc:'jump-crouch', ja:'jump-air' };
+    wf1:'walk1-open', wf2:'walk2-open', wf3: ab?'wf3c':'wf3', wb1: ab?'wb1':'walk1-back', wb2: ab?'wb2b':'walk2-back', wb3: ab?'wb3b':'wb3', jc:'jump-crouch', ja:'jump-air', ed:'eat-down', ec:'eat-chew' };
   return M[k]||k;
 };
-const NO_WEAR={jc:1,ja:1,sleep:1,'lie-open':1,eat:1,groom:1,stretch:1,hug:1,pet:1,wb1:1,wb2:1,wb3:1,play:1,yawn:1};
+const NO_WEAR={jc:1,ja:1,ed:1,ec:1,sleep:1,'lie-open':1,eat:1,groom:1,stretch:1,hug:1,pet:1,wb1:1,wb2:1,wb3:1,play:1,yawn:1};
 const CYC=['1','2','3','2'];
 const IDLE_ACTS=[['stretch',1.8],['yawn',1.5],['groom',2.4],['play',2.6],['tilt',1.6],['meow',1.2]];
 const LOW_ACTS=[['meow',1.6],['tilt',2],['play',2.6]];
@@ -413,6 +413,9 @@ class Pet {
   wake(){ if(this.state==='sleep'){ this.state='idle'; this.timer=rand(3,5); this.squash.vel=-3; this.pose='wake'; this.poseT=1.8; } }
   head(){ const [sx,sy]=iso(this.x,this.y); return [sx, sy-this.z-40*this.scale]; }
   pick(){
+    if(this.poseT>0 && this.pose==='meal'){   // 在碗邊吃飯：低頭吃 0.7 秒 → 抬頭嚼 0.5 秒，一直輪流
+      if(!MAN[this.sp+'/eat-down']) return 'eat';
+      return (this.poseT%1.2)>.5?'ed':'ec'; }
     if(this.poseT>0) return this.pose;
     if(this.state==='sleep') return 'sleep';
     if(this.state==='hop' && this.hop && this.hop.art) return (this.hop.pre>0||this.hop.k>=1)?'jc':'ja';
@@ -845,7 +848,7 @@ window.Room = {
   setLow(v){ LOW=!!v; },
   setBowl(v){ KIB=Math.max(0,Math.min(1,+v||0)); drawKib(); },
   eatAtBowl(){ pets.forEach((p,i)=>{ if(p===cur&&zoomed) return; setTimeout(()=>{ if(p.state==='sleep'){ p.state='idle'; }
-    p.walkTo(BOWL[0]-.25+(i?(i%2?.55:-.55):0),BOWL[1]+.35+(i>1?.3:0),()=>{ p.dir=1; p.pose='eat'; p.poseT=3.2; p.timer=3.7; p.squash.vel=-3; hearts(1,p); }); }, i*450); }); },
+    p.walkTo(BOWL[0]-.25+(i?(i%2?.55:-.55):0),BOWL[1]+.35+(i>1?.3:0),()=>{ p.dir=1; p.pose='meal'; p.poseT=4.8; p.timer=5.3; p.squash.vel=-3; hearts(1,p); }); }, i*450); }); },
   setAway(v){ AWAY=!!v; if(v) exitZoom(); },
   onAct(f){ onAct=f; },
   onSelect(f){ onSelect=f; },

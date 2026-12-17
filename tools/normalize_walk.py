@@ -48,9 +48,9 @@ def main():
                 k = round(target / size(e), 4)
                 e["k"] = k
                 out.append(f"{n}={k:.2f}")
-        # 跳躍兩張（tools/cut_jump.py 已用走路圖的面積對齊）跟走路用同一個校正
+        # 跳躍、吃飯各兩張（tools/cut_jump.py、cut_eat.py 已用走路圖的面積對齊）跟走路用同一個校正
         w1 = m.get(f"{sp}/walk1-open")
-        for n in ("jump-crouch", "jump-air"):
+        for n in ("jump-crouch", "jump-air", "eat-down", "eat-chew"):
             e = m.get(f"{sp}/{n}")
             if e and w1:
                 e["k"] = w1.get("k", 1)
